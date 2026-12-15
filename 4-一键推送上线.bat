@@ -1,4 +1,5 @@
 @echo off
+setlocal EnableDelayedExpansion
 chcp 65001 >nul
 cd /d "%~dp0"
 
@@ -34,13 +35,23 @@ if defined WIN_PROXY_SRV (
   echo [网络] 已自动跟随系统代理：%WIN_PROXY_SRV%
 )
 
-set /p MSG="请输入本次更新说明（直接回车默认为「更新小站文章」）: "
-if "%MSG%"=="" set "MSG=更新小站文章"
+set "HAS_CHANGES="
+for /f "delims=" %%C in ('git status --porcelain') do set "HAS_CHANGES=1"
+
+if defined HAS_CHANGES (
+  set /p MSG="请输入本次更新说明（直接回车默认为「更新小站文章」）: "
+  if "!MSG!"=="" set "MSG=更新小站文章"
+  echo.
+  echo 正在提交本地更改...
+  git add .
+  git commit -m "!MSG!"
+) else (
+  echo.
+  echo 检测到本地已提交完成，直接推送到 GitHub...
+)
 
 echo.
-echo 正在同步最新文章与配置到 GitHub...
-git add .
-git commit -m "%MSG%"
+echo 正在推送到 GitHub（首次推送会弹出浏览器登录授权窗口，点确认即可）...
 git push -u origin main
 if errorlevel 1 (
   echo.
