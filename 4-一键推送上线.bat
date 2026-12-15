@@ -23,6 +23,17 @@ if not exist ".git" (
   exit /b 1
 )
 
+REM 自动同步 Windows 系统代理设置（若系统开启了代理则让 Git 跟随使用）
+for /f "tokens=3" %%A in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyEnable 2^>nul ^| find "ProxyEnable"') do set "WIN_PROXY_EN=%%A"
+if /i "%WIN_PROXY_EN%"=="0x1" (
+  for /f "tokens=3" %%B in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyServer 2^>nul ^| find "ProxyServer"') do set "WIN_PROXY_SRV=%%B"
+)
+if defined WIN_PROXY_SRV (
+  set "HTTP_PROXY=http://%WIN_PROXY_SRV%"
+  set "HTTPS_PROXY=http://%WIN_PROXY_SRV%"
+  echo [网络] 已自动跟随系统代理：%WIN_PROXY_SRV%
+)
+
 set /p MSG="请输入本次更新说明（直接回车默认为「更新小站文章」）: "
 if "%MSG%"=="" set "MSG=更新小站文章"
 
