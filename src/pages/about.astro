@@ -4,20 +4,33 @@ import { siteConfig } from '../site.config';
 import { getPublishedPosts } from '../utils/posts';
 
 const posts = await getPublishedPosts();
+
+const artworkWall = [
+  ...siteConfig.gallery,
+  {
+    id: 'chibi-avatar',
+    src: siteConfig.avatar,
+    title: '紫罗兰猫耳 · 蜡笔 Q 版',
+    jp: 'ちびキャラ',
+    caption: '小站常驻吉祥物头像，点一点右下角挂件还会跟你悄悄说话哦。',
+    position: '50% 50%',
+    moodTag: '手绘 · 可爱',
+  },
+];
 ---
 
-<BaseLayout title={`关于 ${siteConfig.author}`} description={siteConfig.bio}>
-  <div class="space-y-8">
-    <!-- 个人名片头图 -->
-    <section class="glass-panel relative overflow-hidden rounded-3xl px-6 py-10 sm:px-10">
+<BaseLayout title={`角色档案 · ${siteConfig.author}`} description={siteConfig.bio}>
+  <div class="space-y-10">
+    <!-- 动漫官网风角色设定主卡（左全身立绘 × 右档案设定） -->
+    <section class="glass-panel relative overflow-hidden rounded-[32px] p-6 sm:p-9 lg:p-10">
       <svg
         aria-hidden="true"
-        viewBox="0 0 900 260"
+        viewBox="0 0 960 320"
         preserveAspectRatio="xMidYMid slice"
         class="pointer-events-none absolute inset-0 h-full w-full opacity-80"
       >
         <defs>
-          <linearGradient id="aboutRibbon" x1="0%" y1="100%" x2="100%" y2="0%">
+          <linearGradient id="profileRibbon" x1="0%" y1="100%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.2" />
             <stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.65" />
             <stop offset="100%" stop-color="#C084FC" stop-opacity="0.2" />
@@ -25,108 +38,149 @@ const posts = await getPublishedPosts();
         </defs>
         <path
           class="violet-stream-path"
-          d="M-20 210 C 200 120, 420 260, 660 115 C 770 50, 845 75, 925 38"
+          d="M-20 260 C 210 150, 440 295, 700 135 C 820 60, 895 85, 985 40"
           fill="none"
-          stroke="url(#aboutRibbon)"
+          stroke="url(#profileRibbon)"
           stroke-width="2.4"
         />
       </svg>
 
-      <div class="relative z-10 flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-        <div
-          class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full p-[3px] shadow-md"
-          style="background: var(--flow-gradient);"
-        >
-          {
-            siteConfig.avatar ? (
-              <img
-                src={siteConfig.avatar}
-                alt={siteConfig.author}
-                class="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              <div class="flex h-full w-full items-center justify-center rounded-full bg-[var(--bg-page)]">
-                <img src="/favicon.svg" alt={siteConfig.author} class="h-14 w-14" />
-              </div>
-            )
-          }
+      <div class="relative z-10 grid items-center gap-8 lg:grid-cols-[320px_1fr]">
+        <!-- 左侧：全身立绘精装框 -->
+        <div class="art-frame mx-auto w-full max-w-[320px]">
+          <div class="relative h-[420px] overflow-hidden rounded-[22px]">
+            <img
+              src="/images/hero-violet-cat.webp"
+              alt={siteConfig.author}
+              data-lightbox-src="/images/hero-violet-cat.webp"
+              data-lightbox-caption="墨言侠尘的紫罗兰小站 · 窗边雪光紫罗兰猫耳立绘"
+              class="h-full w-full cursor-zoom-in object-cover transition-transform duration-700 hover:scale-105"
+              style="object-position: 52% 20%;"
+            />
+            <span class="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/30 bg-black/35 px-3 py-1 font-mono text-[10px] tracking-widest text-white backdrop-blur-md">
+              CHARACTER · 01
+            </span>
+          </div>
         </div>
 
-        <div class="space-y-2.5">
-          <div class="font-mono text-xs font-semibold tracking-widest text-[var(--violet-500)] uppercase">
-            ABOUT ME · VIOLET STATION
+        <!-- 右侧：角色设定与站长寄语 -->
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="font-mono text-xs font-bold tracking-[0.24em] text-[var(--violet-500)] uppercase">
+                CHARACTER PROFILE · 角色档案
+              </div>
+              <h1 class="mt-1.5 text-3xl font-black tracking-tight text-[var(--text-main)] sm:text-4xl">
+                你好，我是 <span class="violet-text-gradient">{siteConfig.author}</span>
+              </h1>
+            </div>
+
+            <img
+              src={siteConfig.avatar}
+              alt={siteConfig.author}
+              class="animate-chibi-bob h-16 w-16 rounded-2xl border-2 border-[var(--violet-border)] bg-white object-cover shadow-md"
+            />
           </div>
-          <h1 class="text-2xl font-extrabold text-[var(--text-main)] sm:text-3xl">
-            你好，我是 <span class="violet-text-gradient">{siteConfig.author}</span>
-          </h1>
-          <p class="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            {siteConfig.bio}
+
+          <p class="font-editorial text-base leading-relaxed text-[var(--text-secondary)]">
+            「{siteConfig.bio}」
           </p>
+
+          <!-- 设定参数格 -->
+          <div class="grid gap-3 sm:grid-cols-2">
+            {
+              siteConfig.characterTraits.map((trait) => (
+                <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-4 py-3">
+                  <div class="font-mono text-[10px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+                    {trait.label}
+                  </div>
+                  <div class="mt-1 text-sm font-bold text-[var(--text-main)]">{trait.value}</div>
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- 兴趣胶囊 -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold tracking-wider text-[var(--text-muted)]">偏爱与关键词</div>
+            <div class="flex flex-wrap gap-2">
+              {
+                siteConfig.interests.map((item) => (
+                  <span class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                    ✦ {item}
+                  </span>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 border-t border-[var(--mint-soft)] pt-4 text-xs text-[var(--text-muted)]">
+            <span>已收录 <strong class="font-mono text-[var(--violet-500)]">{posts.length}</strong> 篇手账</span>
+            <span>·</span>
+            <span>建站纪念日 <strong class="font-mono text-[var(--text-main)]">{siteConfig.foundedDate}</strong></span>
+            <span>·</span>
+            <a
+              href="https://github.com/moyan896"
+              target="_blank"
+              rel="noreferrer"
+              class="font-semibold text-[var(--violet-600)] hover:underline dark:text-[var(--violet-300)]"
+            >
+              GitHub @moyan896 ↗
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 双栏信息卡片 -->
-    <div class="grid gap-6 md:grid-cols-2">
-      <section data-tilt-card class="violet-card reveal-up rounded-3xl p-6 sm:p-7">
-        <div class="relative z-10 space-y-4">
-          <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text-main)]">
-            <span class="h-2.5 w-2.5 rounded-full bg-[var(--mint-500)]"></span>
-            兴趣与关注方向
-          </h2>
-          <div class="flex flex-wrap gap-2">
-            {
-              siteConfig.interests.map((item) => (
-                <span class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
-                  ✦ {item}
-                </span>
-              ))
-            }
+    <!-- 专属原画收藏画廊墙 -->
+    <section class="space-y-5">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <div class="mb-1 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--violet-500)] uppercase">
+            <span class="inline-block h-[2px] w-7 rounded-full" style="background: var(--flow-gradient);"></span>
+            ARTWORK GALLERY
           </div>
-          <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
-            这里既是我的学习沉淀空间，也是收藏阅读感悟与生活碎片的小天地。所有内容均以标准 Markdown 永久保存，不依赖任何第三方封闭平台。
-          </p>
+          <h2 class="text-2xl font-black text-[var(--text-main)]">小站原画收藏墙</h2>
         </div>
-      </section>
+        <span class="text-xs text-[var(--text-muted)]">点击任意画作可全屏欣赏原图 ✦</span>
+      </div>
 
-      <section data-tilt-card class="violet-card reveal-up rounded-3xl p-6 sm:p-7" style="--reveal-delay: 80ms;">
-        <div class="relative z-10 space-y-4">
-          <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text-main)]">
-            <span class="h-2.5 w-2.5 rounded-full bg-[var(--violet-500)]"></span>
-            关于这座紫罗兰小站
-          </h2>
-          <ul class="space-y-2.5 text-sm text-[var(--text-secondary)]">
-            <li class="flex items-center justify-between border-b border-[var(--mint-soft)] pb-2">
-              <span>视觉主题</span>
-              <span class="font-semibold text-[var(--text-main)]">薄荷青 × 奶油白 × 紫罗兰动线</span>
-            </li>
-            <li class="flex items-center justify-between border-b border-[var(--mint-soft)] pb-2">
-              <span>托管架构</span>
-              <span class="font-semibold text-[var(--text-main)]">Astro 纯静态 · GitHub Pages</span>
-            </li>
-            <li class="flex items-center justify-between border-b border-[var(--mint-soft)] pb-2">
-              <span>已收录文章</span>
-              <span class="font-mono font-semibold text-[var(--violet-500)]">{posts.length} 篇</span>
-            </li>
-            <li class="flex items-center justify-between">
-              <span>建站纪念日</span>
-              <span class="font-mono font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
-                {siteConfig.foundedDate}
-              </span>
-            </li>
-          </ul>
-        </div>
-      </section>
-    </div>
-
-    <!-- 快捷自定义提示卡 -->
-    <section class="glass-panel reveal-up rounded-3xl p-6 text-sm leading-relaxed text-[var(--text-secondary)] sm:p-7">
-      <div class="mb-2 font-bold text-[var(--text-main)]">✦ 给站长的小提示</div>
-      想要修改这里的个人介绍、兴趣标签或换上你喜欢的二次元头像？直接编辑
-      <code class="rounded bg-[var(--violet-soft)] px-1.5 py-0.5 font-mono text-xs text-[var(--violet-600)] dark:text-[var(--violet-300)]">
-        src/site.config.ts
-      </code>
-      即可一处生效，无需改动任何页面代码。
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          artworkWall.map((art, idx) => (
+            <button
+              type="button"
+              data-tilt-card
+              data-lightbox-src={art.src}
+              data-lightbox-caption={`${art.title} · ${art.caption}`}
+              class="violet-card reveal-up group flex cursor-zoom-in flex-col rounded-3xl text-left"
+              style={`--reveal-delay: ${idx * 70}ms;`}
+            >
+              <div class="relative h-64 w-full overflow-hidden">
+                <img
+                  src={art.src}
+                  alt={art.title}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-107"
+                  style={`object-position: ${art.position};`}
+                />
+                <span class="absolute top-3 left-3 rounded-full border border-white/30 bg-black/35 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                  ✦ {art.moodTag}
+                </span>
+              </div>
+              <div class="relative z-10 flex flex-1 flex-col p-4">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-sm font-extrabold text-[var(--text-main)]">{art.title}</span>
+                  <span class="font-editorial text-[10px] text-[var(--violet-500)]">{art.jp}</span>
+                </div>
+                <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {art.caption}
+                </p>
+              </div>
+            </button>
+          ))
+        }
+      </div>
     </section>
   </div>
 </BaseLayout>

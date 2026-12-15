@@ -4,6 +4,8 @@ description: "只需修改单个配置文件或往图片文件夹拖入喜欢的
 pubDate: 2026-12-13
 category: "折腾笔记"
 tags: ["自定义", "设计", "视觉素材"]
+cover: "/images/hero-violet-cat.webp"
+coverPosition: "52% 18%"
 accent: "cream-amethyst"
 ---
 

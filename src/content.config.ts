@@ -16,16 +16,15 @@ const posts = defineCollection({
     category: z.string().default('随笔'),
     /** 文章标签列表 */
     tags: z.array(z.string()).default([]),
-    /**
-     * 自定义封面图路径（可选，如 '/images/cover-1.jpg'）
-     * 不填时自动渲染薄荷×紫罗兰动线几何视觉封面
-     */
+    /** 自定义封面图路径（如 '/images/art-summer-bubble.webp'） */
     cover: z.string().optional(),
-    /** 封面光韵配色主题（可选，仅在无自定义图片时生效） */
+    /** 封面焦点位置（CSS object-position，防止裁切人物面部，如 '50% 22%'） */
+    coverPosition: z.string().default('50% 22%'),
+    /** 封面光韵配色主题（无图片时使用） */
     accent: z.enum(['mint-violet', 'soda-lavender', 'cream-amethyst']).optional(),
-    /** 是否置顶 */
+    /** 是否置顶（置顶首篇将在首页展示为横幅大画报卡） */
     pinned: z.boolean().default(false),
-    /** 是否草稿（true 时不会展示在正式站点中） */
+    /** 是否草稿 */
     draft: z.boolean().default(false),
   }),
 });

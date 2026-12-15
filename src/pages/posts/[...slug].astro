@@ -26,9 +26,10 @@ interface Props {
 
 const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, pubDate, updatedDate, category, tags, cover } = post.data;
+const { title, description, pubDate, updatedDate, category, tags, cover, coverPosition } = post.data;
 const { wordCount, minutes } = getReadingStats(post.body);
 const mobileToc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const focusPos = coverPosition || '50% 22%';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -112,8 +113,21 @@ const mobileToc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
         {
           cover && (
-            <div class="overflow-hidden rounded-2xl border border-[var(--mint-border)] shadow-sm">
-              <img src={cover} alt={title} class="max-h-96 w-full object-cover" />
+            <div class="group relative overflow-hidden rounded-3xl border border-[var(--violet-border)] shadow-md">
+              <img
+                src={cover}
+                alt={title}
+                data-lightbox-src={cover}
+                data-lightbox-caption={title}
+                class="h-64 w-full cursor-zoom-in object-cover transition-transform duration-700 group-hover:scale-[1.03] sm:h-84"
+                style={`object-position: ${focusPos};`}
+              />
+              <span
+                data-pagefind-ignore
+                class="pointer-events-none absolute right-3.5 bottom-3 rounded-full border border-white/30 bg-black/35 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
+              >
+                ✦ 点击赏原画
+              </span>
             </div>
           )
         }

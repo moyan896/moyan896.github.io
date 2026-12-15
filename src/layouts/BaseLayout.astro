@@ -5,6 +5,8 @@ import AmbientCanvas from '../components/AmbientCanvas.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import BackToTop from '../components/BackToTop.astro';
 import SearchModal from '../components/SearchModal.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
+import ChibiMascot from '../components/ChibiMascot.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -62,40 +64,48 @@ const isActiveNav = (href: string) => {
   </head>
 
   <body class="flex min-h-screen flex-col selection:bg-[var(--violet-soft)]">
-    <!-- 薄荷×奶油×紫罗兰柔光点阵背景 -->
+    <!-- 薄荷×奶油×紫罗兰空气感底纹 -->
     <div class="site-backdrop" aria-hidden="true"></div>
-    <!-- 轻量级氛围微粒 Canvas（跨页持久化不断流） -->
+    <!-- 跨页持久化氛围微粒 Canvas -->
     <AmbientCanvas />
 
-    <!-- 吸顶毛玻璃导航栏 -->
-    <header
-      class="sticky top-0 z-40 border-b border-[var(--mint-border)] bg-[var(--bg-elevated)] backdrop-blur-xl transition-colors duration-300"
-    >
-      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <!-- 品牌 Logo -->
-        <a href="/" class="group flex items-center gap-2.5">
+    <!-- 悬浮玻璃药丸导航岛（Floating Glass Pill Dock） -->
+    <header class="sticky top-3 z-40 mx-auto w-full max-w-6xl px-3 sm:top-4 sm:px-6">
+      <div
+        class="floating-dock mx-auto flex h-14 items-center justify-between gap-3 rounded-full px-2.5 sm:h-15 sm:px-3.5"
+      >
+        <!-- 左侧：蜡笔紫发猫耳 Q 版头像 + 站点名 -->
+        <a href="/" class="group flex items-center gap-2.5 pl-0.5">
           <span
-            class="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] shadow-xs transition-transform duration-400 group-hover:rotate-6"
+            class="relative flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full p-[2px] shadow-xs transition-transform duration-500 group-hover:scale-108 group-hover:rotate-6"
+            style="background: var(--flow-gradient);"
           >
-            <img src="/favicon.svg" alt="" class="h-6 w-6" />
+            <img
+              src={siteConfig.avatar}
+              alt={siteConfig.author}
+              class="h-full w-full rounded-full bg-white object-cover"
+            />
           </span>
           <div class="leading-tight">
-            <div class="text-sm font-extrabold tracking-tight text-[var(--text-main)] sm:text-[15px]">
-              {siteConfig.title}
+            <div class="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-[var(--text-main)]">
+              <span>{siteConfig.author}</span>
+              <span class="hidden text-[11px] font-medium text-[var(--violet-500)] sm:inline">
+                · 紫罗兰小站
+              </span>
             </div>
-            <div class="hidden font-mono text-[10px] tracking-widest text-[var(--violet-500)] sm:block">
-              {siteConfig.enTitle}
+            <div class="hidden font-mono text-[9.5px] tracking-[0.2em] text-[var(--text-muted)] sm:block">
+              VIOLET STATION
             </div>
           </div>
         </a>
 
-        <!-- 桌面端导航（带紫罗兰滑动动线指示器） -->
+        <!-- 中央：桌面端灵动紫罗兰胶囊导航 -->
         <nav aria-label="主导航" class="relative hidden items-center gap-1 md:flex" id="desktop-nav">
           <span
             id="nav-violet-pill"
             aria-hidden="true"
-            class="pointer-events-none absolute bottom-0 left-0 h-[2.5px] rounded-full opacity-0 transition-all duration-350"
-            style="background: var(--flow-gradient); box-shadow: 0 0 10px var(--violet-glow); transition-timing-function: var(--ease-spring);"
+            class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--violet-soft)] opacity-0 transition-all duration-350"
+            style="border: 1px solid var(--violet-border); transition-timing-function: var(--ease-spring);"
           ></span>
           {
             siteConfig.nav.map((item) => {
@@ -106,27 +116,30 @@ const isActiveNav = (href: string) => {
                   data-nav-item
                   data-active={active ? 'true' : 'false'}
                   class:list={[
-                    'relative rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-250',
+                    'relative z-10 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-250',
                     active
                       ? 'text-[var(--violet-600)] dark:text-[var(--violet-300)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
                   ]}
                 >
-                  {item.label}
+                  {active && (
+                    <span class="h-1.5 w-1.5 rounded-full bg-[var(--violet-500)] shadow-[0_0_8px_var(--violet-500)]"></span>
+                  )}
+                  <span>{item.label}</span>
                 </a>
               );
             })
           }
         </nav>
 
-        <!-- 右侧快捷控件：搜索 / 氛围动效开关 / 日夜主题 / 移动菜单 -->
-        <div class="flex items-center gap-2">
+        <!-- 右侧快捷控件 -->
+        <div class="flex items-center gap-1.5">
           <button
             type="button"
             data-open-search
             aria-label="打开全文搜索"
             title="全文搜索 (Ctrl+K)"
-            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
           >
             <svg
               class="h-4 w-4 text-[var(--violet-500)]"
@@ -140,21 +153,21 @@ const isActiveNav = (href: string) => {
               <circle cx="11" cy="11" r="8"></circle>
               <path d="m21 21-4.3-4.3"></path>
             </svg>
-            <span class="hidden sm:inline">搜索</span>
+            <span class="hidden sm:inline">搜寻</span>
             <kbd
               class="hidden rounded bg-[var(--mint-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] lg:inline"
             >
-              Ctrl K
+              ⌘K
             </kbd>
           </button>
 
-          <!-- 氛围微粒与涟漪动效开关 -->
+          <!-- 氛围星尘与微粒动效开关 -->
           <button
             type="button"
             data-effects-toggle
-            aria-label="开关氛围微粒与动效"
-            title="开启/关闭氛围微粒动效"
-            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)]"
+            aria-label="开关氛围微粒与星尘动效"
+            title="氛围星尘动效开关"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)]"
           >
             <svg
               data-fx-icon-on
@@ -215,10 +228,10 @@ const isActiveNav = (href: string) => {
         </div>
       </div>
 
-      <!-- 移动端下拉导航抽屉 -->
+      <!-- 移动端悬浮毛玻璃导航抽屉 -->
       <div
         id="mobile-menu"
-        class="hidden border-t border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-4 py-3 md:hidden"
+        class="floating-dock mt-2 hidden rounded-3xl p-3 md:hidden"
       >
         <div class="grid grid-cols-2 gap-2">
           {
@@ -245,56 +258,46 @@ const isActiveNav = (href: string) => {
     </header>
 
     <!-- 页面主容器 -->
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 pt-7 pb-10 sm:px-6 sm:pt-9">
       <slot />
     </main>
 
-    <!-- 清新页脚 + 运行天数胶囊 -->
-    <footer class="mt-14 border-t border-[var(--mint-border)] bg-[var(--bg-elevated)]/75 backdrop-blur-md">
-      <div class="violet-divider"></div>
-      <div
-        class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-7 text-xs text-[var(--text-muted)] sm:flex-row sm:px-6"
-      >
-        <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-          <span class="font-semibold text-[var(--text-main)]">© {new Date().getFullYear()} {siteConfig.author}</span>
-          <span>·</span>
-          <span>{siteConfig.title}</span>
-          <span class="hidden sm:inline">·</span>
-          <span
-            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--mint-600)] dark:text-[var(--mint-300)]"
-          >
-            ✦ 已悄悄运行 <strong data-uptime-days>1</strong> 天
-          </span>
-        </div>
+    <!-- 手账星轨风页脚 -->
+    <footer class="mt-14 px-4 pb-8 sm:px-6">
+      <div class="mx-auto max-w-6xl">
+        <div class="violet-divider mb-6"></div>
+        <div
+          class="glass-panel flex flex-col items-center justify-between gap-4 rounded-3xl px-6 py-5 text-xs text-[var(--text-muted)] sm:flex-row"
+        >
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+            <img
+              src={siteConfig.avatar}
+              alt={siteConfig.author}
+              class="h-7 w-7 rounded-full border border-[var(--violet-border)] object-cover"
+            />
+            <span class="font-bold text-[var(--text-main)]">{siteConfig.title}</span>
+            <span class="hidden opacity-50 sm:inline">·</span>
+            <span class="stamp-badge rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+              ✦ 星轨已航行 <strong data-uptime-days>1</strong> 天
+            </span>
+          </div>
 
-        <div class="flex items-center gap-4">
-          <a
-            href="/rss.xml"
-            class="transition-colors hover:text-[var(--violet-500)]"
-            title="RSS 订阅"
-          >
-            RSS 订阅
-          </a>
-          <a
-            href="/archive"
-            class="transition-colors hover:text-[var(--violet-500)]"
-          >
-            时间线归档
-          </a>
-          <a
-            href="/about"
-            class="transition-colors hover:text-[var(--violet-500)]"
-          >
-            关于小站
-          </a>
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <a href="/rss.xml" class="transition-colors hover:text-[var(--violet-500)]">RSS 订阅</a>
+            <a href="/archive" class="transition-colors hover:text-[var(--violet-500)]">时光轴</a>
+            <a href="/about" class="transition-colors hover:text-[var(--violet-500)]">角色档案</a>
+            <span class="font-mono text-[11px] opacity-70">© {new Date().getFullYear()} {siteConfig.author}</span>
+          </div>
         </div>
       </div>
     </footer>
 
+    <ChibiMascot />
     <BackToTop />
     <SearchModal />
+    <ImageLightbox />
 
-    <!-- 全局微交互引擎：主题圆形扩散、动效开关、3D 倾角光泽、滚动浮现、点击涟漪、回顶进度环 -->
+    <!-- 全局微交互引擎 -->
     <script>
       function updateUptimeDays() {
         const foundedStr = document.documentElement.dataset.founded || '2026-12-15';
@@ -309,7 +312,7 @@ const isActiveNav = (href: string) => {
       function syncEffectsButtonUI() {
         const off = document.documentElement.classList.contains('effects-off');
         document.querySelectorAll('[data-effects-toggle]').forEach((btn) => {
-          btn.setAttribute('title', off ? '当前已静默动效（点击开启）' : '氛围微粒动效已开启（点击关闭）');
+          btn.setAttribute('title', off ? '动效已静默（点击开启）' : '氛围星尘已开启（点击关闭）');
           btn.querySelector('[data-fx-icon-on]')?.classList.toggle('hidden', off);
           btn.querySelector('[data-fx-icon-off]')?.classList.toggle('hidden', !off);
         });
@@ -381,9 +384,8 @@ const isActiveNav = (href: string) => {
             pill.style.opacity = '0';
             return;
           }
-          const pad = 12;
-          pill.style.width = `${Math.max(18, el.offsetWidth - pad * 2)}px`;
-          pill.style.transform = `translateX(${el.offsetLeft + pad}px)`;
+          pill.style.width = `${el.offsetWidth}px`;
+          pill.style.transform = `translateX(${el.offsetLeft}px)`;
           pill.style.opacity = '1';
         };
 
@@ -408,9 +410,9 @@ const isActiveNav = (href: string) => {
             card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
 
             if (!document.documentElement.classList.contains('effects-off')) {
-              const rx = (0.5 - py) * 5.2;
-              const ry = (px - 0.5) * 6.2;
-              card.style.transform = `perspective(920px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+              const rx = (0.5 - py) * 4.5;
+              const ry = (px - 0.5) * 5.2;
+              card.style.transform = `perspective(960px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
             } else {
               card.style.transform = 'translateY(-3px)';
             }
@@ -538,9 +540,10 @@ const isActiveNav = (href: string) => {
         });
       }
 
-      // 幂等绑定全局点击交互（主题切换 / 动效开关 / 紫罗兰涟漪）
-      if (!(window as any).__violetGlobalClickBound) {
-        (window as any).__violetGlobalClickBound = true;
+      // 幂等绑定全局交互（主题、动效开关、点击涟漪、克制指尖星尘）
+      if (!(window as any).__violetGlobalEventsBound) {
+        (window as any).__violetGlobalEventsBound = true;
+
         document.addEventListener('click', (e) => {
           const target = e.target as HTMLElement | null;
           if (!target) return;
@@ -560,11 +563,10 @@ const isActiveNav = (href: string) => {
             return;
           }
 
-          // 点击空白处绽放清透紫罗兰涟漪
           if (
             !document.documentElement.classList.contains('effects-off') &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-            !target.closest('a, button, input, textarea, pre, code')
+            !target.closest('a, button, input, textarea, pre, code, [data-lightbox-src]')
           ) {
             const ripple = document.createElement('span');
             ripple.className = 'violet-click-ripple';
@@ -574,6 +576,41 @@ const isActiveNav = (href: string) => {
             ripple.addEventListener('animationend', () => ripple.remove());
           }
         });
+
+        // 桌面端克制的指尖四芒星微尘（每滑动 72px 轻飘 1 枚，极精致不杂乱）
+        let lastX = 0;
+        let lastY = 0;
+        const canFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (canFine) {
+          const colors = ['#8B5CF6', '#2DD4BF', '#C084FC', '#F59E0B'];
+          let colorIdx = 0;
+          document.addEventListener(
+            'mousemove',
+            (e) => {
+              if (
+                document.documentElement.classList.contains('effects-off') ||
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              ) {
+                return;
+              }
+              const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
+              if (dist < 76) return;
+              lastX = e.clientX;
+              lastY = e.clientY;
+
+              const star = document.createElement('span');
+              star.className = 'cursor-sparkle';
+              star.textContent = colorIdx % 2 === 0 ? '✦' : '✧';
+              star.style.left = `${e.clientX + (Math.random() - 0.5) * 10}px`;
+              star.style.top = `${e.clientY + (Math.random() - 0.5) * 10}px`;
+              star.style.color = colors[colorIdx % colors.length];
+              colorIdx += 1;
+              document.body.appendChild(star);
+              star.addEventListener('animationend', () => star.remove());
+            },
+            { passive: true }
+          );
+        }
       }
 
       document.addEventListener('astro:page-load', () => {

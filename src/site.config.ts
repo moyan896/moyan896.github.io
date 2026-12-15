@@ -10,42 +10,115 @@ export interface SocialLink {
   href: string;
 }
 
+export interface GallerySlide {
+  id: string;
+  src: string;
+  title: string;
+  jp: string;
+  caption: string;
+  position: string;
+  moodTag: string;
+}
+
 export const siteConfig = {
   /** 博客名称 */
   title: '墨言侠尘的紫罗兰小站',
-  /** 英文副标（用于二次元现代排版点缀） */
+  /** 英文与日系杂志副标 */
   enTitle: 'MOYAN · VIOLET STATION',
+  jpSubtitle: '薄荷と菫の物語・星屑の記録室',
   /** 作者昵称 */
   author: '墨言侠尘',
-  /** 首页主标语 */
-  tagline: '在薄荷微风与紫罗兰光轨之间，记录思考、学习与人间日常',
-  /** SEO 描述 */
-  description: '墨言侠尘的永久个人博客：收纳学习笔记、专业心得、读书与生活随笔。',
-  /** 站点最终访问地址 */
+  /** 首页动态轮播签名句（二次元轻小说温柔感） */
+  taglines: [
+    '在薄荷微风与紫罗兰光轨之间，打捞每一枚闪亮的日常碎片',
+    '窗边落雪与晴空水泡交汇处，是只属于自己的赛博秘密基地',
+    '把思考折成星屑纸飞机，寄给未来的某一个晴朗午后',
+  ],
+  /** 默认 SEO 简介 */
+  description: '墨言侠尘的紫罗兰小站——一座融合薄荷青、奶油白与紫罗兰星轨动线的现代二次元个人博客。',
+  /** 站点正式访问地址 */
   siteUrl: 'https://moyan896.github.io',
-  /** 建站日期（用于首页/页脚实时运行天数胶囊） */
+  /** 建站日期（用于时光邮戳运行天数） */
   foundedDate: '2026-12-15',
-  /**
-   * 自定义头像路径（留空则显示内置紫罗兰×薄荷徽标）
-   * 想换自己的二次元头像：将图片放到 public/images/avatar.png 并把下方改为 '/images/avatar.png'
-   */
-  avatar: '',
-  /** 关于页一句话签名 */
-  bio: '热爱生活、喜欢用文字梳理思绪的普通记录者。愿每一篇笔记都像夏日薄荷汽水一样清透，又带着紫罗兰的温柔回响。',
-  /** 关于页兴趣标签 */
-  interests: ['学习笔记', '阅读随笔', '效率工具', '清新设计', '二次元美学', '生活观察'],
-  /** 导航栏配置 */
+  /** 专属蜡笔猫耳 Q 版头像 */
+  avatar: '/images/avatar-chibi.webp',
+  /** 个人介绍（关于页角色档案） */
+  bio: '偏爱清透薄荷苏打与紫罗兰星光色彩的普通记录者。在这里收纳学习复盘、书影音感悟、奇妙脑洞与慢节奏的生活观察，愿每次推开这扇窗都能遇见轻盈好心情。',
+  /** 角色设定标签（关于页 & Bento） */
+  characterTraits: [
+    { label: '代号', value: '墨言侠尘' },
+    { label: '坐标', value: '紫罗兰星轨 · 04 号窗边' },
+    { label: '属性', value: '薄荷苏打 × 异瞳星芒' },
+    { label: '常驻信号', value: '学习笔记 / 随笔 / 灵感切片' },
+  ],
+  /** 兴趣标签 */
+  interests: ['清新二次元', '阅读随笔', '学习沉淀', '光影构图', '效率小巧思', '慢节奏观察'],
+  /** 首页画报可切换的 3 张专属原画 */
+  gallery: [
+    {
+      id: 'violet-cat',
+      src: '/images/hero-violet-cat.webp',
+      title: '雪窗紫罗兰',
+      jp: '雪窓のすみれ',
+      caption: '异瞳映着窗外微雪与星芒，紫罗兰光丝在裙摆边轻轻流淌。',
+      position: '52% 20%',
+      moodTag: '星光 · 静谧',
+    },
+    {
+      id: 'summer-bubble',
+      src: '/images/art-summer-bubble.webp',
+      title: '晴空与水泡',
+      jp: '青空とシャボン玉',
+      caption: '在霞光与积雨云之间，吹起一颗折射整个夏天的清透苏打气泡。',
+      position: '50% 24%',
+      moodTag: '晴空 · 轻盈',
+    },
+    {
+      id: 'autumn-maple',
+      src: '/images/art-autumn-maple.webp',
+      title: '金秋枫语',
+      jp: '金木犀と紅葉',
+      caption: '抬头迎向漫天金黄落叶与逆光，把此刻的笑意折进手账本。',
+      position: '48% 24%',
+      moodTag: '暖阳 · 雀跃',
+    },
+  ] as GallerySlide[],
+  /** 首页「每日紫罗兰签运 / 灵感扭蛋」文案 */
+  fortunes: [
+    { level: '大吉 ✦ 星轨共振', text: '今天适合把脑海里徘徊很久的小念头落到纸上，灵感会像气泡一样自己浮上来。' },
+    { level: '中吉 ✦ 薄荷微风', text: '不必急着追赶进度，慢半拍喝口冰水，反而会撞见意想不到的好解法。' },
+    { level: '上上签 ✦ 紫罗兰回响', text: '认真记下的每一笔笔记，都会在未来的某一天变成照亮前路的伏笔。' },
+    { level: '小确幸 ✦ 晴空泡泡', text: '今天的好运藏在细节里——也许是一句击中你的书摘，或窗外刚好变粉的晚霞。' },
+    { level: '特吉 ✦ 异瞳星芒', text: '保持好奇心与一点点偏执的可爱，你的小站正在悄悄长成独一无二的风景。' },
+  ],
+  /** Q 版紫发猫耳拍一拍趣味台词 */
+  chibiLines: [
+    '喵呜～ 紫罗兰星轨信号满格 ✦',
+    '今天也来一杯冰镇薄荷苏打吧！',
+    '戳我干嘛呀，快去写篇新随笔啦～',
+    '悄悄告诉你，按 Ctrl+K 可以秒搜全站哦！',
+    '右上角小太阳点一下有水波纹变身魔法 ✦',
+    '窗外起风了，记得照顾好自己呀 ♪',
+  ],
+  /** 首页 Bento 此刻频率卡片 */
+  nowStatus: {
+    channel: 'VIOLET FM · 96.8 MHz',
+    track: '雪窗薄荷苏打与晚风',
+    mood: '灵感冒泡中 ✦',
+    note: '一边整理小站画廊，一边收集值得珍藏的句子与学习切片。',
+  },
+  /** 导航栏 */
   nav: [
     { label: '首页', href: '/', en: 'HOME' },
-    { label: '分类', href: '/categories', en: 'TOPICS' },
-    { label: '归档', href: '/archive', en: 'ARCHIVE' },
-    { label: '关于', href: '/about', en: 'ABOUT' },
+    { label: '专栏', href: '/categories', en: 'TOPICS' },
+    { label: '时光轴', href: '/archive', en: 'ARCHIVE' },
+    { label: '档案', href: '/about', en: 'PROFILE' },
   ] as NavItem[],
-  /** 社交与订阅链接 */
+  /** 社交链接 */
   socials: [
     { name: 'github', label: 'GitHub', href: 'https://github.com/moyan896' },
     { name: 'rss', label: 'RSS 订阅', href: '/rss.xml' },
   ] as SocialLink[],
-  /** 默认是否开启氛围微粒与点击涟漪（访客可随时在右上角一键开关） */
+  /** 默认开启微粒与星尘动效 */
   defaultEffectsEnabled: true,
 } as const;

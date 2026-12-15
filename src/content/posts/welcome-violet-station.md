@@ -4,6 +4,8 @@ description: "一座以薄荷青、奶油白与紫罗兰动线编织的永久个
 pubDate: 2026-12-15
 category: "随笔"
 tags: ["建站记录", "紫罗兰", "薄荷苏打"]
+cover: "/images/art-summer-bubble.webp"
+coverPosition: "50% 24%"
 accent: "mint-violet"
 pinned: true
 ---

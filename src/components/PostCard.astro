@@ -4,155 +4,213 @@ import { formatDate, getReadingStats, type PostEntry } from '../utils/posts';
 interface Props {
   post: PostEntry;
   index?: number;
+  featured?: boolean;
 }
 
-const { post, index = 0 } = Astro.props;
-const { title, description, pubDate, category, tags, cover, pinned, accent } = post.data;
+const { post, index = 0, featured = false } = Astro.props;
+const { title, description, pubDate, category, tags, cover, coverPosition, pinned, accent } = post.data;
 const { minutes } = getReadingStats(post.body);
 const postUrl = `/posts/${post.id}/`;
+const focusPos = coverPosition || '50% 22%';
 
-// 根据 accent 或序号生成不同的薄荷×奶油×紫罗兰艺术视觉风格
 const paletteKey =
   accent ?? (['mint-violet', 'soda-lavender', 'cream-amethyst'] as const)[index % 3];
 
 const coverStyles = {
   'mint-violet':
-    'background: linear-gradient(135deg, rgba(45, 212, 191, 0.24) 0%, rgba(250, 251, 248, 0.72) 48%, rgba(139, 92, 246, 0.26) 100%);',
+    'background: linear-gradient(135deg, rgba(45, 212, 191, 0.24) 0%, rgba(250, 251, 248, 0.72) 48%, rgba(139, 92, 246, 0.28) 100%);',
   'soda-lavender':
-    'background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(239, 248, 245, 0.78) 46%, rgba(167, 139, 250, 0.28) 100%);',
+    'background: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(239, 248, 245, 0.78) 46%, rgba(167, 139, 250, 0.3) 100%);',
   'cream-amethyst':
-    'background: linear-gradient(135deg, rgba(192, 132, 252, 0.22) 0%, rgba(250, 251, 248, 0.74) 52%, rgba(20, 184, 166, 0.26) 100%);',
+    'background: linear-gradient(135deg, rgba(192, 132, 252, 0.24) 0%, rgba(250, 251, 248, 0.74) 52%, rgba(20, 184, 166, 0.28) 100%);',
 }[paletteKey];
 ---
 
-<article
-  data-tilt-card
-  class="violet-card reveal-up group flex h-full flex-col rounded-3xl"
-  style={`--reveal-delay: ${Math.min(index * 75, 360)}ms;`}
->
-  <a href={postUrl} class="relative z-10 flex h-full flex-col">
-    <!-- 顶部视觉区（自定义图片封面 或 薄荷×紫罗兰动线艺术封面） -->
-    <div class="relative h-44 w-full overflow-hidden border-b border-[var(--mint-border)]">
-      {
-        cover ? (
-          <img
-            src={cover}
-            alt={title}
-            loading="lazy"
-            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-106"
-          />
-        ) : (
+{
+  featured ? (
+    <article
+      data-tilt-card
+      class="violet-card reveal-up group rounded-[30px]"
+      style={`--reveal-delay: ${Math.min(index * 70, 280)}ms;`}
+    >
+      <a href={postUrl} class="relative z-10 grid md:grid-cols-[0.95fr_1.05fr]">
+        {/* 左侧大幅插画区 */}
+        <div class="relative h-72 overflow-hidden sm:h-84 md:h-full md:min-h-[340px]">
+          {cover ? (
+            <img
+              src={cover}
+              alt={title}
+              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              style={`object-position: ${focusPos};`}
+            />
+          ) : (
+            <div class="h-full w-full" style={coverStyles}></div>
+          )}
           <div
-            class="relative flex h-full w-full items-center justify-center overflow-hidden dark:opacity-90"
-            style={coverStyles}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 420 180"
-              preserveAspectRatio="xMidYMid slice"
-              class="h-full w-full transition-transform duration-700 group-hover:scale-105"
-            >
-              <defs>
-                <linearGradient id={`cardLine-${index}`} x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.7" />
-                  <stop offset="55%" stop-color="#8B5CF6" stop-opacity="0.85" />
-                  <stop offset="100%" stop-color="#C084FC" stop-opacity="0.7" />
-                </linearGradient>
-              </defs>
-              <circle cx="345" cy="42" r="58" fill="rgba(139, 92, 246, 0.14)" />
-              <circle cx="72" cy="148" r="64" fill="rgba(45, 212, 191, 0.18)" />
-              <path
-                d="M-12 138 C 85 75, 175 162, 275 84 C 335 38, 380 58, 434 26"
-                fill="none"
-                stroke={`url(#cardLine-${index})`}
-                stroke-width="2.5"
-                stroke-linecap="round"
-              />
-              <path
-                d="M-10 56 C 102 108, 196 24, 306 94 C 358 128, 396 118, 434 134"
-                fill="none"
-                stroke="rgba(139, 92, 246, 0.3)"
-                stroke-width="1.5"
-                stroke-dasharray="6 6"
-              />
-              <path
-                d="M342 54 L344.2 60 L350.2 62.2 L344.2 64.4 L342 70.4 L339.8 64.4 L333.8 62.2 L339.8 60 Z"
-                fill="#8B5CF6"
-                opacity="0.8"
-              />
-              <circle cx="96" cy="48" r="3.2" fill="#14B8A6" opacity="0.65" />
-            </svg>
-            <span class="pointer-events-none absolute right-4 bottom-3 font-mono text-[11px] font-semibold tracking-widest text-[var(--violet-600)]/70 uppercase dark:text-[var(--violet-300)]/75">
-              NOTE · {String(index + 1).padStart(2, '0')}
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-slate-950/35 via-transparent to-violet-500/15"
+          ></div>
+
+          <div class="absolute top-4 left-4 flex items-center gap-2">
+            {pinned && (
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold text-white shadow-md"
+                style="background: var(--flow-gradient);"
+              >
+                ✦ 封面置顶
+              </span>
+            )}
+            <span class="rounded-full border border-white/35 bg-black/30 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+              {category}
             </span>
           </div>
-        )
-      }
 
-      <!-- 悬浮角标：置顶 & 分类 -->
-      <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
-        {
-          pinned && (
-            <span
-              class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm"
-              style="background: var(--flow-gradient);"
-            >
-              ✦ 置顶
-            </span>
-          )
-        }
-        <span class="rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--mint-600)] backdrop-blur-md dark:text-[var(--mint-300)]">
-          {category}
-        </span>
-      </div>
-    </div>
-
-    <!-- 卡片正文内容 -->
-    <div class="flex flex-1 flex-col p-5 sm:p-6">
-      <div class="mb-2.5 flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
-        <time datetime={pubDate.toISOString()} class="font-mono">
-          {formatDate(pubDate)}
-        </time>
-        <span aria-hidden="true">·</span>
-        <span>约 {minutes} 分钟阅读</span>
-      </div>
-
-      <h3
-        class="mb-2.5 line-clamp-2 text-lg leading-snug font-bold text-[var(--text-main)] transition-colors duration-300 group-hover:text-[var(--violet-600)] dark:group-hover:text-[var(--violet-300)]"
-      >
-        {title}
-      </h3>
-
-      <p class="mb-5 line-clamp-3 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-        {description}
-      </p>
-
-      <div class="mt-auto flex items-center justify-between gap-2 border-t border-[var(--mint-soft)] pt-3.5">
-        <div class="flex flex-wrap items-center gap-1.5">
-          {
-            tags.slice(0, 3).map((tag) => (
-              <span class="rounded-full bg-[var(--violet-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--violet-600)] dark:text-[var(--violet-300)]">
-                #{tag}
-              </span>
-            ))
-          }
+          <span class="pointer-events-none absolute bottom-3.5 left-4 font-mono text-[11px] tracking-[0.22em] text-white/85 uppercase drop-shadow-xs">
+            FEATURED ISSUE · NO.01
+          </span>
         </div>
-        <span class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--mint-600)] transition-all duration-300 group-hover:translate-x-1 group-hover:text-[var(--violet-500)] dark:text-[var(--mint-300)]">
-          阅读
-          <svg
-            class="h-3.5 w-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M5 12h14"></path>
-            <path d="m12 5 7 7-7 7"></path>
-          </svg>
-        </span>
-      </div>
-    </div>
-  </a>
-</article>
+
+        {/* 右侧大留白日系画报排版区 */}
+        <div class="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 font-mono text-xs text-[var(--text-muted)]">
+              <span class="inline-block h-[2px] w-7 rounded-full" style="background: var(--flow-gradient);"></span>
+              <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+              <span>·</span>
+              <span>约 {minutes} 分钟阅读</span>
+            </div>
+
+            <h3 class="text-2xl leading-snug font-black tracking-tight text-[var(--text-main)] transition-colors duration-300 group-hover:text-[var(--violet-600)] sm:text-[1.72rem] dark:group-hover:text-[var(--violet-300)]">
+              {title}
+            </h3>
+
+            <p class="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[0.97rem]">
+              {description}
+            </p>
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--mint-soft)] pt-4">
+            <div class="flex flex-wrap gap-1.5">
+              {tags.slice(0, 4).map((tag) => (
+                <span class="rounded-full bg-[var(--violet-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--violet-600)] transition-transform duration-300 group-hover:translate-x-1 dark:text-[var(--violet-300)]">
+              推门阅读全文
+              <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </div>
+      </a>
+    </article>
+  ) : (
+    <article
+      data-tilt-card
+      class="violet-card reveal-up group flex h-full flex-col rounded-[28px]"
+      style={`--reveal-delay: ${Math.min(index * 80, 320)}ms;`}
+    >
+      <a href={postUrl} class="relative z-10 flex h-full flex-col">
+        <div class="relative h-56 w-full overflow-hidden border-b border-[var(--mint-border)] sm:h-62">
+          {cover ? (
+            <>
+              <img
+                src={cover}
+                alt={title}
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-106"
+                style={`object-position: ${focusPos};`}
+              />
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent"
+              ></div>
+            </>
+          ) : (
+            <div
+              class="relative flex h-full w-full items-center justify-center overflow-hidden dark:opacity-90"
+              style={coverStyles}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 420 180"
+                preserveAspectRatio="xMidYMid slice"
+                class="h-full w-full transition-transform duration-700 group-hover:scale-105"
+              >
+                <defs>
+                  <linearGradient id={`cardLine-${index}`} x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.7" />
+                    <stop offset="55%" stop-color="#8B5CF6" stop-opacity="0.85" />
+                    <stop offset="100%" stop-color="#C084FC" stop-opacity="0.7" />
+                  </linearGradient>
+                </defs>
+                <circle cx="345" cy="42" r="58" fill="rgba(139, 92, 246, 0.14)" />
+                <circle cx="72" cy="148" r="64" fill="rgba(45, 212, 191, 0.18)" />
+                <path
+                  d="M-12 138 C 85 75, 175 162, 275 84 C 335 38, 380 58, 434 26"
+                  fill="none"
+                  stroke={`url(#cardLine-${index})`}
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M342 54 L344.2 60 L350.2 62.2 L344.2 64.4 L342 70.4 L339.8 64.4 L333.8 62.2 L339.8 60 Z"
+                  fill="#8B5CF6"
+                  opacity="0.82"
+                />
+              </svg>
+            </div>
+          )}
+
+          <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+            {pinned && (
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm"
+                style="background: var(--flow-gradient);"
+              >
+                ✦ 置顶
+              </span>
+            )}
+            <span class="rounded-full border border-white/30 bg-black/32 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
+              {category}
+            </span>
+          </div>
+
+          <span class="pointer-events-none absolute right-3.5 bottom-3 font-mono text-[10.5px] font-semibold tracking-widest text-white/90 drop-shadow-xs">
+            NO.{String(index + 1).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div class="flex flex-1 flex-col p-5 sm:p-6">
+          <div class="mb-2.5 flex items-center gap-2.5 font-mono text-xs text-[var(--text-muted)]">
+            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+            <span aria-hidden="true">·</span>
+            <span>{minutes} min read</span>
+          </div>
+
+          <h3 class="mb-2.5 line-clamp-2 text-lg leading-snug font-extrabold text-[var(--text-main)] transition-colors duration-300 group-hover:text-[var(--violet-600)] dark:group-hover:text-[var(--violet-300)]">
+            {title}
+          </h3>
+
+          <p class="mb-5 line-clamp-3 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+            {description}
+          </p>
+
+          <div class="mt-auto flex items-center justify-between gap-2 border-t border-[var(--mint-soft)] pt-3.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              {tags.slice(0, 3).map((tag) => (
+                <span class="rounded-full bg-[var(--violet-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+            <span class="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[var(--mint-600)] transition-all duration-300 group-hover:translate-x-1 group-hover:text-[var(--violet-500)] dark:text-[var(--mint-300)]">
+              翻阅 →
+            </span>
+          </div>
+        </div>
+      </a>
+    </article>
+  )
+}

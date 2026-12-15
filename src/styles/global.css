@@ -3,21 +3,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* =========================================================
-   墨言侠尘的紫罗兰小站 · 设计令牌（薄荷青 × 奶油白 × 紫罗兰动线）
+   墨言侠尘的紫罗兰小站 2.0 · 高定现代二次元杂志设计系统
+   薄荷青 × 奶油白 × 紫罗兰星轨动线
    ========================================================= */
 :root {
   color-scheme: light;
 
-  /* 奶油白 × 薄荷清透基底 */
-  --bg-page: #fafbf8;
-  --bg-subtle: #eff8f5;
-  --bg-elevated: rgba(255, 255, 255, 0.8);
-  --bg-elevated-strong: rgba(255, 255, 255, 0.92);
+  /* 温润奶油纸白 × 清透薄荷雾 */
+  --bg-page: #fafbf7;
+  --bg-subtle: #eff8f4;
+  --bg-elevated: rgba(255, 255, 255, 0.74);
+  --bg-elevated-strong: rgba(255, 255, 255, 0.9);
 
-  /* 文字体系（深松墨灰，比纯黑更护眼） */
-  --text-main: #1b2d2a;
-  --text-secondary: #49635e;
-  --text-muted: #728c86;
+  /* 文字体系（温润深松墨灰，长时间阅读极舒适） */
+  --text-main: #1b2c29;
+  --text-secondary: #4a625d;
+  --text-muted: #768f8a;
 
   /* 薄荷苏打色系 */
   --mint-300: #5eead4;
@@ -25,73 +26,80 @@
   --mint-500: #14b8a6;
   --mint-600: #0d9488;
   --mint-soft: rgba(45, 212, 191, 0.14);
-  --mint-border: rgba(20, 184, 166, 0.24);
+  --mint-border: rgba(20, 184, 166, 0.22);
 
-  /* 紫罗兰动线色系 */
+  /* 紫罗兰星轨动线色系（呼应异瞳星芒猫耳角色） */
   --violet-300: #c4b5fd;
   --violet-400: #a78bfa;
   --violet-500: #8b5cf6;
   --violet-600: #7c3aed;
   --violet-soft: rgba(139, 92, 246, 0.12);
   --violet-border: rgba(139, 92, 246, 0.34);
-  --violet-glow: rgba(139, 92, 246, 0.28);
+  --violet-glow: rgba(139, 92, 246, 0.3);
 
-  /* 动线核心渐变 */
-  --flow-gradient: linear-gradient(118deg, #14b8a6 0%, #8b5cf6 52%, #c084fc 100%);
-  --flow-gradient-soft: linear-gradient(135deg, rgba(45, 212, 191, 0.18), rgba(139, 92, 246, 0.18));
-  --card-shadow: 0 10px 30px -14px rgba(17, 72, 66, 0.14), 0 2px 8px -2px rgba(139, 92, 246, 0.08);
-  --card-shadow-hover: 0 18px 44px -14px rgba(124, 58, 237, 0.22), 0 6px 18px -6px rgba(20, 184, 166, 0.18);
-  --grid-dot: rgba(20, 184, 166, 0.14);
+  /* 星芒暖金极轻微点缀（呼应猫耳异瞳中的琥珀金眸） */
+  --amber-spark: #f59e0b;
 
-  /* 弹簧贝塞尔曲线 */
+  /* 核心流动紫罗兰渐变 */
+  --flow-gradient: linear-gradient(118deg, #2dd4bf 0%, #8b5cf6 52%, #c084fc 100%);
+  --card-shadow:
+    0 12px 34px -16px rgba(24, 66, 62, 0.14),
+    0 3px 10px -4px rgba(139, 92, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --card-shadow-hover:
+    0 22px 48px -16px rgba(124, 58, 237, 0.24),
+    0 8px 22px -8px rgba(20, 184, 166, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --grid-dot: rgba(139, 92, 246, 0.11);
+
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* 字体栈（免外部 CDN 阻塞，国内极速首屏） */
-  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, Consolas, monospace;
 }
 
 html.dark {
   color-scheme: dark;
 
-  /* 深松林夜色基底 */
-  --bg-page: #0a1417;
-  --bg-subtle: #102025;
-  --bg-elevated: rgba(16, 31, 36, 0.74);
-  --bg-elevated-strong: rgba(18, 36, 42, 0.92);
+  /* 带有星夜紫调的深松夜空色（非死黑） */
+  --bg-page: #0b1318;
+  --bg-subtle: #111e26;
+  --bg-elevated: rgba(18, 29, 38, 0.72);
+  --bg-elevated-strong: rgba(20, 33, 44, 0.9);
 
-  /* 夜间柔云白文字 */
-  --text-main: #e6f4f1;
-  --text-secondary: #a2bfb9;
-  --text-muted: #6c8b85;
+  --text-main: #eaf4f2;
+  --text-secondary: #a5bfb9;
+  --text-muted: #708d89;
 
-  /* 夜间荧光薄荷 */
   --mint-300: #99f6e4;
   --mint-400: #5eead4;
   --mint-500: #2dd4bf;
   --mint-600: #14b8a6;
   --mint-soft: rgba(94, 234, 212, 0.13);
-  --mint-border: rgba(94, 234, 212, 0.19);
+  --mint-border: rgba(94, 234, 212, 0.18);
 
-  /* 夜间紫罗兰霓虹流光 */
   --violet-300: #ddd6fe;
   --violet-400: #c4b5fd;
   --violet-500: #a78bfa;
   --violet-600: #8b5cf6;
-  --violet-soft: rgba(167, 139, 250, 0.16);
+  --violet-soft: rgba(167, 139, 250, 0.17);
   --violet-border: rgba(167, 139, 250, 0.42);
-  --violet-glow: rgba(167, 139, 250, 0.4);
+  --violet-glow: rgba(167, 139, 250, 0.44);
 
-  --flow-gradient: linear-gradient(118deg, #2dd4bf 0%, #a78bfa 52%, #d8b4fe 100%);
-  --flow-gradient-soft: linear-gradient(135deg, rgba(45, 212, 191, 0.14), rgba(167, 139, 250, 0.2));
-  --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(94, 234, 212, 0.08);
-  --card-shadow-hover: 0 20px 48px -12px rgba(0, 0, 0, 0.72), 0 0 28px -8px rgba(167, 139, 250, 0.32);
-  --grid-dot: rgba(94, 234, 212, 0.11);
+  --flow-gradient: linear-gradient(118deg, #2dd4bf 0%, #a78bfa 52%, #e879f9 100%);
+  --card-shadow:
+    0 14px 36px -14px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --card-shadow-hover:
+    0 24px 52px -14px rgba(0, 0, 0, 0.76),
+    0 0 32px -10px rgba(167, 139, 250, 0.36);
+  --grid-dot: rgba(167, 139, 250, 0.11);
 }
 
 /* =========================================================
-   基础与页面背景氛围（薄荷雾 + 奶油底 + 紫罗兰微光）
+   基础与日系空气感环境光背景
    ========================================================= */
 html {
   font-family: var(--font-sans);
@@ -110,28 +118,60 @@ body {
   position: relative;
 }
 
-/* 日系清新二次元背景层：柔和环境光 + 极细点阵 */
+/* 梦幻空气感背景：大面积奶油留白 + 柔和薄荷/紫罗兰水彩雾 + 细腻手账网格 */
 .site-backdrop {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: -2;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(45, 212, 191, 0.17) 0%, transparent 42%),
-    radial-gradient(circle at 86% 16%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
-    radial-gradient(circle at 75% 84%, rgba(45, 212, 191, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 18% 78%, rgba(167, 139, 250, 0.11) 0%, transparent 42%),
+    radial-gradient(ellipse 48% 42% at 10% 8%, rgba(45, 212, 191, 0.2) 0%, transparent 65%),
+    radial-gradient(ellipse 46% 44% at 88% 12%, rgba(139, 92, 246, 0.19) 0%, transparent 62%),
+    radial-gradient(ellipse 42% 38% at 78% 82%, rgba(192, 132, 252, 0.15) 0%, transparent 64%),
+    radial-gradient(ellipse 46% 40% at 16% 85%, rgba(45, 212, 191, 0.14) 0%, transparent 64%),
     radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px;
 }
 
 html.dark .site-backdrop {
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(45, 212, 191, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 86% 14%, rgba(167, 139, 250, 0.18) 0%, transparent 42%),
-    radial-gradient(circle at 72% 86%, rgba(45, 212, 191, 0.1) 0%, transparent 44%),
-    radial-gradient(circle at 18% 82%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+    radial-gradient(ellipse 46% 42% at 12% 10%, rgba(45, 212, 191, 0.15) 0%, transparent 64%),
+    radial-gradient(ellipse 50% 45% at 86% 14%, rgba(167, 139, 250, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 42% 40% at 75% 86%, rgba(139, 92, 246, 0.16) 0%, transparent 64%),
+    radial-gradient(ellipse 44% 38% at 18% 82%, rgba(45, 212, 191, 0.11) 0%, transparent 62%),
     radial-gradient(var(--grid-dot) 1px, transparent 1px);
+}
+
+/* 顶部悬浮玻璃药丸岛 */
+.floating-dock {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  box-shadow:
+    0 12px 32px -12px rgba(91, 33, 182, 0.16),
+    0 2px 8px -2px rgba(20, 184, 166, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+html.dark .floating-dock {
+  background: rgba(17, 28, 38, 0.78);
+  border-color: rgba(167, 139, 250, 0.28);
+  box-shadow:
+    0 14px 36px -12px rgba(0, 0, 0, 0.65),
+    0 0 24px -10px rgba(167, 139, 250, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 日系竖排杂志美学排版（Tategaki） */
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.26em;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
 }
 
 /* 自定义紫罗兰薄荷滚动条 */
@@ -145,9 +185,6 @@ html.dark .site-backdrop {
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, var(--mint-400), var(--violet-500));
   border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--mint-500), var(--violet-600));
 }
 
 ::selection {
@@ -163,20 +200,16 @@ html.theme-transition::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-
 html.theme-transition::view-transition-old(root) {
   z-index: 1;
 }
-
 html.theme-transition::view-transition-new(root) {
   z-index: 9999;
 }
 
-/* 跨页默认转场（仅当非主题切换时生效） */
 html:not(.theme-transition)::view-transition-old(root) {
-  animation: page-fade-out 200ms var(--ease-spring) both;
+  animation: page-fade-out 180ms var(--ease-spring) both;
 }
-
 html:not(.theme-transition)::view-transition-new(root) {
   animation: page-fade-in 320ms var(--ease-spring) both;
 }
@@ -188,14 +221,14 @@ html:not(.theme-transition)::view-transition-new(root) {
   }
   to {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
 }
 
 @keyframes page-fade-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(9px);
   }
   to {
     opacity: 1;
@@ -204,7 +237,7 @@ html:not(.theme-transition)::view-transition-new(root) {
 }
 
 /* =========================================================
-   紫罗兰动线动画引擎
+   紫罗兰动线与二次元趣味动效引擎
    ========================================================= */
 @keyframes violet-stream {
   0% {
@@ -230,7 +263,26 @@ html:not(.theme-transition)::view-transition-new(root) {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes chibi-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -249,15 +301,25 @@ html:not(.theme-transition)::view-transition-new(root) {
 @keyframes violet-ping {
   0% {
     transform: scale(0.95);
-    opacity: 0.75;
+    opacity: 0.78;
   }
   70% {
-    transform: scale(1.85);
+    transform: scale(1.9);
     opacity: 0;
   }
   100% {
-    transform: scale(1.85);
+    transform: scale(1.9);
     opacity: 0;
+  }
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 
@@ -272,22 +334,61 @@ html:not(.theme-transition)::view-transition-new(root) {
   }
 }
 
+@keyframes sparkle-fade {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, calc(-50% - 16px)) scale(1.15) rotate(55deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .violet-stream-path {
-  stroke-dasharray: 220 120 70 120;
-  animation: violet-stream 16s linear infinite;
+  stroke-dasharray: 240 110 80 110;
+  animation: violet-stream 15s linear infinite;
 }
 
 .violet-stream-path-slow {
-  stroke-dasharray: 160 150 90 140;
-  animation: violet-stream-reverse 22s linear infinite;
+  stroke-dasharray: 170 140 90 130;
+  animation: violet-stream-reverse 21s linear infinite;
 }
 
 .animate-float-gentle {
-  animation: float-gentle 5.2s ease-in-out infinite;
+  animation: float-gentle 5.4s ease-in-out infinite;
+}
+
+.animate-chibi-bob {
+  animation: chibi-bob 3.6s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 16s linear infinite;
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bar 1.2s ease-in-out infinite;
+}
+
+.bubble-pop {
+  animation: bubble-pop 300ms var(--ease-bounce) both;
 }
 
 .violet-text-gradient {
-  background: linear-gradient(118deg, var(--mint-600) 0%, var(--violet-500) 52%, var(--violet-600) 100%);
+  background: linear-gradient(118deg, var(--mint-600) 0%, var(--violet-500) 48%, #a855f7 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -296,7 +397,7 @@ html:not(.theme-transition)::view-transition-new(root) {
 }
 
 html.dark .violet-text-gradient {
-  background: linear-gradient(118deg, #5eead4 0%, #a78bfa 52%, #e9d5ff 100%);
+  background: linear-gradient(118deg, #5eead4 0%, #c4b5fd 50%, #f0abfc 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -304,26 +405,55 @@ html.dark .violet-text-gradient {
 }
 
 /* =========================================================
-   玻璃拟态卡片 + 3D 轻倾角 + 紫罗兰光泽扫边
+   玻璃拟态、画集框与 3D 紫罗兰扫光卡
    ========================================================= */
 .glass-panel {
   background: var(--bg-elevated);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(148%);
+  -webkit-backdrop-filter: blur(20px) saturate(148%);
   border: 1px solid var(--mint-border);
   box-shadow: var(--card-shadow);
+}
+
+.art-frame {
+  position: relative;
+  border-radius: 28px;
+  padding: 8px;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.88),
+    rgba(235, 249, 245, 0.72) 48%,
+    rgba(237, 233, 254, 0.86)
+  );
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  box-shadow:
+    0 24px 55px -20px rgba(109, 40, 217, 0.28),
+    0 8px 24px -10px rgba(20, 184, 166, 0.18);
+}
+
+html.dark .art-frame {
+  background: linear-gradient(
+    140deg,
+    rgba(28, 42, 56, 0.88),
+    rgba(24, 34, 52, 0.78) 50%,
+    rgba(56, 36, 86, 0.82)
+  );
+  border-color: rgba(167, 139, 250, 0.36);
+  box-shadow:
+    0 26px 60px -18px rgba(0, 0, 0, 0.72),
+    0 0 36px -12px rgba(167, 139, 250, 0.35);
 }
 
 .violet-card {
   position: relative;
   background: var(--bg-elevated);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(148%);
+  -webkit-backdrop-filter: blur(18px) saturate(148%);
   border: 1px solid var(--mint-border);
   box-shadow: var(--card-shadow);
   transition:
-    transform 360ms var(--ease-spring),
-    box-shadow 360ms var(--ease-spring),
+    transform 380ms var(--ease-spring),
+    box-shadow 380ms var(--ease-spring),
     border-color 320ms ease,
     background-color 320ms ease;
   transform-style: preserve-3d;
@@ -331,7 +461,6 @@ html.dark .violet-text-gradient {
   overflow: hidden;
 }
 
-/* 鼠标追随薄荷-紫罗兰光泽 */
 .violet-card::before {
   content: "";
   position: absolute;
@@ -341,15 +470,14 @@ html.dark .violet-text-gradient {
   opacity: 0;
   transition: opacity 320ms ease;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
+    380px circle at var(--mx, 50%) var(--my, 50%),
     rgba(139, 92, 246, 0.16),
-    rgba(45, 212, 191, 0.1) 42%,
+    rgba(45, 212, 191, 0.1) 44%,
     transparent 74%
   );
   z-index: 0;
 }
 
-/* 悬停显影的紫罗兰动线流光描边 */
 .violet-card::after {
   content: "";
   position: absolute;
@@ -359,7 +487,7 @@ html.dark .violet-text-gradient {
   pointer-events: none;
   opacity: 0;
   transition: opacity 340ms var(--ease-spring);
-  background: linear-gradient(125deg, var(--mint-400), var(--violet-500), #d8b4fe, var(--mint-400));
+  background: linear-gradient(125deg, var(--mint-400), var(--violet-500), #e879f9, var(--mint-400));
   background-size: 240% 240%;
   animation: shimmer-flow 5s ease infinite;
   -webkit-mask:
@@ -380,7 +508,12 @@ html.dark .violet-text-gradient {
   opacity: 1;
 }
 
-/* 顶部紫罗兰光丝分隔线 */
+/* 手账邮戳虚线印章 */
+.stamp-badge {
+  border: 1.5px dashed var(--violet-border);
+  background: linear-gradient(135deg, var(--mint-soft), var(--violet-soft));
+}
+
 .violet-divider {
   height: 1px;
   background: linear-gradient(
@@ -395,14 +528,14 @@ html.dark .violet-text-gradient {
 }
 
 /* =========================================================
-   滚动浮现（Scroll Reveal）
+   滚动浮现、点击涟漪与指尖星尘微粒
    ========================================================= */
 .reveal-up {
   opacity: 0;
-  transform: translateY(20px) scale(0.985);
+  transform: translateY(18px) scale(0.985);
   transition:
-    opacity 580ms var(--ease-spring),
-    transform 620ms var(--ease-spring);
+    opacity 540ms var(--ease-spring),
+    transform 580ms var(--ease-spring);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -411,19 +544,28 @@ html.dark .violet-text-gradient {
   transform: translateY(0) scale(1);
 }
 
-/* 点击双环涟漪彩蛋 */
 .violet-click-ripple {
   position: fixed;
-  width: 58px;
-  height: 58px;
+  width: 60px;
+  height: 60px;
   border-radius: 999px;
   pointer-events: none;
   z-index: 9990;
   border: 1.8px solid var(--violet-500);
   box-shadow:
     inset 0 0 12px rgba(45, 212, 191, 0.35),
-    0 0 16px rgba(139, 92, 246, 0.35);
+    0 0 16px rgba(139, 92, 246, 0.38);
   animation: click-ripple 620ms var(--ease-spring) forwards;
+}
+
+.cursor-sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9985;
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+  animation: sparkle-fade 650ms var(--ease-spring) forwards;
 }
 
 /* =========================================================
@@ -432,7 +574,7 @@ html.dark .violet-text-gradient {
 .prose-violet {
   color: var(--text-main);
   font-size: 1.03rem;
-  line-height: 1.92;
+  line-height: 1.94;
   letter-spacing: 0.015em;
 }
 
@@ -446,7 +588,7 @@ html.dark .violet-text-gradient {
   color: var(--text-main);
   font-weight: 700;
   letter-spacing: -0.01em;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 6rem;
 }
 
 .prose-violet h2 {
@@ -454,7 +596,7 @@ html.dark .violet-text-gradient {
   margin-top: 2.5rem;
   margin-bottom: 1.1rem;
   padding-left: 0.95rem;
-  font-size: 1.48rem;
+  font-size: 1.46rem;
   line-height: 1.45;
 }
 
@@ -473,7 +615,7 @@ html.dark .violet-text-gradient {
 .prose-violet h3 {
   margin-top: 1.9rem;
   margin-bottom: 0.75rem;
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   line-height: 1.5;
   display: flex;
   align-items: center;
@@ -513,7 +655,7 @@ html.dark .prose-violet a {
 .prose-violet strong {
   color: var(--text-main);
   font-weight: 700;
-  background: linear-gradient(transparent 66%, rgba(139, 92, 246, 0.16) 66%);
+  background: linear-gradient(transparent 66%, rgba(139, 92, 246, 0.17) 66%);
   padding: 0 2px;
   border-radius: 3px;
 }
@@ -522,7 +664,7 @@ html.dark .prose-violet a {
   margin: 1.6rem 0;
   padding: 1rem 1.25rem;
   border-left: 3.5px solid var(--violet-500);
-  border-radius: 0 16px 16px 0;
+  border-radius: 0 18px 18px 0;
   background: linear-gradient(125deg, var(--mint-soft), var(--violet-soft));
   color: var(--text-secondary);
   font-style: normal;
@@ -538,19 +680,15 @@ html.dark .prose-violet a {
   margin: 1rem 0 1.25rem;
   padding-left: 1.5rem;
 }
-
 .prose-violet ul {
   list-style: disc;
 }
-
 .prose-violet ol {
   list-style: decimal;
 }
-
 .prose-violet li {
   margin: 0.4rem 0;
 }
-
 .prose-violet li::marker {
   color: var(--violet-500);
   font-weight: 600;
@@ -570,11 +708,10 @@ html.dark .prose-violet :not(pre) > code {
   color: var(--violet-300);
 }
 
-/* Shiki 双主题代码块容器 */
 .prose-violet .code-block-wrapper {
   position: relative;
   margin: 1.5rem 0;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--mint-border);
   box-shadow: var(--card-shadow);
@@ -660,7 +797,7 @@ html.dark .prose-violet pre.astro-code span {
   border-spacing: 0;
   margin: 1.5rem 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid var(--mint-border);
   background: var(--bg-elevated);
   font-size: 0.93rem;
@@ -686,10 +823,11 @@ html.dark .prose-violet pre.astro-code span {
 }
 
 .prose-violet img {
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid var(--mint-border);
   box-shadow: var(--card-shadow);
   margin: 1.5rem auto;
+  cursor: zoom-in;
   transition: transform 350ms var(--ease-spring), box-shadow 350ms ease;
 }
 
@@ -707,11 +845,14 @@ html.dark .prose-violet pre.astro-code span {
 }
 
 /* =========================================================
-   动效静音模式与系统减少动态偏好
+   动效静音与系统减少动态偏好
    ========================================================= */
 html.effects-off .violet-stream-path,
 html.effects-off .violet-stream-path-slow,
-html.effects-off .animate-float-gentle {
+html.effects-off .animate-float-gentle,
+html.effects-off .animate-chibi-bob,
+html.effects-off .animate-spin-slow,
+html.effects-off .eq-bar {
   animation: none !important;
 }
 
@@ -722,6 +863,9 @@ html.effects-off .animate-float-gentle {
   .violet-stream-path,
   .violet-stream-path-slow,
   .animate-float-gentle,
+  .animate-chibi-bob,
+  .animate-spin-slow,
+  .eq-bar,
   .violet-text-gradient {
     animation: none !important;
   }

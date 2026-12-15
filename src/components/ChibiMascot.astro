@@ -1,0 +1,71 @@
+---
+import { siteConfig } from '../site.config';
+---
+
+<div
+  id="chibi-mascot"
+  transition:persist="chibi-mascot"
+  class="fixed right-5 bottom-22 z-40 hidden flex-col items-end gap-2 sm:right-7 sm:bottom-24 sm:flex"
+>
+  <!-- 趣味对话气泡 -->
+  <div
+    id="chibi-bubble"
+    class="pointer-events-none max-w-[210px] rounded-2xl rounded-br-sm border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2 text-xs leading-relaxed font-medium text-[var(--text-main)] opacity-0 shadow-lg backdrop-blur-md transition-all duration-300"
+  >
+    <span id="chibi-bubble-text"></span>
+  </div>
+
+  <!-- 可点击拍一拍的 Q 版猫耳挂件 -->
+  <button
+    type="button"
+    id="chibi-mascot-btn"
+    aria-label="拍一拍紫罗兰猫耳小精灵"
+    title="戳一戳有小惊喜 ✦"
+    class="animate-chibi-bob group relative flex h-13 w-13 cursor-pointer items-center justify-center rounded-full p-[2.5px] shadow-lg transition-transform duration-300 hover:scale-110 active:scale-95"
+    style="background: var(--flow-gradient); box-shadow: 0 10px 26px -8px var(--violet-glow);"
+  >
+    <img
+      src={siteConfig.avatar}
+      alt={siteConfig.author}
+      class="h-full w-full rounded-full bg-white object-cover"
+    />
+    <span
+      class="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--bg-page)] text-[9px] text-[var(--violet-500)] shadow-xs"
+    >
+      ✦
+    </span>
+  </button>
+</div>
+
+<script is:inline define:vars={{ chibiLines: siteConfig.chibiLines }}>
+  (() => {
+    if (window.__violetChibiInit) return;
+    window.__violetChibiInit = true;
+
+    let idx = 0;
+    let hideTimer = null;
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      const btn = target.closest('#chibi-mascot-btn');
+      if (!btn) return;
+
+      const bubble = document.getElementById('chibi-bubble');
+      const textEl = document.getElementById('chibi-bubble-text');
+      if (!bubble || !textEl) return;
+
+      textEl.textContent = chibiLines[idx % chibiLines.length];
+      idx += 1;
+
+      bubble.classList.remove('opacity-0');
+      bubble.classList.add('opacity-100', 'bubble-pop');
+
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        bubble.classList.add('opacity-0');
+        bubble.classList.remove('opacity-100', 'bubble-pop');
+      }, 3400);
+    });
+  })();
+</script>
