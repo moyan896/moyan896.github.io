@@ -1,5 +1,5 @@
 ﻿[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 Set-Location (Split-Path -Parent $PSScriptRoot)
 
 if (Test-Path 'C:\Program Files\Git\cmd\git.exe') {
@@ -39,7 +39,7 @@ $env:GCM_INTERACTIVE = "never"
 $env:GIT_TERMINAL_PROMPT = "0"
 $hasValidToken = $false
 
-$credOut = ("protocol=https`nhost=github.com`n`n" | & git credential fill 2>$null) -join "`n"
+$credOut = (("protocol=https", "host=github.com", "") | & git credential fill 2>$null) -join "`n"
 if ($credOut -match 'password=([^\r\n]+)') {
     $storedToken = $Matches[1].Trim()
     try {
@@ -55,7 +55,7 @@ if ($credOut -match 'password=([^\r\n]+)') {
         }
     } catch {
         Write-Host "[账号] 检测到旧令牌已失效，正在清理..." -ForegroundColor Yellow
-        "protocol=https`nhost=github.com`n`n" | & git credential reject 2>$null
+        ("protocol=https", "host=github.com", "") | & git credential reject 2>$null
     }
 }
 
@@ -87,7 +87,7 @@ if (-not $hasValidToken) {
             $me = Invoke-RestMethod -Uri 'https://api.github.com/user' -Headers $headers -TimeoutSec 12
         }
         $loginName = if ($me.login) { $me.login } else { 'moyan896' }
-        "protocol=https`nhost=github.com`nusername=$loginName`npassword=$cleanToken`n`n" | & git credential approve
+        ("protocol=https", "host=github.com", "username=$loginName", "password=$cleanToken", "") | & git credential approve
         Write-Host "[账号] 令牌校验通过并已安全记住：@$loginName" -ForegroundColor Green
     } catch {
         Write-Host "[校验失败] 该令牌无效或网络不通，请确认复制完整（包含 ghp_ 开头）后重试。" -ForegroundColor Red
