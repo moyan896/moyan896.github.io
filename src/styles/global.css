@@ -55,8 +55,12 @@
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
+  /* 五维高定二次元字体体系（彻底告别单一古板系统体） */
+  --font-display: "ZCOOL XiaoWei", "LXGW WenKai Screen", "Noto Serif SC", Georgia, serif;
+  --font-hand: "LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", "STKaiti", serif;
+  --font-geo: "Outfit", "PingFang SC", "HarmonyOS Sans SC", system-ui, sans-serif;
   --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
-  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-serif: "LXGW WenKai Screen", "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, Consolas, monospace;
 }
 
@@ -294,16 +298,36 @@ html.dark .bg-watermark-text {
   will-change: transform;
 }
 
-/* 顶部悬浮玻璃药丸岛 */
+/* 顶部悬浮玻璃药丸岛（支持滚动收拢变形 + 日夜切换光波横扫） */
 .floating-dock {
+  position: relative;
+  overflow: hidden;
+  max-width: 1640px;
   background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(139, 92, 246, 0.2);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(139, 92, 246, 0.22);
   box-shadow:
     0 12px 32px -12px rgba(91, 33, 182, 0.16),
     0 2px 8px -2px rgba(20, 184, 166, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition:
+    max-width 560ms var(--ease-spring),
+    padding 420ms var(--ease-spring),
+    background-color 420ms ease,
+    border-color 420ms ease,
+    box-shadow 420ms ease,
+    transform 420ms var(--ease-spring);
+}
+
+.floating-dock.is-scrolled {
+  max-width: 940px;
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(139, 92, 246, 0.34);
+  box-shadow:
+    0 18px 42px -12px rgba(109, 40, 217, 0.24),
+    0 4px 14px -4px rgba(20, 184, 166, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 html.dark .floating-dock {
@@ -315,15 +339,83 @@ html.dark .floating-dock {
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* 日系竖排杂志美学排版（Tategaki） */
+html.dark .floating-dock.is-scrolled {
+  background: rgba(14, 24, 34, 0.9);
+  border-color: rgba(192, 132, 252, 0.44);
+  box-shadow:
+    0 20px 46px -12px rgba(0, 0, 0, 0.78),
+    0 0 32px -8px rgba(167, 139, 250, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+/* 切换日/夜时横扫导航岛的薄荷×紫罗兰棱镜光束 */
+.dock-beam {
+  position: absolute;
+  inset-block: 0;
+  left: -45%;
+  width: 45%;
+  pointer-events: none;
+  opacity: 0;
+  transform: skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(45, 212, 191, 0.32),
+    rgba(167, 139, 250, 0.48),
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+}
+
+.dock-beam.is-sweeping {
+  animation: dock-beam-sweep 720ms var(--ease-spring) forwards;
+}
+
+@keyframes dock-beam-sweep {
+  0% {
+    left: -45%;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+
+/* 导航液态紫罗兰飞移胶囊（果冻弹性过冲） */
+#nav-violet-pill {
+  transition:
+    transform 460ms cubic-bezier(0.34, 1.38, 0.64, 1),
+    width 420ms cubic-bezier(0.34, 1.38, 0.64, 1),
+    opacity 260ms ease,
+    box-shadow 300ms ease;
+}
+
+/* 多层级艺术字体工具类 */
 .writing-vertical {
   writing-mode: vertical-rl;
   text-orientation: upright;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.28em;
+  font-family: var(--font-hand);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.font-geo {
+  font-family: var(--font-geo);
 }
 
 .font-editorial {
-  font-family: var(--font-serif);
+  font-family: var(--font-hand);
 }
 
 /* 自定义紫罗兰薄荷滚动条 */
@@ -736,9 +828,10 @@ html.dark .art-frame {
 .prose-violet h2,
 .prose-violet h3,
 .prose-violet h4 {
+  font-family: var(--font-hand);
   color: var(--text-main);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   scroll-margin-top: 6rem;
 }
 
@@ -812,6 +905,7 @@ html.dark .prose-violet a {
 }
 
 .prose-violet blockquote {
+  font-family: var(--font-hand);
   margin: 1.6rem 0;
   padding: 1rem 1.25rem;
   border-left: 3.5px solid var(--violet-500);

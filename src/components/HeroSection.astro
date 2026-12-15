@@ -51,25 +51,25 @@ const moodMap = ['violet', 'summer', 'autumn'];
           </span>
         </div>
 
-        <!-- 大胆宽屏冲击力艺术主标题 -->
+        <!-- 大胆宽屏冲击力艺术主标题（站酷小薇展示体 + 霞鹜文楷手账体混排） -->
         <div class="space-y-4">
-          <div class="flex items-center gap-3 font-mono text-xs font-bold tracking-[0.26em] text-[var(--text-muted)] uppercase">
+          <div class="font-geo flex items-center gap-3 text-xs font-bold tracking-[0.26em] text-[var(--text-muted)] uppercase">
             <span class="inline-block h-[2px] w-9 rounded-full" style="background: var(--flow-gradient);"></span>
             <span>MOYAN · CYBER ATELIER // ISSUE 03</span>
           </div>
 
           <h1
-            class="font-black tracking-tight"
-            style="font-size: clamp(2.75rem, 5.2vw, 5rem); line-height: 1.08;"
+            class="font-display tracking-wide"
+            style="font-size: clamp(3rem, 5.6vw, 5.35rem); line-height: 1.12;"
           >
             <span class="block text-[var(--text-main)]">{siteConfig.author}的</span>
             <span class="violet-text-gradient mt-1.5 block">紫罗兰小站</span>
           </h1>
 
-          <!-- 动态轮播温柔诗句 -->
+          <!-- 动态轮播温柔诗句（霞鹜文楷屏幕阅读版） -->
           <p
             id="hero-rotating-tagline"
-            class="font-editorial min-h-[3.4rem] max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] transition-opacity duration-400 sm:text-lg xl:text-[1.16rem]"
+            class="font-hand min-h-[3.4rem] max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)] transition-opacity duration-400 sm:text-[1.22rem]"
           >
             「{taglines[0]}」
           </p>
@@ -236,14 +236,14 @@ const moodMap = ['violet', 'summer', 'autumn'];
                 <!-- 底部日系画集铭牌 -->
                 <div class="pointer-events-none absolute inset-x-4 bottom-4 text-white">
                   <div class="flex items-baseline justify-between gap-2">
-                    <h2 class="text-base font-extrabold tracking-wide drop-shadow-xs sm:text-lg">
+                    <h2 class="font-display text-lg tracking-wider drop-shadow-xs sm:text-xl">
                       {slide.title}
                     </h2>
-                    <span class="font-editorial text-[11px] tracking-widest text-white/80">
+                    <span class="font-hand text-xs tracking-widest text-white/85">
                       {slide.jp}
                     </span>
                   </div>
-                  <p class="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-white/85">
+                  <p class="font-hand mt-1 line-clamp-2 text-xs leading-relaxed text-white/90">
                     {slide.caption}
                   </p>
                 </div>

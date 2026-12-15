@@ -36,6 +36,18 @@ const isActiveNav = (href: string) => {
     <meta name="author" content={siteConfig.author} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
+
+    <!-- 国内极速多字体加载（站酷小薇展示体 + 霞鹜文楷手账体 + Outfit 几何体 + JetBrains Mono） -->
+    <link rel="preconnect" href="https://fonts.loli.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.loli.net/css2?family=Outfit:wght@500;700;900&family=JetBrains+Mono:wght@500;700&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@600;900&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"
+    />
+
     <title>{pageTitle}</title>
     <ClientRouter />
 
@@ -74,16 +86,36 @@ const isActiveNav = (href: string) => {
     <RichBackdrop />
     <!-- 鼠标交互物理星尘气泡 Canvas -->
     <AmbientCanvas />
-    <!-- 右上角真实物理弹簧下拉绳日夜开关 -->
+    <!-- 右上角上灯座下拉坠真实物理绳索开关 -->
     <PullCordTheme />
 
-    <!-- 宽幅悬浮玻璃药丸导航岛（右侧优雅让出垂落的物理拉绳） -->
-    <header class="sticky top-3 z-40 w-full px-4 pr-20 sm:top-4 sm:px-8 sm:pr-28 lg:px-12 lg:pr-36">
+    <!-- 跨页持久化悬浮玻璃药丸导航岛（切页时液态紫罗兰胶囊丝滑飞移 + 滚动收拢变形 + 切主题光波扫过） -->
+    <header
+      id="site-navbar"
+      transition:persist="site-navbar"
+      class="sticky top-3 z-40 w-full px-4 pr-22 sm:top-4 sm:px-8 sm:pr-28 lg:px-12 lg:pr-36"
+    >
       <div
-        class="floating-dock mx-auto flex h-14 max-w-[1640px] items-center justify-between gap-3 rounded-full px-2.5 sm:h-15 sm:px-4"
+        id="floating-dock-bar"
+        class="floating-dock mx-auto flex h-14 items-center justify-between gap-3 rounded-full px-2.5 sm:h-15 sm:px-4"
       >
-        <!-- 左侧：蜡笔紫发猫耳 Q 版头像 + 站点名 -->
-        <a href="/" class="group flex items-center gap-2.5 pl-0.5">
+        <!-- 切换日夜时的棱镜横扫光束 -->
+        <div id="dock-theme-beam" aria-hidden="true" class="dock-beam"></div>
+
+        <!-- 顶部极细滚动流光进度线 -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-6 top-0 h-[2px] overflow-hidden rounded-full"
+        >
+          <div
+            id="dock-scroll-line"
+            class="h-full w-0 rounded-full transition-[width] duration-100"
+            style="background: var(--flow-gradient); box-shadow: 0 0 10px var(--violet-glow);"
+          ></div>
+        </div>
+
+        <!-- 左侧：蜡笔紫发猫耳 Q 版头像 + 手账站点名 -->
+        <a href="/" class="group relative z-10 flex items-center gap-2.5 pl-0.5">
           <span
             class="relative flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full p-[2px] shadow-xs transition-transform duration-500 group-hover:scale-108 group-hover:rotate-6"
             style="background: var(--flow-gradient);"
@@ -95,25 +127,25 @@ const isActiveNav = (href: string) => {
             />
           </span>
           <div class="leading-tight">
-            <div class="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-[var(--text-main)]">
+            <div class="font-hand flex items-center gap-1.5 text-[15px] font-bold tracking-wide text-[var(--text-main)]">
               <span>{siteConfig.author}</span>
-              <span class="hidden text-[11px] font-medium text-[var(--violet-500)] sm:inline">
+              <span class="hidden text-xs font-medium text-[var(--violet-500)] sm:inline">
                 · 紫罗兰小站
               </span>
             </div>
-            <div class="hidden font-mono text-[9.5px] tracking-[0.22em] text-[var(--text-muted)] sm:block">
+            <div class="font-geo hidden text-[9.5px] font-bold tracking-[0.22em] text-[var(--text-muted)] sm:block">
               VIOLET ATELIER
             </div>
           </div>
         </a>
 
-        <!-- 中央：桌面端磁吸紫罗兰弹簧胶囊导航 -->
-        <nav aria-label="主导航" class="relative hidden items-center gap-1 md:flex" id="desktop-nav">
+        <!-- 中央：桌面端跨页飞移果冻紫罗兰胶囊导航 -->
+        <nav aria-label="主导航" class="relative z-10 hidden items-center gap-1 md:flex" id="desktop-nav">
           <span
             id="nav-violet-pill"
             aria-hidden="true"
-            class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--violet-soft)] opacity-0 transition-all duration-350"
-            style="border: 1px solid var(--violet-border); transition-timing-function: var(--ease-spring);"
+            class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--violet-soft)] opacity-0"
+            style="border: 1px solid var(--violet-border); box-shadow: 0 0 18px -4px var(--violet-glow);"
           ></span>
           {
             siteConfig.nav.map((item) => {
@@ -122,17 +154,22 @@ const isActiveNav = (href: string) => {
                 <a
                   href={item.href}
                   data-nav-item
+                  data-nav-href={item.href}
                   data-active={active ? 'true' : 'false'}
                   class:list={[
-                    'relative z-10 flex items-center gap-1.5 rounded-full px-4.5 py-1.5 text-sm font-semibold transition-colors duration-250',
+                    'font-hand relative z-10 flex items-center gap-1.5 rounded-full px-4.5 py-1.5 text-[14.5px] font-bold transition-colors duration-250',
                     active
                       ? 'text-[var(--violet-600)] dark:text-[var(--violet-300)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
                   ]}
                 >
-                  {active && (
-                    <span class="h-1.5 w-1.5 rounded-full bg-[var(--violet-500)] shadow-[0_0_8px_var(--violet-500)]"></span>
-                  )}
+                  <span
+                    data-nav-dot
+                    class:list={[
+                      'h-1.5 w-1.5 rounded-full bg-[var(--violet-500)] shadow-[0_0_8px_var(--violet-500)] transition-all duration-300',
+                      active ? 'scale-100 opacity-100' : 'w-0 scale-0 opacity-0',
+                    ]}
+                  ></span>
                   <span>{item.label}</span>
                 </a>
               );
@@ -141,7 +178,7 @@ const isActiveNav = (href: string) => {
         </nav>
 
         <!-- 右侧快捷控件 -->
-        <div class="flex items-center gap-1.5">
+        <div class="relative z-10 flex items-center gap-1.5">
           <button
             type="button"
             data-open-search
@@ -162,7 +199,7 @@ const isActiveNav = (href: string) => {
               <circle cx="11" cy="11" r="8"></circle>
               <path d="m21 21-4.3-4.3"></path>
             </svg>
-            <span class="hidden sm:inline">搜寻</span>
+            <span class="font-hand hidden text-[13px] sm:inline">搜寻</span>
             <kbd
               class="hidden rounded bg-[var(--mint-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] lg:inline"
             >
@@ -242,29 +279,23 @@ const isActiveNav = (href: string) => {
       <div id="mobile-menu" class="floating-dock mt-2 hidden rounded-3xl p-3 md:hidden">
         <div class="grid grid-cols-2 gap-2">
           {
-            siteConfig.nav.map((item) => {
-              const active = isActiveNav(item.href);
-              return (
-                <a
-                  href={item.href}
-                  class:list={[
-                    'flex items-center justify-between rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all',
-                    active
-                      ? 'border-[var(--violet-border)] bg-[var(--violet-soft)] text-[var(--violet-600)] dark:text-[var(--violet-300)]'
-                      : 'border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
-                  ]}
-                >
-                  <span>{item.label}</span>
-                  <span class="font-mono text-[10px] opacity-65">{item.en}</span>
-                </a>
-              );
-            })
+            siteConfig.nav.map((item) => (
+              <a
+                href={item.href}
+                data-mobile-nav-item
+                data-nav-href={item.href}
+                class="font-hand flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--text-secondary)] transition-all"
+              >
+                <span>{item.label}</span>
+                <span class="font-geo text-[10px] opacity-65">{item.en}</span>
+              </a>
+            ))
           }
         </div>
       </div>
     </header>
 
-    <!-- 全屏宽幅流体主容器（支持首页通栏 fullBleed 与内页宽屏容器） -->
+    <!-- 全屏宽幅流体主容器 -->
     <main
       class:list={[
         'relative z-10 w-full flex-1',
@@ -289,19 +320,19 @@ const isActiveNav = (href: string) => {
               alt={siteConfig.author}
               class="h-7 w-7 rounded-full border border-[var(--violet-border)] object-cover"
             />
-            <span class="font-bold text-[var(--text-main)]">{siteConfig.title}</span>
+            <span class="font-hand text-sm font-bold text-[var(--text-main)]">{siteConfig.title}</span>
             <span class="hidden opacity-50 sm:inline">·</span>
             <span
               class="stamp-badge rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
             >
               ✦ 星轨已航行 <strong data-uptime-days>1</strong> 天
             </span>
-            <span class="hidden text-[11px] opacity-75 lg:inline">
-              · 试试拉一拉右上角的紫罗兰星月绳 ✦
+            <span class="font-hand hidden text-xs opacity-80 lg:inline">
+              · 拉一拉右上角紫罗兰物理绳切换白昼与星夜 ✦
             </span>
           </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-4">
+          <div class="font-hand flex flex-wrap items-center justify-center gap-4 text-[13px]">
             <a href="/rss.xml" class="transition-colors hover:text-[var(--violet-500)]">RSS 订阅</a>
             <a href="/archive" class="transition-colors hover:text-[var(--violet-500)]">时光轴</a>
             <a href="/about" class="transition-colors hover:text-[var(--violet-500)]">角色档案</a>
@@ -316,7 +347,7 @@ const isActiveNav = (href: string) => {
     <SearchModal />
     <ImageLightbox />
 
-    <!-- 全局微交互与物理动效引擎 -->
+    <!-- 全局微交互、物理引擎与跨页持久化导航栏控制器 -->
     <script>
       function updateUptimeDays() {
         const foundedStr = document.documentElement.dataset.founded || '2026-12-15';
@@ -337,6 +368,16 @@ const isActiveNav = (href: string) => {
         });
       }
 
+      function sweepNavbarBeam() {
+        const beam = document.getElementById('dock-theme-beam');
+        if (!beam) return;
+        beam.classList.remove('is-sweeping');
+        void beam.offsetWidth;
+        beam.classList.add('is-sweeping');
+      }
+
+      let themeSwitching = false;
+
       function toggleThemeAtPoint(x: number, y: number) {
         const isDarkNow = document.documentElement.classList.contains('dark');
         const nextDark = !isDarkNow;
@@ -344,12 +385,14 @@ const isActiveNav = (href: string) => {
         const apply = () => {
           document.documentElement.classList.toggle('dark', nextDark);
           localStorage.setItem('violet-theme', nextDark ? 'dark' : 'light');
+          sweepNavbarBeam();
+          (window as any).__violetSyncCordVisual?.();
         };
 
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const startVT = (document as any).startViewTransition;
 
-        if (!startVT || prefersReduced) {
+        if (!startVT || prefersReduced || themeSwitching) {
           apply();
           return;
         }
@@ -359,45 +402,91 @@ const isActiveNav = (href: string) => {
           Math.max(y, window.innerHeight - y)
         );
 
+        themeSwitching = true;
         document.documentElement.classList.add('theme-transition');
-        const transition = startVT.call(document, () => {
-          apply();
-        });
 
-        transition.ready
-          .then(() => {
-            document.documentElement.animate(
-              {
-                clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${endRadius}px at ${x}px ${y}px)`,
-                ],
-              },
-              {
-                duration: 580,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                pseudoElement: '::view-transition-new(root)',
-              }
-            );
-          })
-          .finally(() => {
-            transition.finished.finally(() => {
-              document.documentElement.classList.remove('theme-transition');
-            });
+        try {
+          const transition = startVT.call(document, () => {
+            apply();
           });
+
+          transition.ready
+            .then(() => {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${endRadius}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 560,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  pseudoElement: '::view-transition-new(root)',
+                }
+              );
+            })
+            .catch(() => {
+              // 若部分浏览器不支持伪元素动画，主题已在 apply() 中完成切换
+            })
+            .finally(() => {
+              transition.finished.finally(() => {
+                document.documentElement.classList.remove('theme-transition');
+                themeSwitching = false;
+              });
+            });
+        } catch {
+          document.documentElement.classList.remove('theme-transition');
+          themeSwitching = false;
+          apply();
+        }
       }
 
       (window as any).__violetToggleThemeAtPoint = toggleThemeAtPoint;
 
-      function initNavIndicator() {
+      // 持久化导航栏：每次跨页自动同步高亮项，让液态紫罗兰胶囊丝滑飞移！
+      function syncActiveNavState() {
+        const path = window.location.pathname;
         const nav = document.getElementById('desktop-nav');
         const pill = document.getElementById('nav-violet-pill');
         if (!nav || !pill) return;
 
         const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-nav-item]'));
-        const activeItem = items.find((i) => i.dataset.active === 'true');
+        let activeItem: HTMLAnchorElement | undefined;
 
-        const moveTo = (el: HTMLElement | undefined) => {
+        items.forEach((item) => {
+          const href = item.dataset.navHref || '/';
+          const isAct = href === '/' ? path === '/' : path.startsWith(href);
+          item.dataset.active = isAct ? 'true' : 'false';
+          item.classList.toggle('text-[var(--violet-600)]', isAct);
+          item.classList.toggle('dark:text-[var(--violet-300)]', isAct);
+          item.classList.toggle('text-[var(--text-secondary)]', !isAct);
+
+          const dot = item.querySelector<HTMLElement>('[data-nav-dot]');
+          if (dot) {
+            dot.classList.toggle('scale-100', isAct);
+            dot.classList.toggle('opacity-100', isAct);
+            dot.classList.toggle('w-0', !isAct);
+            dot.classList.toggle('scale-0', !isAct);
+            dot.classList.toggle('opacity-0', !isAct);
+          }
+
+          if (isAct) activeItem = item;
+        });
+
+        // 同步移动端菜单项高亮并自动收起抽屉
+        document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-item]').forEach((mItem) => {
+          const href = mItem.dataset.navHref || '/';
+          const isAct = href === '/' ? path === '/' : path.startsWith(href);
+          mItem.classList.toggle('border-[var(--violet-border)]', isAct);
+          mItem.classList.toggle('bg-[var(--violet-soft)]', isAct);
+          mItem.classList.toggle('text-[var(--violet-600)]', isAct);
+          mItem.classList.toggle('dark:text-[var(--violet-300)]', isAct);
+        });
+        document.getElementById('mobile-menu')?.classList.add('hidden');
+        document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+
+        const movePillTo = (el: HTMLElement | undefined) => {
           if (!el) {
             pill.style.opacity = '0';
             return;
@@ -407,11 +496,45 @@ const isActiveNav = (href: string) => {
           pill.style.opacity = '1';
         };
 
-        moveTo(activeItem);
-        items.forEach((item) => {
-          item.addEventListener('mouseenter', () => moveTo(item));
-        });
-        nav.addEventListener('mouseleave', () => moveTo(activeItem));
+        // 等待圆点宽度展开一帧后精准定位飞移胶囊
+        requestAnimationFrame(() => movePillTo(activeItem));
+
+        if (!(nav as any).__navHoverBound) {
+          (nav as any).__navHoverBound = true;
+          items.forEach((item) => {
+            item.addEventListener('mouseenter', () => movePillTo(item));
+          });
+          nav.addEventListener('mouseleave', () => {
+            const cur = items.find((i) => i.dataset.active === 'true');
+            movePillTo(cur);
+          });
+        }
+      }
+
+      // 顶部导航栏滚动收拢变形 + 顶部紫罗兰流光进度线
+      function initDockScrollMorph() {
+        const dock = document.getElementById('floating-dock-bar');
+        const line = document.getElementById('dock-scroll-line');
+        if (!dock) return;
+
+        const onScroll = () => {
+          const y = window.scrollY;
+          dock.classList.toggle('is-scrolled', y > 68);
+          if (line) {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+            line.style.width = `${pct.toFixed(1)}%`;
+          }
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        document.addEventListener(
+          'astro:before-swap',
+          () => window.removeEventListener('scroll', onScroll),
+          { once: true }
+        );
       }
 
       function initTiltCards() {
@@ -448,6 +571,8 @@ const isActiveNav = (href: string) => {
         if (!canHover || reduced) return;
 
         document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+          if ((el as any).__magBound) return;
+          (el as any).__magBound = true;
           el.addEventListener('mousemove', (e) => {
             if (document.documentElement.classList.contains('effects-off')) return;
             const rect = el.getBoundingClientRect();
@@ -481,9 +606,7 @@ const isActiveNav = (href: string) => {
 
         document.addEventListener(
           'astro:before-swap',
-          () => {
-            window.removeEventListener('scroll', onScroll);
-          },
+          () => window.removeEventListener('scroll', onScroll),
           { once: true }
         );
       }
@@ -546,9 +669,7 @@ const isActiveNav = (href: string) => {
 
         document.addEventListener(
           'astro:before-swap',
-          () => {
-            window.removeEventListener('scroll', onScroll);
-          },
+          () => window.removeEventListener('scroll', onScroll),
           { once: true }
         );
       }
@@ -615,7 +736,7 @@ const isActiveNav = (href: string) => {
           if (themeBtn) {
             const rect = themeBtn.getBoundingClientRect();
             toggleThemeAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-            (window as any).__violetNudgeCord?.(7, 12);
+            (window as any).__violetNudgeCord?.(8, 14);
             return;
           }
 
@@ -631,7 +752,9 @@ const isActiveNav = (href: string) => {
           if (
             !document.documentElement.classList.contains('effects-off') &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-            !target.closest('a, button, input, textarea, pre, code, [data-lightbox-src], #pull-cord-handle')
+            !target.closest(
+              'a, button, input, textarea, pre, code, [data-lightbox-src], #pull-cord-handle, #pull-cord-top-btn'
+            )
           ) {
             const ripple = document.createElement('span');
             ripple.className = 'violet-click-ripple';
@@ -680,7 +803,8 @@ const isActiveNav = (href: string) => {
       document.addEventListener('astro:page-load', () => {
         updateUptimeDays();
         syncEffectsButtonUI();
-        initNavIndicator();
+        syncActiveNavState();
+        initDockScrollMorph();
         initTiltCards();
         initMagneticElements();
         initScrollParallax();
