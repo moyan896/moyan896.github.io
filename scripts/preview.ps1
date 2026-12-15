@@ -13,9 +13,8 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 
 Write-Host "================================================" -ForegroundColor Cyan
 Write-Host "  墨言侠尘的紫罗兰小站 · 本地实时预览" -ForegroundColor Cyan
-Write-Host "  访问地址：http://localhost:4321" -ForegroundColor Cyan
+Write-Host "  启动就绪后将自动打开：http://localhost:4321" -ForegroundColor Cyan
 Write-Host "  按 Ctrl+C 可停止服务" -ForegroundColor Gray
 Write-Host "================================================" -ForegroundColor Cyan
-Start-Process "http://localhost:4321"
-npm run dev
+npx astro dev --open
 Read-Host "按回车键关闭窗口"
