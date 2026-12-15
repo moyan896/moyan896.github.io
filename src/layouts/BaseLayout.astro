@@ -1,0 +1,591 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { siteConfig } from '../site.config';
+import AmbientCanvas from '../components/AmbientCanvas.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import BackToTop from '../components/BackToTop.astro';
+import SearchModal from '../components/SearchModal.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = siteConfig.description } = Astro.props;
+const pageTitle = title ? `${title} · ${siteConfig.title}` : siteConfig.title;
+const currentPath = Astro.url.pathname;
+
+const isActiveNav = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+};
+---
+
+<!doctype html>
+<html lang="zh-CN" data-founded={siteConfig.foundedDate}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.author} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
+    <title>{pageTitle}</title>
+    <ClientRouter />
+
+    <!-- 首屏零闪烁主题与动效状态恢复脚本 -->
+    <script is:inline define:vars={{ defaultEffects: siteConfig.defaultEffectsEnabled }}>
+      (() => {
+        const applyPreferences = (doc = document) => {
+          const savedTheme = localStorage.getItem('violet-theme');
+          const prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const useDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+          doc.documentElement.classList.toggle('dark', useDark);
+
+          const savedFx = localStorage.getItem('violet-effects');
+          const effectsOn = savedFx !== null ? savedFx === 'on' : defaultEffects;
+          doc.documentElement.classList.toggle('effects-off', !effectsOn);
+        };
+
+        applyPreferences();
+
+        if (!window.__violetSwapPrefBound) {
+          window.__violetSwapPrefBound = true;
+          document.addEventListener('astro:before-swap', (ev) => {
+            if (ev.newDocument) applyPreferences(ev.newDocument);
+          });
+        }
+      })();
+    </script>
+  </head>
+
+  <body class="flex min-h-screen flex-col selection:bg-[var(--violet-soft)]">
+    <!-- 薄荷×奶油×紫罗兰柔光点阵背景 -->
+    <div class="site-backdrop" aria-hidden="true"></div>
+    <!-- 轻量级氛围微粒 Canvas（跨页持久化不断流） -->
+    <AmbientCanvas />
+
+    <!-- 吸顶毛玻璃导航栏 -->
+    <header
+      class="sticky top-0 z-40 border-b border-[var(--mint-border)] bg-[var(--bg-elevated)] backdrop-blur-xl transition-colors duration-300"
+    >
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <!-- 品牌 Logo -->
+        <a href="/" class="group flex items-center gap-2.5">
+          <span
+            class="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] shadow-xs transition-transform duration-400 group-hover:rotate-6"
+          >
+            <img src="/favicon.svg" alt="" class="h-6 w-6" />
+          </span>
+          <div class="leading-tight">
+            <div class="text-sm font-extrabold tracking-tight text-[var(--text-main)] sm:text-[15px]">
+              {siteConfig.title}
+            </div>
+            <div class="hidden font-mono text-[10px] tracking-widest text-[var(--violet-500)] sm:block">
+              {siteConfig.enTitle}
+            </div>
+          </div>
+        </a>
+
+        <!-- 桌面端导航（带紫罗兰滑动动线指示器） -->
+        <nav aria-label="主导航" class="relative hidden items-center gap-1 md:flex" id="desktop-nav">
+          <span
+            id="nav-violet-pill"
+            aria-hidden="true"
+            class="pointer-events-none absolute bottom-0 left-0 h-[2.5px] rounded-full opacity-0 transition-all duration-350"
+            style="background: var(--flow-gradient); box-shadow: 0 0 10px var(--violet-glow); transition-timing-function: var(--ease-spring);"
+          ></span>
+          {
+            siteConfig.nav.map((item) => {
+              const active = isActiveNav(item.href);
+              return (
+                <a
+                  href={item.href}
+                  data-nav-item
+                  data-active={active ? 'true' : 'false'}
+                  class:list={[
+                    'relative rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-250',
+                    active
+                      ? 'text-[var(--violet-600)] dark:text-[var(--violet-300)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <!-- 右侧快捷控件：搜索 / 氛围动效开关 / 日夜主题 / 移动菜单 -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-open-search
+            aria-label="打开全文搜索"
+            title="全文搜索 (Ctrl+K)"
+            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+          >
+            <svg
+              class="h-4 w-4 text-[var(--violet-500)]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span class="hidden sm:inline">搜索</span>
+            <kbd
+              class="hidden rounded bg-[var(--mint-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] lg:inline"
+            >
+              Ctrl K
+            </kbd>
+          </button>
+
+          <!-- 氛围微粒与涟漪动效开关 -->
+          <button
+            type="button"
+            data-effects-toggle
+            aria-label="开关氛围微粒与动效"
+            title="开启/关闭氛围微粒动效"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)]"
+          >
+            <svg
+              data-fx-icon-on
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
+              ></path>
+            </svg>
+            <svg
+              data-fx-icon-off
+              class="hidden h-4 w-4 text-[var(--text-muted)]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 2 22 22"></path>
+              <path d="M12 3v3"></path>
+              <path d="M12 18v3"></path>
+              <path d="M3 12h3"></path>
+              <path d="M18 12h3"></path>
+            </svg>
+          </button>
+
+          <ThemeToggle />
+
+          <!-- 移动端菜单按钮 -->
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--text-main)] md:hidden"
+          >
+            <svg
+              class="h-4.5 w-4.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 7h16"></path>
+              <path d="M4 12h16"></path>
+              <path d="M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 移动端下拉导航抽屉 -->
+      <div
+        id="mobile-menu"
+        class="hidden border-t border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-4 py-3 md:hidden"
+      >
+        <div class="grid grid-cols-2 gap-2">
+          {
+            siteConfig.nav.map((item) => {
+              const active = isActiveNav(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class:list={[
+                    'flex items-center justify-between rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all',
+                    active
+                      ? 'border-[var(--violet-border)] bg-[var(--violet-soft)] text-[var(--violet-600)] dark:text-[var(--violet-300)]'
+                      : 'border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
+                  ]}
+                >
+                  <span>{item.label}</span>
+                  <span class="font-mono text-[10px] opacity-65">{item.en}</span>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- 页面主容器 -->
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <slot />
+    </main>
+
+    <!-- 清新页脚 + 运行天数胶囊 -->
+    <footer class="mt-14 border-t border-[var(--mint-border)] bg-[var(--bg-elevated)]/75 backdrop-blur-md">
+      <div class="violet-divider"></div>
+      <div
+        class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-7 text-xs text-[var(--text-muted)] sm:flex-row sm:px-6"
+      >
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+          <span class="font-semibold text-[var(--text-main)]">© {new Date().getFullYear()} {siteConfig.author}</span>
+          <span>·</span>
+          <span>{siteConfig.title}</span>
+          <span class="hidden sm:inline">·</span>
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--mint-600)] dark:text-[var(--mint-300)]"
+          >
+            ✦ 已悄悄运行 <strong data-uptime-days>1</strong> 天
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <a
+            href="/rss.xml"
+            class="transition-colors hover:text-[var(--violet-500)]"
+            title="RSS 订阅"
+          >
+            RSS 订阅
+          </a>
+          <a
+            href="/archive"
+            class="transition-colors hover:text-[var(--violet-500)]"
+          >
+            时间线归档
+          </a>
+          <a
+            href="/about"
+            class="transition-colors hover:text-[var(--violet-500)]"
+          >
+            关于小站
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <BackToTop />
+    <SearchModal />
+
+    <!-- 全局微交互引擎：主题圆形扩散、动效开关、3D 倾角光泽、滚动浮现、点击涟漪、回顶进度环 -->
+    <script>
+      function updateUptimeDays() {
+        const foundedStr = document.documentElement.dataset.founded || '2026-12-15';
+        const founded = new Date(`${foundedStr}T00:00:00`);
+        const now = new Date();
+        const diff = Math.max(1, Math.floor((now.getTime() - founded.getTime()) / 86400000) + 1);
+        document.querySelectorAll('[data-uptime-days]').forEach((el) => {
+          el.textContent = String(diff);
+        });
+      }
+
+      function syncEffectsButtonUI() {
+        const off = document.documentElement.classList.contains('effects-off');
+        document.querySelectorAll('[data-effects-toggle]').forEach((btn) => {
+          btn.setAttribute('title', off ? '当前已静默动效（点击开启）' : '氛围微粒动效已开启（点击关闭）');
+          btn.querySelector('[data-fx-icon-on]')?.classList.toggle('hidden', off);
+          btn.querySelector('[data-fx-icon-off]')?.classList.toggle('hidden', !off);
+        });
+      }
+
+      function toggleThemeWithRipple(triggerEl: HTMLElement) {
+        const isDarkNow = document.documentElement.classList.contains('dark');
+        const nextDark = !isDarkNow;
+
+        const apply = () => {
+          document.documentElement.classList.toggle('dark', nextDark);
+          localStorage.setItem('violet-theme', nextDark ? 'dark' : 'light');
+        };
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const startVT = (document as any).startViewTransition;
+
+        if (!startVT || prefersReduced) {
+          apply();
+          return;
+        }
+
+        const rect = triggerEl.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        document.documentElement.classList.add('theme-transition');
+        const transition = startVT.call(document, () => {
+          apply();
+        });
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 540,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          })
+          .finally(() => {
+            transition.finished.finally(() => {
+              document.documentElement.classList.remove('theme-transition');
+            });
+          });
+      }
+
+      function initNavIndicator() {
+        const nav = document.getElementById('desktop-nav');
+        const pill = document.getElementById('nav-violet-pill');
+        if (!nav || !pill) return;
+
+        const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-nav-item]'));
+        const activeItem = items.find((i) => i.dataset.active === 'true');
+
+        const moveTo = (el: HTMLElement | undefined) => {
+          if (!el) {
+            pill.style.opacity = '0';
+            return;
+          }
+          const pad = 12;
+          pill.style.width = `${Math.max(18, el.offsetWidth - pad * 2)}px`;
+          pill.style.transform = `translateX(${el.offsetLeft + pad}px)`;
+          pill.style.opacity = '1';
+        };
+
+        moveTo(activeItem);
+        items.forEach((item) => {
+          item.addEventListener('mouseenter', () => moveTo(item));
+        });
+        nav.addEventListener('mouseleave', () => moveTo(activeItem));
+      }
+
+      function initTiltCards() {
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!canHover || reduced) return;
+
+        document.querySelectorAll<HTMLElement>('[data-tilt-card]').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+
+            if (!document.documentElement.classList.contains('effects-off')) {
+              const rx = (0.5 - py) * 5.2;
+              const ry = (px - 0.5) * 6.2;
+              card.style.transform = `perspective(920px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+            } else {
+              card.style.transform = 'translateY(-3px)';
+            }
+          });
+
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+          });
+        });
+      }
+
+      function initScrollReveal() {
+        const elements = Array.from(document.querySelectorAll<HTMLElement>('.reveal-up'));
+        if (!elements.length) return;
+
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          elements.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.01, rootMargin: '0px 0px 48px 0px' }
+        );
+
+        elements.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight + 24) {
+            el.classList.add('is-visible');
+          } else {
+            observer.observe(el);
+          }
+        });
+      }
+
+      function initBackToTop() {
+        const btn = document.getElementById('back-to-top');
+        const ring = document.getElementById('btt-progress-ring');
+        if (!btn || !ring) return;
+
+        const circumference = 131.95;
+
+        const onScroll = () => {
+          const y = window.scrollY;
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+          ring.style.strokeDashoffset = String(circumference * (1 - progress));
+
+          const show = y > 220;
+          btn.classList.toggle('opacity-0', !show);
+          btn.classList.toggle('translate-y-4', !show);
+          btn.classList.toggle('pointer-events-none', !show);
+          btn.classList.toggle('opacity-100', show);
+          btn.classList.toggle('translate-y-0', show);
+        };
+
+        btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        document.addEventListener(
+          'astro:before-swap',
+          () => {
+            window.removeEventListener('scroll', onScroll);
+          },
+          { once: true }
+        );
+      }
+
+      function initMobileMenu() {
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        if (!btn || !menu) return;
+        btn.onclick = () => {
+          const open = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!open));
+        };
+      }
+
+      function initCodeCopyButtons() {
+        document.querySelectorAll<HTMLPreElement>('.prose-violet pre.astro-code').forEach((pre) => {
+          if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+
+          const lang = pre.getAttribute('data-language') || 'text';
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+          header.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="code-block-dots" aria-hidden="true">
+                <span style="background:#2DD4BF"></span>
+                <span style="background:#8B5CF6"></span>
+                <span style="background:#C084FC"></span>
+              </span>
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider">${lang}</span>
+            </div>
+            <button type="button" class="code-copy-btn">复制代码</button>
+          `;
+
+          const copyBtn = header.querySelector('.code-copy-btn') as HTMLButtonElement;
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(pre.innerText);
+              copyBtn.textContent = '✦ 已复制';
+              setTimeout(() => {
+                copyBtn.textContent = '复制代码';
+              }, 1600);
+            } catch {
+              copyBtn.textContent = '复制失败';
+            }
+          });
+
+          pre.parentNode?.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      // 幂等绑定全局点击交互（主题切换 / 动效开关 / 紫罗兰涟漪）
+      if (!(window as any).__violetGlobalClickBound) {
+        (window as any).__violetGlobalClickBound = true;
+        document.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement | null;
+          if (!target) return;
+
+          const themeBtn = target.closest<HTMLElement>('[data-theme-toggle]');
+          if (themeBtn) {
+            toggleThemeWithRipple(themeBtn);
+            return;
+          }
+
+          const fxBtn = target.closest<HTMLElement>('[data-effects-toggle]');
+          if (fxBtn) {
+            const isOff = document.documentElement.classList.toggle('effects-off');
+            localStorage.setItem('violet-effects', isOff ? 'off' : 'on');
+            syncEffectsButtonUI();
+            (window as any).__violetSyncAmbient?.();
+            return;
+          }
+
+          // 点击空白处绽放清透紫罗兰涟漪
+          if (
+            !document.documentElement.classList.contains('effects-off') &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            !target.closest('a, button, input, textarea, pre, code')
+          ) {
+            const ripple = document.createElement('span');
+            ripple.className = 'violet-click-ripple';
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove());
+          }
+        });
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        updateUptimeDays();
+        syncEffectsButtonUI();
+        initNavIndicator();
+        initTiltCards();
+        initScrollReveal();
+        initBackToTop();
+        initMobileMenu();
+        initCodeCopyButtons();
+      });
+    </script>
+  </body>
+</html>

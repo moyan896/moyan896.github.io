@@ -1,0 +1,110 @@
+---
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: HeadingItem[];
+}
+
+const { headings } = Astro.props;
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{
+  tocItems.length > 0 && (
+    <aside class="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--text-secondary)] uppercase">
+            <span class="inline-block h-2 w-2 rounded-full bg-[var(--violet-500)] shadow-[0_0_8px_var(--violet-500)]"></span>
+            文章目录
+          </div>
+          <span class="font-mono text-[11px] text-[var(--text-muted)]">{tocItems.length} 节</span>
+        </div>
+        <div class="relative pl-3">
+          {/* 竖向淡轨道 */}
+          <div class="absolute top-1 bottom-1 left-0 w-[2px] rounded-full bg-[var(--mint-soft)]"></div>
+          {/* 紫罗兰平滑滑动指示标 */}
+          <div
+            id="toc-violet-indicator"
+            class="pointer-events-none absolute left-0 w-[2.5px] rounded-full transition-all duration-300"
+            style="top: 4px; height: 22px; background: var(--flow-gradient); box-shadow: 0 0 10px var(--violet-glow); opacity: 0;"
+          ></div>
+          <nav aria-label="文章目录" class="space-y-1">
+            {tocItems.map((h) => (
+              <a
+                href={`#${h.slug}`}
+                data-toc-link={h.slug}
+                class:list={[
+                  'block truncate rounded-lg py-1.5 pr-2 text-sm transition-all duration-200 hover:bg-[var(--violet-soft)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]',
+                  h.depth === 2
+                    ? 'pl-2 font-medium text-[var(--text-secondary)]'
+                    : 'pl-5 text-[13px] text-[var(--text-muted)]',
+                ]}
+              >
+                {h.text}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+<script>
+  function initTocTracking() {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const indicator = document.getElementById('toc-violet-indicator');
+    if (!links.length || !indicator) return;
+
+    const targets = links
+      .map((link) => {
+        const id = link.dataset.tocLink;
+        return id ? { link, el: document.getElementById(id) } : null;
+      })
+      .filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => Boolean(item?.el));
+
+    if (!targets.length) return;
+
+    const setActive = (activeLink: HTMLAnchorElement) => {
+      for (const link of links) {
+        const isCurrent = link === activeLink;
+        link.classList.toggle('text-[var(--violet-600)]', isCurrent);
+        link.classList.toggle('dark:text-[var(--violet-300)]', isCurrent);
+        link.classList.toggle('font-semibold', isCurrent);
+        link.classList.toggle('bg-[var(--violet-soft)]', isCurrent);
+      }
+      indicator.style.top = `${activeLink.offsetTop + 4}px`;
+      indicator.style.height = `${Math.max(18, activeLink.offsetHeight - 8)}px`;
+      indicator.style.opacity = '1';
+    };
+
+    const onScroll = () => {
+      const offset = window.scrollY + 130;
+      let current = targets[0];
+      for (const item of targets) {
+        if (item.el.offsetTop <= offset) {
+          current = item;
+        }
+      }
+      if (current) setActive(current.link);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('scroll', onScroll);
+      },
+      { once: true }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initTocTracking);
+</script>

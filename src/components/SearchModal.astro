@@ -1,0 +1,382 @@
+---
+// 全局极速中文搜索命令面板（Ctrl+K / 点击搜索按钮唤起）
+// 生产环境优先使用 Pagefind 分片中文索引，本地 dev 自动平滑降级到 /search-index.json
+---
+
+<div
+  id="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站内全文搜索"
+  class="pointer-events-none fixed inset-0 z-50 flex items-start justify-center bg-slate-950/35 px-4 pt-[11vh] opacity-0 backdrop-blur-md transition-opacity duration-250"
+>
+  <div
+    id="search-panel"
+    class="glass-panel w-full max-w-2xl translate-y-3 scale-[0.98] overflow-hidden rounded-3xl border border-[var(--violet-border)] shadow-2xl transition-all duration-300"
+  >
+    <!-- 顶部紫罗兰流光线 -->
+    <div class="h-[2.5px] w-full" style="background: var(--flow-gradient);"></div>
+
+    <!-- 输入栏 -->
+    <div class="flex items-center gap-3 border-b border-[var(--mint-border)] px-5 py-4">
+      <svg
+        class="h-5 w-5 shrink-0 text-[var(--violet-500)]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="搜索文章标题、标签或正文关键词..."
+        class="w-full bg-transparent text-base text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)]"
+      />
+      <button
+        type="button"
+        id="search-close-btn"
+        class="cursor-pointer rounded-lg border border-[var(--mint-border)] bg-[var(--mint-soft)] px-2 py-1 font-mono text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)]"
+      >
+        ESC
+      </button>
+    </div>
+
+    <!-- 结果列表 -->
+    <div id="search-results" class="max-h-[56vh] overflow-y-auto p-3">
+      <div class="py-10 text-center text-sm text-[var(--text-muted)]">
+        输入任意中文或英文关键词，瞬间定位小站文章 ✦
+      </div>
+    </div>
+
+    <!-- 底部提示栏 -->
+    <div
+      class="flex items-center justify-between border-t border-[var(--mint-soft)] bg-[var(--bg-subtle)]/60 px-5 py-2.5 text-[11px] text-[var(--text-muted)]"
+    >
+      <div class="flex items-center gap-3">
+        <span><kbd class="font-mono font-semibold">↑↓</kbd> 选择</span>
+        <span><kbd class="font-mono font-semibold">Enter</kbd> 打开</span>
+        <span><kbd class="font-mono font-semibold">Esc</kbd> 关闭</span>
+      </div>
+      <span id="search-engine-badge" class="font-mono text-[var(--violet-500)]">静态中文索引</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface SearchResultItem {
+    url: string;
+    title: string;
+    excerpt: string;
+    category?: string;
+    date?: string;
+  }
+
+  interface FallbackEntry {
+    url: string;
+    title: string;
+    description: string;
+    category: string;
+    tags: string[];
+    date: string;
+    content: string;
+  }
+
+  let pagefindApi: any = null;
+  let pagefindAttempted = false;
+  let fallbackIndex: FallbackEntry[] | null = null;
+  let activeIndex = -1;
+  let currentItems: SearchResultItem[] = [];
+
+  function escapeHtml(str: string) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function highlightText(text: string, query: string) {
+    const safe = escapeHtml(text);
+    const terms = query
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!terms.length) return safe;
+    const reg = new RegExp(`(${terms.join('|')})`, 'gi');
+    return safe.replace(
+      reg,
+      '<mark class="rounded bg-[var(--violet-soft)] px-1 text-[var(--violet-600)] dark:text-[var(--violet-300)] font-semibold">$1</mark>'
+    );
+  }
+
+  async function ensureEngine() {
+    const badge = document.getElementById('search-engine-badge');
+    if (!pagefindAttempted) {
+      pagefindAttempted = true;
+      try {
+        const pfPath = '/pagefind/pagefind.js';
+        const mod = await import(/* @vite-ignore */ pfPath);
+        if (mod && typeof mod.search === 'function') {
+          await mod.options?.({ excerptLength: 26 });
+          pagefindApi = mod;
+          if (badge) badge.textContent = 'Pagefind 极速中文索引';
+          return;
+        }
+      } catch {
+        // 开发模式无 dist/pagefind，自动降级为静态 JSON 索引
+      }
+    }
+
+    if (!pagefindApi && !fallbackIndex) {
+      try {
+        const res = await fetch('/search-index.json');
+        if (res.ok) {
+          fallbackIndex = await res.json();
+          if (badge) badge.textContent = '实时中文检索';
+        }
+      } catch {
+        fallbackIndex = [];
+      }
+    }
+  }
+
+  async function runSearch(query: string): Promise<SearchResultItem[]> {
+    const q = query.trim();
+    if (!q) return [];
+
+    await ensureEngine();
+
+    if (pagefindApi) {
+      const search = await pagefindApi.search(q);
+      const sliced = search.results.slice(0, 10);
+      const dataList = await Promise.all(sliced.map((r: any) => r.data()));
+      return dataList.map((d: any) => ({
+        url: d.url,
+        title: d.meta?.title || '未命名文章',
+        excerpt: d.excerpt || '',
+        category: d.meta?.category,
+        date: d.meta?.date,
+      }));
+    }
+
+    if (!fallbackIndex) return [];
+    const lower = q.toLowerCase();
+    const terms = lower.split(/\s+/).filter(Boolean);
+
+    const scored: Array<{ score: number; item: SearchResultItem }> = [];
+    for (const entry of fallbackIndex) {
+      const hay = `${entry.title} ${entry.category} ${entry.tags.join(' ')} ${entry.description} ${entry.content}`.toLowerCase();
+      if (!terms.every((t) => hay.includes(t))) continue;
+
+      let score = 0;
+      for (const t of terms) {
+        if (entry.title.toLowerCase().includes(t)) score += 10;
+        if (entry.tags.some((tag) => tag.toLowerCase().includes(t))) score += 5;
+        if (entry.category.toLowerCase().includes(t)) score += 4;
+        if (entry.content.toLowerCase().includes(t)) score += 2;
+      }
+
+      const idx = entry.content.toLowerCase().indexOf(terms[0]);
+      let snippet = entry.description;
+      if (idx >= 0) {
+        const start = Math.max(0, idx - 26);
+        const end = Math.min(entry.content.length, idx + 76);
+        snippet =
+          (start > 0 ? '…' : '') +
+          entry.content.slice(start, end) +
+          (end < entry.content.length ? '…' : '');
+      }
+
+      scored.push({
+        score,
+        item: {
+          url: entry.url,
+          title: entry.title,
+          excerpt: highlightText(snippet, q),
+          category: entry.category,
+          date: entry.date,
+        },
+      });
+    }
+
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map((x) => x.item);
+  }
+
+  function renderResults(items: SearchResultItem[], query: string) {
+    const container = document.getElementById('search-results');
+    if (!container) return;
+
+    currentItems = items;
+    activeIndex = items.length > 0 ? 0 : -1;
+
+    if (!query.trim()) {
+      container.innerHTML =
+        '<div class="py-10 text-center text-sm text-[var(--text-muted)]">输入任意中文或英文关键词，瞬间定位小站文章 ✦</div>';
+      return;
+    }
+
+    if (items.length === 0) {
+      container.innerHTML = `<div class="py-10 text-center text-sm text-[var(--text-muted)]">没有找到与「<span class="font-semibold text-[var(--violet-500)]">${escapeHtml(query)}</span>」相关的文章，换个词试试吧～</div>`;
+      return;
+    }
+
+    container.innerHTML = items
+      .map(
+        (item, idx) => `
+        <a
+          href="${escapeHtml(item.url)}"
+          data-search-idx="${idx}"
+          class="search-result-item group mb-1.5 block rounded-2xl border border-transparent px-4 py-3 transition-all duration-200 hover:border-[var(--violet-border)] hover:bg-[var(--violet-soft)] ${
+            idx === 0 ? 'border-[var(--violet-border)] bg-[var(--violet-soft)]' : ''
+          }"
+        >
+          <div class="mb-1 flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--text-main)] group-hover:text-[var(--violet-600)] dark:group-hover:text-[var(--violet-300)]">
+              ${escapeHtml(item.title)}
+            </span>
+            <span class="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
+              ${item.category ? escapeHtml(item.category) : ''}${item.date ? ` · ${escapeHtml(item.date)}` : ''}
+            </span>
+          </div>
+          <p class="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+            ${item.excerpt}
+          </p>
+        </a>
+      `
+      )
+      .join('');
+  }
+
+  function updateActiveHighlight() {
+    const nodes = document.querySelectorAll<HTMLAnchorElement>('.search-result-item');
+    nodes.forEach((node, idx) => {
+      const isActive = idx === activeIndex;
+      node.classList.toggle('border-[var(--violet-border)]', isActive);
+      node.classList.toggle('bg-[var(--violet-soft)]', isActive);
+      if (isActive) node.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function openSearchModal() {
+    const modal = document.getElementById('search-modal');
+    const panel = document.getElementById('search-panel');
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    if (!modal || !panel) return;
+    modal.classList.remove('pointer-events-none', 'opacity-0');
+    modal.classList.add('opacity-100');
+    panel.classList.remove('translate-y-3', 'scale-[0.98]');
+    panel.classList.add('translate-y-0', 'scale-100');
+    document.body.style.overflow = 'hidden';
+    ensureEngine();
+    setTimeout(() => input?.focus(), 40);
+  }
+
+  function closeSearchModal(immediate = false) {
+    const modal = document.getElementById('search-modal');
+    const panel = document.getElementById('search-panel');
+    if (!modal || !panel) return;
+    if (immediate) {
+      modal.style.transition = 'none';
+      panel.style.transition = 'none';
+    }
+    modal.classList.add('pointer-events-none', 'opacity-0');
+    modal.classList.remove('opacity-100');
+    panel.classList.add('translate-y-3', 'scale-[0.98]');
+    panel.classList.remove('translate-y-0', 'scale-100');
+    document.body.style.overflow = '';
+    if (immediate) {
+      void modal.offsetHeight;
+      modal.style.transition = '';
+      panel.style.transition = '';
+    }
+  }
+
+  function bindSearchModal() {
+    const modal = document.getElementById('search-modal');
+    const closeBtn = document.getElementById('search-close-btn');
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+
+    if (!modal || !input) return;
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      const val = input.value;
+      timer = window.setTimeout(async () => {
+        const results = await runSearch(val);
+        renderResults(results, val);
+      }, 120);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && currentItems.length > 0) {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % currentItems.length;
+        updateActiveHighlight();
+      } else if (e.key === 'ArrowUp' && currentItems.length > 0) {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length;
+        updateActiveHighlight();
+      } else if (e.key === 'Enter' && activeIndex >= 0 && currentItems[activeIndex]) {
+        e.preventDefault();
+        const targetUrl = currentItems[activeIndex].url;
+        closeSearchModal(true);
+        window.location.href = targetUrl;
+      }
+    });
+
+    closeBtn?.addEventListener('click', () => closeSearchModal());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeSearchModal();
+    });
+
+    modal.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest('a.search-result-item');
+      if (link) closeSearchModal(true);
+    });
+  }
+
+  if (!(window as any).__violetSearchShortcutsBound) {
+    (window as any).__violetSearchShortcutsBound = true;
+    document.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      const inEditable =
+        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const modal = document.getElementById('search-modal');
+        if (modal && !modal.classList.contains('opacity-0')) closeSearchModal();
+        else openSearchModal();
+      } else if (e.key === '/' && !inEditable) {
+        e.preventDefault();
+        openSearchModal();
+      } else if (e.key === 'Escape') {
+        closeSearchModal();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement).closest('[data-open-search]');
+      if (trigger) {
+        e.preventDefault();
+        openSearchModal();
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    closeSearchModal();
+    bindSearchModal();
+  });
+</script>

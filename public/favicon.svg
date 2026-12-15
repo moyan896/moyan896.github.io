@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="mintBg" x1="8" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAFBF8" />
+      <stop offset="55%" stop-color="#D9F7F0" />
+      <stop offset="100%" stop-color="#EDE4FF" />
+    </linearGradient>
+    <linearGradient id="violetLine" x1="10" y1="50" x2="54" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14B8A6" />
+      <stop offset="52%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#mintBg)" stroke="url(#violetLine)" stroke-width="2.6" />
+  <!-- 紫罗兰流动光轨 -->
+  <path d="M13 43 C 22 25, 36 47, 51 20" stroke="url(#violetLine)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+  <path d="M16 48 C 28 36, 40 48, 52 30" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round" fill="none" />
+  <!-- 清新四芒星点缀 -->
+  <path d="M23 17 L24.6 21.4 L29 23 L24.6 24.6 L23 29 L21.4 24.6 L17 23 L21.4 21.4 Z" fill="#8B5CF6" />
+  <circle cx="48" cy="20" r="3.2" fill="#2DD4BF" />
+  <circle cx="44" cy="46" r="2.2" fill="#A78BFA" />
+</svg>

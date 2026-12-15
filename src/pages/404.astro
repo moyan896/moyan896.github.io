@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面迷路啦">
+  <section class="glass-panel mx-auto my-12 max-w-xl rounded-3xl px-8 py-14 text-center">
+    <div class="violet-text-gradient font-mono text-7xl font-black tracking-tighter">404</div>
+    <h1 class="mt-4 text-xl font-bold text-[var(--text-main)]">紫罗兰光轨暂时没有通向这里</h1>
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      你访问的页面可能已经搬家，或者链接多打了一个字符～
+    </p>
+    <div class="mt-7 flex justify-center gap-3">
+      <a
+        href="/"
+        class="rounded-full px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-transform hover:-translate-y-0.5"
+        style="background: var(--flow-gradient);"
+      >
+        回到首页
+      </a>
+      <button
+        type="button"
+        data-open-search
+        class="cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--text-main)] transition-colors hover:border-[var(--violet-500)]"
+      >
+        搜一搜文章
+      </button>
+    </div>
+  </section>
+</BaseLayout>

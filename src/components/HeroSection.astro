@@ -1,0 +1,296 @@
+---
+import { siteConfig } from '../site.config';
+
+interface Props {
+  postCount: number;
+  totalWords: number;
+  categoryCount: number;
+}
+
+const { postCount, totalWords, categoryCount } = Astro.props;
+const formattedWords =
+  totalWords >= 10000
+    ? `${(totalWords / 10000).toFixed(1)} 万`
+    : `${totalWords.toLocaleString('zh-CN')}`;
+---
+
+<section
+  class="glass-panel relative mb-12 overflow-hidden rounded-3xl px-6 py-10 sm:px-10 sm:py-13"
+>
+  <!-- 流动的紫罗兰 × 薄荷二次元动线背景 SVG -->
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 1120 420"
+    preserveAspectRatio="xMidYMid slice"
+    class="pointer-events-none absolute inset-0 h-full w-full opacity-95"
+  >
+    <defs>
+      <linearGradient id="heroVioletFlow1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.15"></stop>
+        <stop offset="45%" stop-color="#8B5CF6" stop-opacity="0.72"></stop>
+        <stop offset="82%" stop-color="#C084FC" stop-opacity="0.55"></stop>
+        <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.12"></stop>
+      </linearGradient>
+      <linearGradient id="heroVioletFlow2" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.62"></stop>
+        <stop offset="55%" stop-color="#2DD4BF" stop-opacity="0.46"></stop>
+        <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.12"></stop>
+      </linearGradient>
+      <radialGradient id="heroMintOrb" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.22"></stop>
+        <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="heroVioletOrb" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.22"></stop>
+        <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+
+    <!-- 柔和弥散光斑 -->
+    <circle cx="940" cy="85" r="220" fill="url(#heroVioletOrb)"></circle>
+    <circle cx="170" cy="360" r="230" fill="url(#heroMintOrb)"></circle>
+
+    <!-- 静态淡底轨 -->
+    <path
+      d="M-40 315 C 210 210, 410 390, 680 230 C 855 125, 995 165, 1160 72"
+      fill="none"
+      stroke="rgba(139, 92, 246, 0.14)"
+      stroke-width="2"
+    ></path>
+    <path
+      d="M-30 95 C 230 195, 455 25, 735 165 C 895 245, 1020 215, 1155 295"
+      fill="none"
+      stroke="rgba(45, 212, 191, 0.16)"
+      stroke-width="1.6"
+    ></path>
+
+    <!-- 动态紫罗兰流光丝（核心动线） -->
+    <path
+      class="violet-stream-path"
+      d="M-40 315 C 210 210, 410 390, 680 230 C 855 125, 995 165, 1160 72"
+      fill="none"
+      stroke="url(#heroVioletFlow1)"
+      stroke-width="2.6"
+      stroke-linecap="round"
+    ></path>
+    <path
+      class="violet-stream-path-slow"
+      d="M-30 95 C 230 195, 455 25, 735 165 C 895 245, 1020 215, 1155 295"
+      fill="none"
+      stroke="url(#heroVioletFlow2)"
+      stroke-width="2"
+      stroke-linecap="round"
+    ></path>
+
+    <!-- 二次元星芒装饰点 -->
+    <g class="animate-float-gentle" opacity="0.82">
+      <path
+        d="M982 96 L985 104 L993 107 L985 110 L982 118 L979 110 L971 107 L979 104 Z"
+        fill="#8B5CF6"
+      ></path>
+      <path
+        d="M922 152 L924 157 L929 159 L924 161 L922 166 L920 161 L915 159 L920 157 Z"
+        fill="#2DD4BF"
+      ></path>
+      <circle cx="882" cy="84" r="3" fill="#A78BFA" opacity="0.7"></circle>
+      <circle cx="1032" cy="144" r="2.2" fill="#2DD4BF" opacity="0.75"></circle>
+    </g>
+  </svg>
+
+  <div class="relative z-10 grid items-center gap-8 md:grid-cols-[1fr_auto]">
+    <div class="space-y-5">
+      <!-- 动态时段问候胶囊 -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-1.5 text-xs font-semibold text-[var(--violet-600)] shadow-xs dark:text-[var(--violet-300)]"
+        >
+          <span class="relative flex h-2 w-2">
+            <span
+              class="absolute inline-flex h-full w-full rounded-full bg-[var(--violet-500)] opacity-75"
+              style="animation: violet-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;"
+            ></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-[var(--violet-500)]"></span>
+          </span>
+          <span id="time-greeting-text">你好呀，欢迎来到紫罗兰小站</span>
+        </span>
+        <span
+          class="hidden rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3 py-1 font-mono text-[11px] font-medium tracking-widest text-[var(--mint-600)] sm:inline-flex dark:text-[var(--mint-300)]"
+        >
+          {siteConfig.enTitle}
+        </span>
+      </div>
+
+      <!-- 站点主标题 -->
+      <div class="space-y-3">
+        <h1 class="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-[2.75rem]">
+          <span class="violet-text-gradient">{siteConfig.title}</span>
+        </h1>
+        <p class="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-[1.06rem]">
+          {siteConfig.tagline}
+        </p>
+      </div>
+
+      <!-- 行动按钮组 -->
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="#latest-posts"
+          class="group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+          style="background: var(--flow-gradient); box-shadow: 0 10px 24px -10px var(--violet-glow);"
+        >
+          <span>开始阅读</span>
+          <svg
+            class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          data-open-search
+          class="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-4 py-2.5 text-sm font-medium text-[var(--text-main)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+        >
+          <svg
+            class="h-4 w-4 text-[var(--violet-500)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>全文检索</span>
+          <kbd
+            class="hidden rounded-md border border-[var(--mint-border)] bg-[var(--mint-soft)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)] sm:inline"
+          >
+            Ctrl K
+          </kbd>
+        </button>
+
+        <a
+          href="/about"
+          class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--violet-soft)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+        >
+          <span>认识 {siteConfig.author}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <!-- 轻量统计胶囊栏 -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs text-[var(--text-muted)]">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-[var(--mint-500)]"></span>
+          已收录 <strong class="font-semibold text-[var(--text-main)]">{postCount}</strong> 篇文章
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-[var(--violet-500)]"></span>
+          累计约 <strong class="font-semibold text-[var(--text-main)]">{formattedWords}</strong> 字
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]"></span>
+          覆盖 <strong class="font-semibold text-[var(--text-main)]">{categoryCount}</strong> 个专栏
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#C084FC]"></span>
+          小站已运行 <strong data-uptime-days class="font-semibold text-[var(--text-main)]">1</strong> 天
+        </span>
+      </div>
+    </div>
+
+    <!-- 右侧精致头像光环徽章（支持 public/images/avatar.png 一键替换） -->
+    <div class="mx-auto flex flex-col items-center gap-3 md:mx-0">
+      <div class="animate-float-gentle group relative flex h-32 w-32 items-center justify-center sm:h-36 sm:w-36">
+        <!-- 外圈渐变紫罗兰流光环 -->
+        <div
+          class="absolute inset-0 rounded-full p-[3px] opacity-90 transition-transform duration-700 group-hover:rotate-45"
+          style="background: linear-gradient(135deg, #2DD4BF, #8B5CF6, #D8B4FE, #2DD4BF);"
+        >
+          <div class="h-full w-full rounded-full bg-[var(--bg-page)]"></div>
+        </div>
+        <!-- 柔光 Halo -->
+        <div
+          class="pointer-events-none absolute -inset-3 rounded-full opacity-35 blur-xl transition-opacity duration-500 group-hover:opacity-60"
+          style="background: radial-gradient(circle, rgba(139, 92, 246, 0.55), rgba(45, 212, 191, 0.3), transparent 72%);"
+        ></div>
+
+        {
+          siteConfig.avatar ? (
+            <img
+              src={siteConfig.avatar}
+              alt={siteConfig.author}
+              class="relative z-10 h-[calc(100%-12px)] w-[calc(100%-12px)] rounded-full object-cover shadow-inner"
+            />
+          ) : (
+            <div
+              class="relative z-10 flex h-[calc(100%-12px)] w-[calc(100%-12px)] flex-col items-center justify-center rounded-full border border-[var(--mint-border)] shadow-inner"
+              style="background: linear-gradient(145deg, rgba(45, 212, 191, 0.16), rgba(255, 255, 255, 0.65) 48%, rgba(139, 92, 246, 0.2));"
+            >
+              <svg viewBox="0 0 80 80" class="h-18 w-18" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="avatarRibbon" x1="10" y1="64" x2="70" y2="16" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#14B8A6" />
+                    <stop offset="55%" stop-color="#8B5CF6" />
+                    <stop offset="100%" stop-color="#C084FC" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M14 54 C 28 30, 44 62, 66 24"
+                  stroke="url(#avatarRibbon)"
+                  stroke-width="3.6"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M18 61 C 34 45, 50 61, 68 38"
+                  stroke="#A78BFA"
+                  stroke-opacity="0.55"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M31 19 L33.4 25.6 L40 28 L33.4 30.4 L31 37 L28.6 30.4 L22 28 L28.6 25.6 Z"
+                  fill="#8B5CF6"
+                />
+                <circle cx="58" cy="24" r="4" fill="#2DD4BF" />
+                <circle cx="52" cy="56" r="2.6" fill="#C084FC" />
+              </svg>
+              <span class="mt-0.5 text-[11px] font-bold tracking-widest text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                {siteConfig.author}
+              </span>
+            </div>
+          )
+        }
+      </div>
+      <span class="rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+        ✦ 薄荷苏打 · 紫罗兰光轨
+      </span>
+    </div>
+  </div>
+</section>
+
+<script>
+  function updateTimeGreeting() {
+    const el = document.getElementById('time-greeting-text');
+    if (!el) return;
+    const h = new Date().getHours();
+    let msg = '你好呀，欢迎来到紫罗兰小站';
+    if (h >= 5 && h < 9) msg = '早安 ✦ 晨风与薄荷苏打都刚刚好';
+    else if (h >= 9 && h < 12) msg = '上午好 ✦ 灵感正在紫罗兰光轨上冒泡';
+    else if (h >= 12 && h < 14) msg = '午安 ✦ 记得小憩片刻再继续出发';
+    else if (h >= 14 && h < 18) msg = '下午好 ✦ 来一杯冰凉薄荷汽水配阅读吧';
+    else if (h >= 18 && h < 22) msg = '傍晚好 ✦ 晚霞正悄悄染上紫罗兰色';
+    else msg = '夜深了 ✦ 星空微亮，祝你今晚好梦';
+    el.textContent = msg;
+  }
+
+  document.addEventListener('astro:page-load', updateTimeGreeting);
+</script>

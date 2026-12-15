@@ -1,0 +1,733 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================================
+   墨言侠尘的紫罗兰小站 · 设计令牌（薄荷青 × 奶油白 × 紫罗兰动线）
+   ========================================================= */
+:root {
+  color-scheme: light;
+
+  /* 奶油白 × 薄荷清透基底 */
+  --bg-page: #fafbf8;
+  --bg-subtle: #eff8f5;
+  --bg-elevated: rgba(255, 255, 255, 0.8);
+  --bg-elevated-strong: rgba(255, 255, 255, 0.92);
+
+  /* 文字体系（深松墨灰，比纯黑更护眼） */
+  --text-main: #1b2d2a;
+  --text-secondary: #49635e;
+  --text-muted: #728c86;
+
+  /* 薄荷苏打色系 */
+  --mint-300: #5eead4;
+  --mint-400: #2dd4bf;
+  --mint-500: #14b8a6;
+  --mint-600: #0d9488;
+  --mint-soft: rgba(45, 212, 191, 0.14);
+  --mint-border: rgba(20, 184, 166, 0.24);
+
+  /* 紫罗兰动线色系 */
+  --violet-300: #c4b5fd;
+  --violet-400: #a78bfa;
+  --violet-500: #8b5cf6;
+  --violet-600: #7c3aed;
+  --violet-soft: rgba(139, 92, 246, 0.12);
+  --violet-border: rgba(139, 92, 246, 0.34);
+  --violet-glow: rgba(139, 92, 246, 0.28);
+
+  /* 动线核心渐变 */
+  --flow-gradient: linear-gradient(118deg, #14b8a6 0%, #8b5cf6 52%, #c084fc 100%);
+  --flow-gradient-soft: linear-gradient(135deg, rgba(45, 212, 191, 0.18), rgba(139, 92, 246, 0.18));
+  --card-shadow: 0 10px 30px -14px rgba(17, 72, 66, 0.14), 0 2px 8px -2px rgba(139, 92, 246, 0.08);
+  --card-shadow-hover: 0 18px 44px -14px rgba(124, 58, 237, 0.22), 0 6px 18px -6px rgba(20, 184, 166, 0.18);
+  --grid-dot: rgba(20, 184, 166, 0.14);
+
+  /* 弹簧贝塞尔曲线 */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* 字体栈（免外部 CDN 阻塞，国内极速首屏） */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* 深松林夜色基底 */
+  --bg-page: #0a1417;
+  --bg-subtle: #102025;
+  --bg-elevated: rgba(16, 31, 36, 0.74);
+  --bg-elevated-strong: rgba(18, 36, 42, 0.92);
+
+  /* 夜间柔云白文字 */
+  --text-main: #e6f4f1;
+  --text-secondary: #a2bfb9;
+  --text-muted: #6c8b85;
+
+  /* 夜间荧光薄荷 */
+  --mint-300: #99f6e4;
+  --mint-400: #5eead4;
+  --mint-500: #2dd4bf;
+  --mint-600: #14b8a6;
+  --mint-soft: rgba(94, 234, 212, 0.13);
+  --mint-border: rgba(94, 234, 212, 0.19);
+
+  /* 夜间紫罗兰霓虹流光 */
+  --violet-300: #ddd6fe;
+  --violet-400: #c4b5fd;
+  --violet-500: #a78bfa;
+  --violet-600: #8b5cf6;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --violet-border: rgba(167, 139, 250, 0.42);
+  --violet-glow: rgba(167, 139, 250, 0.4);
+
+  --flow-gradient: linear-gradient(118deg, #2dd4bf 0%, #a78bfa 52%, #d8b4fe 100%);
+  --flow-gradient-soft: linear-gradient(135deg, rgba(45, 212, 191, 0.14), rgba(167, 139, 250, 0.2));
+  --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(94, 234, 212, 0.08);
+  --card-shadow-hover: 0 20px 48px -12px rgba(0, 0, 0, 0.72), 0 0 28px -8px rgba(167, 139, 250, 0.32);
+  --grid-dot: rgba(94, 234, 212, 0.11);
+}
+
+/* =========================================================
+   基础与页面背景氛围（薄荷雾 + 奶油底 + 紫罗兰微光）
+   ========================================================= */
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  overflow-x: clip;
+  position: relative;
+}
+
+/* 日系清新二次元背景层：柔和环境光 + 极细点阵 */
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(45, 212, 191, 0.17) 0%, transparent 42%),
+    radial-gradient(circle at 86% 16%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 75% 84%, rgba(45, 212, 191, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 18% 78%, rgba(167, 139, 250, 0.11) 0%, transparent 42%),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
+
+html.dark .site-backdrop {
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(45, 212, 191, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(167, 139, 250, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 72% 86%, rgba(45, 212, 191, 0.1) 0%, transparent 44%),
+    radial-gradient(circle at 18% 82%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+}
+
+/* 自定义紫罗兰薄荷滚动条 */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--mint-400), var(--violet-500));
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--mint-500), var(--violet-600));
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.24);
+  color: var(--text-main);
+}
+
+/* =========================================================
+   View Transitions：圆形水波纹日夜切换 vs 丝滑跨页转场
+   ========================================================= */
+html.theme-transition::view-transition-old(root),
+html.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transition::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-transition::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* 跨页默认转场（仅当非主题切换时生效） */
+html:not(.theme-transition)::view-transition-old(root) {
+  animation: page-fade-out 200ms var(--ease-spring) both;
+}
+
+html:not(.theme-transition)::view-transition-new(root) {
+  animation: page-fade-in 320ms var(--ease-spring) both;
+}
+
+@keyframes page-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   紫罗兰动线动画引擎
+   ========================================================= */
+@keyframes violet-stream {
+  0% {
+    stroke-dashoffset: 1200;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes violet-stream-reverse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 1200;
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes shimmer-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes violet-ping {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes click-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.violet-stream-path {
+  stroke-dasharray: 220 120 70 120;
+  animation: violet-stream 16s linear infinite;
+}
+
+.violet-stream-path-slow {
+  stroke-dasharray: 160 150 90 140;
+  animation: violet-stream-reverse 22s linear infinite;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 5.2s ease-in-out infinite;
+}
+
+.violet-text-gradient {
+  background: linear-gradient(118deg, var(--mint-600) 0%, var(--violet-500) 52%, var(--violet-600) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-flow 8s ease infinite;
+}
+
+html.dark .violet-text-gradient {
+  background: linear-gradient(118deg, #5eead4 0%, #a78bfa 52%, #e9d5ff 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* =========================================================
+   玻璃拟态卡片 + 3D 轻倾角 + 紫罗兰光泽扫边
+   ========================================================= */
+.glass-panel {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--mint-border);
+  box-shadow: var(--card-shadow);
+}
+
+.violet-card {
+  position: relative;
+  background: var(--bg-elevated);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--mint-border);
+  box-shadow: var(--card-shadow);
+  transition:
+    transform 360ms var(--ease-spring),
+    box-shadow 360ms var(--ease-spring),
+    border-color 320ms ease,
+    background-color 320ms ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+  overflow: hidden;
+}
+
+/* 鼠标追随薄荷-紫罗兰光泽 */
+.violet-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(139, 92, 246, 0.16),
+    rgba(45, 212, 191, 0.1) 42%,
+    transparent 74%
+  );
+  z-index: 0;
+}
+
+/* 悬停显影的紫罗兰动线流光描边 */
+.violet-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 340ms var(--ease-spring);
+  background: linear-gradient(125deg, var(--mint-400), var(--violet-500), #d8b4fe, var(--mint-400));
+  background-size: 240% 240%;
+  animation: shimmer-flow 5s ease infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+.violet-card:hover {
+  border-color: transparent;
+  box-shadow: var(--card-shadow-hover);
+}
+
+.violet-card:hover::before,
+.violet-card:hover::after {
+  opacity: 1;
+}
+
+/* 顶部紫罗兰光丝分隔线 */
+.violet-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--mint-400) 20%,
+    var(--violet-500) 50%,
+    var(--mint-400) 80%,
+    transparent 100%
+  );
+  opacity: 0.45;
+}
+
+/* =========================================================
+   滚动浮现（Scroll Reveal）
+   ========================================================= */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(20px) scale(0.985);
+  transition:
+    opacity 580ms var(--ease-spring),
+    transform 620ms var(--ease-spring);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 点击双环涟漪彩蛋 */
+.violet-click-ripple {
+  position: fixed;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 9990;
+  border: 1.8px solid var(--violet-500);
+  box-shadow:
+    inset 0 0 12px rgba(45, 212, 191, 0.35),
+    0 0 16px rgba(139, 92, 246, 0.35);
+  animation: click-ripple 620ms var(--ease-spring) forwards;
+}
+
+/* =========================================================
+   高级中文阅读排版 (.prose-violet)
+   ========================================================= */
+.prose-violet {
+  color: var(--text-main);
+  font-size: 1.03rem;
+  line-height: 1.92;
+  letter-spacing: 0.015em;
+}
+
+.prose-violet > :first-child {
+  margin-top: 0;
+}
+
+.prose-violet h2,
+.prose-violet h3,
+.prose-violet h4 {
+  color: var(--text-main);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-violet h2 {
+  position: relative;
+  margin-top: 2.5rem;
+  margin-bottom: 1.1rem;
+  padding-left: 0.95rem;
+  font-size: 1.48rem;
+  line-height: 1.45;
+}
+
+.prose-violet h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.22em;
+  bottom: 0.22em;
+  width: 4px;
+  border-radius: 999px;
+  background: var(--flow-gradient);
+  box-shadow: 0 0 10px var(--violet-glow);
+}
+
+.prose-violet h3 {
+  margin-top: 1.9rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.prose-violet h3::before {
+  content: "✦";
+  color: var(--violet-500);
+  font-size: 0.85em;
+}
+
+.prose-violet p {
+  margin-top: 1.05rem;
+  margin-bottom: 1.05rem;
+  color: var(--text-main);
+}
+
+.prose-violet a {
+  color: var(--violet-600);
+  text-decoration: none;
+  border-bottom: 1.5px dashed rgba(139, 92, 246, 0.48);
+  transition: all 200ms ease;
+}
+
+html.dark .prose-violet a {
+  color: var(--violet-400);
+}
+
+.prose-violet a:hover {
+  color: var(--mint-600);
+  border-bottom-color: var(--mint-500);
+  background: var(--mint-soft);
+  border-radius: 4px;
+}
+
+.prose-violet strong {
+  color: var(--text-main);
+  font-weight: 700;
+  background: linear-gradient(transparent 66%, rgba(139, 92, 246, 0.16) 66%);
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.prose-violet blockquote {
+  margin: 1.6rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3.5px solid var(--violet-500);
+  border-radius: 0 16px 16px 0;
+  background: linear-gradient(125deg, var(--mint-soft), var(--violet-soft));
+  color: var(--text-secondary);
+  font-style: normal;
+}
+
+.prose-violet blockquote p {
+  margin: 0.35rem 0;
+  color: var(--text-secondary);
+}
+
+.prose-violet ul,
+.prose-violet ol {
+  margin: 1rem 0 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.prose-violet ul {
+  list-style: disc;
+}
+
+.prose-violet ol {
+  list-style: decimal;
+}
+
+.prose-violet li {
+  margin: 0.4rem 0;
+}
+
+.prose-violet li::marker {
+  color: var(--violet-500);
+  font-weight: 600;
+}
+
+.prose-violet :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 0.16em 0.45em;
+  border-radius: 7px;
+  background: var(--violet-soft);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  color: var(--violet-600);
+}
+
+html.dark .prose-violet :not(pre) > code {
+  color: var(--violet-300);
+}
+
+/* Shiki 双主题代码块容器 */
+.prose-violet .code-block-wrapper {
+  position: relative;
+  margin: 1.5rem 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--mint-border);
+  box-shadow: var(--card-shadow);
+  background: var(--bg-elevated-strong);
+}
+
+.prose-violet .code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.9rem;
+  background: linear-gradient(90deg, var(--mint-soft), var(--violet-soft));
+  border-bottom: 1px solid var(--mint-border);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.prose-violet .code-block-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prose-violet .code-block-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.prose-violet .code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--mint-border);
+  cursor: pointer;
+  transition: all 220ms var(--ease-spring);
+}
+
+.prose-violet .code-copy-btn:hover {
+  border-color: var(--violet-500);
+  color: var(--violet-600);
+  transform: translateY(-1px);
+}
+
+html.dark .prose-violet .code-copy-btn:hover {
+  color: var(--violet-300);
+}
+
+.prose-violet pre.astro-code {
+  margin: 0 !important;
+  padding: 1.05rem 1.2rem !important;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.72;
+  overflow-x: auto;
+  border-radius: 0 !important;
+  background-color: var(--shiki-light-bg) !important;
+  color: var(--shiki-light) !important;
+}
+
+.prose-violet pre.astro-code span {
+  color: var(--shiki-light) !important;
+}
+
+html.dark .prose-violet pre.astro-code {
+  background-color: var(--shiki-dark-bg) !important;
+  color: var(--shiki-dark) !important;
+}
+
+html.dark .prose-violet pre.astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+.prose-violet table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 1.5rem 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--mint-border);
+  background: var(--bg-elevated);
+  font-size: 0.93rem;
+}
+
+.prose-violet th {
+  background: linear-gradient(90deg, var(--mint-soft), var(--violet-soft));
+  color: var(--text-main);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.72rem 0.95rem;
+  border-bottom: 1px solid var(--mint-border);
+}
+
+.prose-violet td {
+  padding: 0.68rem 0.95rem;
+  border-bottom: 1px solid rgba(20, 184, 166, 0.11);
+  color: var(--text-secondary);
+}
+
+.prose-violet tr:last-child td {
+  border-bottom: none;
+}
+
+.prose-violet img {
+  border-radius: 16px;
+  border: 1px solid var(--mint-border);
+  box-shadow: var(--card-shadow);
+  margin: 1.5rem auto;
+  transition: transform 350ms var(--ease-spring), box-shadow 350ms ease;
+}
+
+.prose-violet img:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.prose-violet hr {
+  border: none;
+  height: 1px;
+  margin: 2.2rem 0;
+  background: linear-gradient(90deg, transparent, var(--mint-400), var(--violet-500), transparent);
+  opacity: 0.55;
+}
+
+/* =========================================================
+   动效静音模式与系统减少动态偏好
+   ========================================================= */
+html.effects-off .violet-stream-path,
+html.effects-off .violet-stream-path-slow,
+html.effects-off .animate-float-gentle {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .violet-stream-path,
+  .violet-stream-path-slow,
+  .animate-float-gentle,
+  .violet-text-gradient {
+    animation: none !important;
+  }
+  .reveal-up {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

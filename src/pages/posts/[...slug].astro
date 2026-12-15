@@ -1,0 +1,210 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import { formatDate, formatDateCN, getPublishedPosts, getReadingStats, type PostEntry } from '../../utils/posts';
+import { siteConfig } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  prevPost: PostEntry | null;
+  nextPost: PostEntry | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, pubDate, updatedDate, category, tags, cover } = post.data;
+const { wordCount, minutes } = getReadingStats(post.body);
+const mobileToc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout title={title} description={description}>
+  <ReadingProgress />
+
+  <!-- 返回导航 -->
+  <div class="mb-6 flex items-center justify-between text-xs text-[var(--text-muted)]">
+    <a
+      href="/"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-medium text-[var(--text-secondary)] transition-all hover:-translate-x-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+    >
+      ← 返回首页
+    </a>
+    <a
+      href={`/categories?cat=${encodeURIComponent(category)}`}
+      class="rounded-full bg-[var(--mint-soft)] px-3 py-1 font-semibold text-[var(--mint-600)] transition-colors hover:bg-[var(--violet-soft)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)]"
+    >
+      专栏 · {category}
+    </a>
+  </div>
+
+  <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_250px]">
+    <!-- 主文章内容区（标记为 Pagefind 中文索引正文主体） -->
+    <article
+      data-pagefind-body
+      class="glass-panel relative overflow-hidden rounded-3xl px-5 py-7 sm:px-9 sm:py-10"
+    >
+      <!-- 顶部薄荷紫罗兰流光线 -->
+      <div
+        aria-hidden="true"
+        class="absolute inset-x-0 top-0 h-[3px]"
+        style="background: var(--flow-gradient);"
+      ></div>
+
+      <!-- Pagefind 隐藏元数据 -->
+      <span class="hidden" data-pagefind-meta="category">{category}</span>
+      <span class="hidden" data-pagefind-meta="date">{formatDate(pubDate)}</span>
+
+      <!-- 文章头信息 -->
+      <header class="mb-7 space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span
+            class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3 py-1 font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]"
+          >
+            {category}
+          </span>
+          {
+            tags.map((tag) => (
+              <a
+                href={`/categories?tag=${encodeURIComponent(tag)}`}
+                data-pagefind-ignore
+                class="rounded-full bg-[var(--violet-soft)] px-2.5 py-1 font-medium text-[var(--violet-600)] transition-colors hover:bg-[var(--violet-500)] hover:text-white dark:text-[var(--violet-300)]"
+              >
+                #{tag}
+              </a>
+            ))
+          }
+        </div>
+
+        <h1
+          data-pagefind-meta="title"
+          class="text-2xl leading-snug font-extrabold tracking-tight text-[var(--text-main)] sm:text-3xl lg:text-[2.15rem]"
+        >
+          {title}
+        </h1>
+
+        <p class="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+          {description}
+        </p>
+
+        <div
+          class="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-[var(--mint-soft)] py-3 text-xs text-[var(--text-muted)]"
+          data-pagefind-ignore
+        >
+          <span class="font-medium text-[var(--text-secondary)]">作者：{siteConfig.author}</span>
+          <span>发布于 {formatDateCN(pubDate)}</span>
+          {updatedDate && <span>更新于 {formatDateCN(updatedDate)}</span>}
+          <span>约 {wordCount.toLocaleString('zh-CN')} 字</span>
+          <span>预计阅读 {minutes} 分钟</span>
+        </div>
+
+        {
+          cover && (
+            <div class="overflow-hidden rounded-2xl border border-[var(--mint-border)] shadow-sm">
+              <img src={cover} alt={title} class="max-h-96 w-full object-cover" />
+            </div>
+          )
+        }
+      </header>
+
+      <!-- 移动端折叠目录 -->
+      {
+        mobileToc.length > 0 && (
+          <details
+            data-pagefind-ignore
+            class="mb-7 rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-subtle)]/70 p-4 lg:hidden"
+          >
+            <summary class="cursor-pointer text-xs font-bold tracking-wider text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+              ✦ 展开文章目录（{mobileToc.length} 节）
+            </summary>
+            <nav class="mt-3 space-y-1.5 border-l-2 border-[var(--violet-border)] pl-3">
+              {mobileToc.map((h) => (
+                <a
+                  href={`#${h.slug}`}
+                  class:list={[
+                    'block text-xs text-[var(--text-secondary)] hover:text-[var(--violet-500)]',
+                    h.depth === 3 ? 'pl-3' : 'font-medium',
+                  ]}
+                >
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )
+      }
+
+      <!-- 正文渲染 -->
+      <div class="prose-violet">
+        <Content />
+      </div>
+
+      <!-- 文末小巧思致谢与版权签章 -->
+      <div
+        data-pagefind-ignore
+        class="mt-10 rounded-2xl border border-[var(--mint-border)] bg-gradient-to-r from-[var(--mint-soft)] via-transparent to-[var(--violet-soft)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]"
+      >
+        <span class="font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]">✦ 感谢阅读</span>
+        —— 本文首发于「{siteConfig.title}」，由 {siteConfig.author} 原创整理。若内容对你有启发，欢迎收藏或通过 RSS 持续关注。
+      </div>
+
+      <!-- 上一篇 / 下一篇导航 -->
+      <nav
+        data-pagefind-ignore
+        aria-label="相邻文章"
+        class="mt-8 grid gap-4 border-t border-[var(--mint-soft)] pt-6 sm:grid-cols-2"
+      >
+        {
+          prevPost ? (
+            <a
+              href={`/posts/${prevPost.id}/`}
+              class="violet-card group rounded-2xl p-4 text-left"
+            >
+              <div class="relative z-10 text-[11px] font-semibold text-[var(--text-muted)]">
+                ← 上一篇
+              </div>
+              <div class="relative z-10 mt-1 line-clamp-1 text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--violet-600)] dark:group-hover:text-[var(--violet-300)]">
+                {prevPost.data.title}
+              </div>
+            </a>
+          ) : (
+            <div></div>
+          )
+        }
+
+        {
+          nextPost ? (
+            <a
+              href={`/posts/${nextPost.id}/`}
+              class="violet-card group rounded-2xl p-4 sm:text-right"
+            >
+              <div class="relative z-10 text-[11px] font-semibold text-[var(--text-muted)]">
+                下一篇 →
+              </div>
+              <div class="relative z-10 mt-1 line-clamp-1 text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--violet-600)] dark:group-hover:text-[var(--violet-300)]">
+                {nextPost.data.title}
+              </div>
+            </a>
+          ) : (
+            <div></div>
+          )
+        }
+      </nav>
+    </article>
+
+    <!-- 桌面端右侧紫罗兰追踪目录 -->
+    <TableOfContents headings={headings} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../site.config';
+import { getPublishedPosts } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout title={`关于 ${siteConfig.author}`} description={siteConfig.bio}>
+  <div class="space-y-8">
+    <!-- 个人名片头图 -->
+    <section class="glass-panel relative overflow-hidden rounded-3xl px-6 py-10 sm:px-10">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 900 260"
+        preserveAspectRatio="xMidYMid slice"
+        class="pointer-events-none absolute inset-0 h-full w-full opacity-80"
+      >
+        <defs>
+          <linearGradient id="aboutRibbon" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.2" />
+            <stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#C084FC" stop-opacity="0.2" />
+          </linearGradient>
+        </defs>
+        <path
+          class="violet-stream-path"
+          d="M-20 210 C 200 120, 420 260, 660 115 C 770 50, 845 75, 925 38"
+          fill="none"
+          stroke="url(#aboutRibbon)"
+          stroke-width="2.4"
+        />
+      </svg>
+
+      <div class="relative z-10 flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+        <div
+          class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full p-[3px] shadow-md"
+          style="background: var(--flow-gradient);"
+        >
+          {
+            siteConfig.avatar ? (
+              <img
+                src={siteConfig.avatar}
+                alt={siteConfig.author}
+                class="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              <div class="flex h-full w-full items-center justify-center rounded-full bg-[var(--bg-page)]">
+                <img src="/favicon.svg" alt={siteConfig.author} class="h-14 w-14" />
+              </div>
+            )
+          }
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="font-mono text-xs font-semibold tracking-widest text-[var(--violet-500)] uppercase">
+            ABOUT ME · VIOLET STATION
+          </div>
+          <h1 class="text-2xl font-extrabold text-[var(--text-main)] sm:text-3xl">
+            你好，我是 <span class="violet-text-gradient">{siteConfig.author}</span>
+          </h1>
+          <p class="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            {siteConfig.bio}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 双栏信息卡片 -->
+    <div class="grid gap-6 md:grid-cols-2">
+      <section data-tilt-card class="violet-card reveal-up rounded-3xl p-6 sm:p-7">
+        <div class="relative z-10 space-y-4">
+          <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text-main)]">
+            <span class="h-2.5 w-2.5 rounded-full bg-[var(--mint-500)]"></span>
+            兴趣与关注方向
+          </h2>
+          <div class="flex flex-wrap gap-2">
+            {
+              siteConfig.interests.map((item) => (
+                <span class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                  ✦ {item}
+                </span>
+              ))
+            }
+          </div>
+          <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+            这里既是我的学习沉淀空间，也是收藏阅读感悟与生活碎片的小天地。所有内容均以标准 Markdown 永久保存，不依赖任何第三方封闭平台。
+          </p>
+        </div>
+      </section>
+
+      <section data-tilt-card class="violet-card reveal-up rounded-3xl p-6 sm:p-7" style="--reveal-delay: 80ms;">
+        <div class="relative z-10 space-y-4">
+          <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text-main)]">
+            <span class="h-2.5 w-2.5 rounded-full bg-[var(--violet-500)]"></span>
+            关于这座紫罗兰小站
+          </h2>
+          <ul class="space-y-2.5 text-sm text-[var(--text-secondary)]">
+            <li class="flex items-center justify-between border-b border-[var(--mint-soft)] pb-2">
+              <span>视觉主题</span>
+              <span class="font-semibold text-[var(--text-main)]">薄荷青 × 奶油白 × 紫罗兰动线</span>
+            </li>
+            <li class="flex items-center justify-between border-b border-[var(--mint-soft)] pb-2">
+              <span>托管架构</span>
+              <span class="font-semibold text-[var(--text-main)]">Astro 纯静态 · GitHub Pages</span>
+            </li>
+            <li class="flex items-center justify-between border-b border-[var(--mint-soft)] pb-2">
+              <span>已收录文章</span>
+              <span class="font-mono font-semibold text-[var(--violet-500)]">{posts.length} 篇</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>建站纪念日</span>
+              <span class="font-mono font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                {siteConfig.foundedDate}
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- 快捷自定义提示卡 -->
+    <section class="glass-panel reveal-up rounded-3xl p-6 text-sm leading-relaxed text-[var(--text-secondary)] sm:p-7">
+      <div class="mb-2 font-bold text-[var(--text-main)]">✦ 给站长的小提示</div>
+      想要修改这里的个人介绍、兴趣标签或换上你喜欢的二次元头像？直接编辑
+      <code class="rounded bg-[var(--violet-soft)] px-1.5 py-0.5 font-mono text-xs text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+        src/site.config.ts
+      </code>
+      即可一处生效，无需改动任何页面代码。
+    </section>
+  </div>
+</BaseLayout>

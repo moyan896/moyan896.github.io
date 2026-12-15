@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, getReadingStats, groupPostsByYear } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+const grouped = groupPostsByYear(posts);
+---
+
+<BaseLayout title="时间线归档" description="沿紫罗兰光轴回顾墨言侠尘的每一篇文字足迹。">
+  <section class="glass-panel relative mb-10 overflow-hidden rounded-3xl px-6 py-8 sm:px-9">
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 top-0 h-[3px]"
+      style="background: var(--flow-gradient);"
+    ></div>
+    <div class="mb-2 font-mono text-[11px] font-semibold tracking-widest text-[var(--violet-500)] uppercase">
+      VIOLET TIMELINE
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[var(--text-main)] sm:text-3xl">
+      时间线归档
+    </h1>
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      共收录 <strong class="text-[var(--violet-600)] dark:text-[var(--violet-300)]">{posts.length}</strong> 篇记录，沿着紫罗兰光轴串联时光里的每一次灵感闪烁。
+    </p>
+  </section>
+
+  <div class="relative pl-6 sm:pl-10">
+    <!-- 贯穿整页的紫罗兰 × 薄荷呼吸光轴 -->
+    <div
+      aria-hidden="true"
+      class="absolute top-2 bottom-2 left-2.5 w-[2.5px] rounded-full sm:left-4"
+      style="background: linear-gradient(180deg, #2DD4BF 0%, #8B5CF6 48%, #C084FC 82%, rgba(45, 212, 191, 0.2) 100%); box-shadow: 0 0 12px var(--violet-glow);"
+    ></div>
+
+    <div class="space-y-10">
+      {
+        grouped.map(([year, yearPosts]) => (
+          <section class="space-y-4">
+            <!-- 年份节点 -->
+            <div class="reveal-up relative flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                class="absolute -left-[22px] flex h-4.5 w-4.5 items-center justify-center rounded-full border-2 border-[var(--bg-page)] sm:-left-[32px]"
+                style="background: var(--flow-gradient); box-shadow: 0 0 14px var(--violet-glow);"
+              ></span>
+              <h2 class="violet-text-gradient font-mono text-2xl font-black tracking-tight">
+                {year}
+              </h2>
+              <span class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                {yearPosts.length} 篇
+              </span>
+            </div>
+
+            <!-- 当年文章列表 -->
+            <div class="space-y-3.5">
+              {yearPosts.map((post, idx) => {
+                const { minutes } = getReadingStats(post.body);
+                return (
+                  <a
+                    href={`/posts/${post.id}/`}
+                    data-tilt-card
+                    class="violet-card reveal-up group relative block rounded-2xl p-4 sm:px-6 sm:py-4.5"
+                    style={`--reveal-delay: ${Math.min(idx * 65, 320)}ms;`}
+                  >
+                    <!-- 小节点圆点 -->
+                    <span
+                      aria-hidden="true"
+                      class="absolute top-1/2 -left-[19px] h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-[var(--violet-500)] bg-[var(--bg-page)] transition-transform duration-300 group-hover:scale-135 sm:-left-[29px]"
+                    ></span>
+
+                    <div class="relative z-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                      <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="rounded-full bg-[var(--mint-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                            {post.data.category}
+                          </span>
+                          <h3 class="truncate text-base font-bold text-[var(--text-main)] transition-colors group-hover:text-[var(--violet-600)] dark:group-hover:text-[var(--violet-300)]">
+                            {post.data.title}
+                          </h3>
+                        </div>
+                        <p class="line-clamp-1 text-xs text-[var(--text-secondary)]">
+                          {post.data.description}
+                        </p>
+                      </div>
+
+                      <div class="flex shrink-0 items-center gap-3 font-mono text-xs text-[var(--text-muted)]">
+                        <span>{formatDate(post.data.pubDate)}</span>
+                        <span class="hidden sm:inline">·</span>
+                        <span class="hidden sm:inline">{minutes} min</span>
+                      </div>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

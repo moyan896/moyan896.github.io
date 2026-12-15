@@ -1,0 +1,46 @@
+---
+// 日/夜主题切换按钮（带以按钮为圆心的 View Transitions 圆形水波纹扩散过渡）
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="切换浅色或深色主题"
+  title="切换日/夜模式"
+  class="group relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-500)]"
+>
+  <!-- 太阳图标（日间可见） -->
+  <svg
+    class="h-[18px] w-[18px] scale-100 rotate-0 transition-all duration-400 dark:scale-0 dark:-rotate-90"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <!-- 星月图标（夜间可见） -->
+  <svg
+    class="absolute h-[18px] w-[18px] scale-0 rotate-90 transition-all duration-400 dark:scale-100 dark:rotate-0"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    <path d="M19 3v4"></path>
+    <path d="M21 5h-4"></path>
+  </svg>
+</button>

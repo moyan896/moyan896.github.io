@@ -1,0 +1,19 @@
+# 构建产物
+dist/
+.astro/
+
+# 依赖目录与本地镜像锁文件
+node_modules/
+package-lock.json
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# 系统与编辑器缓存
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json

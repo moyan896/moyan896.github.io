@@ -1,0 +1,53 @@
+---
+// 右下角紫罗兰环形进度回到顶部按钮
+---
+
+<button
+  id="back-to-top"
+  type="button"
+  aria-label="回到页面顶部"
+  title="回到顶部"
+  class="pointer-events-none fixed right-5 bottom-6 z-40 flex h-12 w-12 translate-y-4 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] text-[var(--text-main)] opacity-0 shadow-lg backdrop-blur-md transition-all duration-400 hover:-translate-y-1 hover:border-[var(--violet-500)] hover:text-[var(--violet-500)] sm:right-7 sm:bottom-8"
+>
+  <svg class="pointer-events-none absolute inset-0 -rotate-90" viewBox="0 0 48 48">
+    <defs>
+      <linearGradient id="bttVioletGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2DD4BF"></stop>
+        <stop offset="55%" stop-color="#8B5CF6"></stop>
+        <stop offset="100%" stop-color="#C084FC"></stop>
+      </linearGradient>
+    </defs>
+    <circle
+      cx="24"
+      cy="24"
+      r="21"
+      fill="none"
+      stroke="var(--mint-soft)"
+      stroke-width="2.6"
+    ></circle>
+    <circle
+      id="btt-progress-ring"
+      cx="24"
+      cy="24"
+      r="21"
+      fill="none"
+      stroke="url(#bttVioletGrad)"
+      stroke-width="2.8"
+      stroke-linecap="round"
+      stroke-dasharray="131.95"
+      stroke-dashoffset="131.95"
+      class="transition-[stroke-dashoffset] duration-100"
+    ></circle>
+  </svg>
+  <svg
+    class="h-4.5 w-4.5 transition-transform duration-300"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="m18 15-6-6-6 6"></path>
+  </svg>
+</button>
