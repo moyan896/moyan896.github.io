@@ -51,7 +51,45 @@ const focusPos = coverPosition || '50% 22%';
     </a>
   </div>
 
-  <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_250px]">
+  <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[220px_minmax(0,1fr)_260px]">
+    <!-- 超宽屏左侧吸顶阅读手账卡 -->
+    <aside class="hidden xl:sticky xl:top-24 xl:block xl:self-start">
+      <div class="glass-panel space-y-4 rounded-2xl p-5 text-xs">
+        <div class="flex items-center gap-2.5">
+          <img
+            src={siteConfig.avatar}
+            alt={siteConfig.author}
+            class="h-10 w-10 rounded-full border border-[var(--violet-border)] bg-white object-cover"
+          />
+          <div>
+            <div class="font-bold text-[var(--text-main)]">{siteConfig.author}</div>
+            <div class="font-mono text-[10px] text-[var(--violet-500)]">AUTHOR NOTE</div>
+          </div>
+        </div>
+        <div class="violet-divider"></div>
+        <div class="space-y-2 text-[var(--text-secondary)]">
+          <div class="flex justify-between">
+            <span>专栏</span>
+            <strong class="text-[var(--mint-600)] dark:text-[var(--mint-300)]">{category}</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>字数</span>
+            <strong class="font-mono text-[var(--text-main)]">{wordCount.toLocaleString('zh-CN')}</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>预计耗时</span>
+            <strong class="font-mono text-[var(--violet-600)] dark:text-[var(--violet-300)]">{minutes} min</strong>
+          </div>
+        </div>
+        <a
+          href="/categories"
+          class="block rounded-xl border border-[var(--mint-border)] bg-[var(--mint-soft)] py-2 text-center font-semibold text-[var(--mint-600)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)]"
+        >
+          浏览更多专栏 →
+        </a>
+      </div>
+    </aside>
+
     <!-- 主文章内容区（标记为 Pagefind 中文索引正文主体） -->
     <article
       data-pagefind-body

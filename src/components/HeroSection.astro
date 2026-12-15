@@ -2,86 +2,36 @@
 import { siteConfig } from '../site.config';
 
 const slides = siteConfig.gallery;
-const firstSlide = slides[0];
 const fortunes = siteConfig.fortunes;
 const taglines = siteConfig.taglines;
+const moodMap = ['violet', 'summer', 'autumn'];
 ---
 
-<section class="relative mb-10 overflow-visible pt-1 sm:mb-12">
-  <!-- 贯穿左右画报的流动紫罗兰 × 薄荷丝带光轨 SVG -->
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 1200 540"
-    preserveAspectRatio="xMidYMid slice"
-    class="pointer-events-none absolute -inset-x-6 -top-8 -bottom-6 -z-1 h-[calc(100%+56px)] w-[calc(100%+48px)] opacity-90"
-  >
-    <defs>
-      <linearGradient id="editorialViolet1" x1="0%" y1="80%" x2="100%" y2="10%">
-        <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.16"></stop>
-        <stop offset="44%" stop-color="#8B5CF6" stop-opacity="0.72"></stop>
-        <stop offset="78%" stop-color="#D946EF" stop-opacity="0.48"></stop>
-        <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.15"></stop>
-      </linearGradient>
-      <linearGradient id="editorialViolet2" x1="100%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.65"></stop>
-        <stop offset="50%" stop-color="#2DD4BF" stop-opacity="0.45"></stop>
-        <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.12"></stop>
-      </linearGradient>
-    </defs>
-
-    <!-- 静态淡轨迹 -->
-    <path
-      d="M-30 410 C 210 265, 430 480, 725 270 C 900 145, 1055 215, 1230 92"
-      fill="none"
-      stroke="rgba(139, 92, 246, 0.14)"
-      stroke-width="1.8"
-    ></path>
-    <path
-      d="M-20 128 C 245 242, 470 55, 760 218 C 940 320, 1075 268, 1225 365"
-      fill="none"
-      stroke="rgba(45, 212, 191, 0.16)"
-      stroke-width="1.5"
-    ></path>
-
-    <!-- 动态紫罗兰流光丝 -->
-    <path
-      class="violet-stream-path"
-      d="M-30 410 C 210 265, 430 480, 725 270 C 900 145, 1055 215, 1230 92"
-      fill="none"
-      stroke="url(#editorialViolet1)"
-      stroke-width="2.6"
-      stroke-linecap="round"
-    ></path>
-    <path
-      class="violet-stream-path-slow"
-      d="M-20 128 C 245 242, 470 55, 760 218 C 940 320, 1075 268, 1225 365"
-      fill="none"
-      stroke="url(#editorialViolet2)"
-      stroke-width="2"
-      stroke-linecap="round"
-    ></path>
-  </svg>
-
-  <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1.18fr)_minmax(310px,0.82fr)] lg:gap-10">
-    <!-- 左侧：日系杂志非对称排版舞台 -->
-    <div class="relative flex gap-4 sm:gap-6">
-      <!-- 贴边日系竖排诗意侧标（Tategaki） -->
+<section class="relative mx-auto w-full max-w-[1720px] px-4 pt-2 pb-10 sm:px-8 lg:px-12 xl:px-16 xl:pt-6 xl:pb-14">
+  <div class="grid min-h-[calc(100vh-11rem)] items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(440px,0.98fr)] xl:gap-14">
+    <!-- 左侧：大胆宽幅日系编辑室主舞台 -->
+    <div class="relative flex gap-5 sm:gap-7">
+      <!-- 贴边日系竖排诗标与坐标轨道 -->
       <div
         aria-hidden="true"
         class="hidden shrink-0 flex-col items-center justify-between py-2 select-none sm:flex"
       >
-        <span class="h-10 w-[1.5px] rounded-full" style="background: var(--flow-gradient);"></span>
-        <span class="writing-vertical text-[11px] font-medium text-[var(--violet-500)]/75 dark:text-[var(--violet-300)]/75">
+        <span class="font-mono text-[10px] font-bold tracking-widest text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+          01
+        </span>
+        <span class="my-2 h-14 w-[1.5px] rounded-full" style="background: var(--flow-gradient);"></span>
+        <span class="writing-vertical text-[11.5px] font-medium text-[var(--violet-500)]/80 dark:text-[var(--violet-300)]/80">
           {siteConfig.jpSubtitle}
         </span>
-        <span class="text-xs text-[var(--mint-500)]">✦</span>
+        <span class="my-2 h-14 w-[1.5px] rounded-full bg-[var(--mint-border)]"></span>
+        <span class="text-sm text-[var(--violet-500)]">✦</span>
       </div>
 
-      <div class="flex-1 space-y-6">
-        <!-- 动态时段问候手账小签 -->
+      <div class="flex-1 space-y-7">
+        <!-- 动态时段问候 + 物理拉绳互动提示胶囊 -->
         <div class="flex flex-wrap items-center gap-2.5">
           <span
-            class="glass-panel inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
+            class="glass-panel inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
           >
             <span class="relative flex h-2 w-2">
               <span
@@ -92,37 +42,46 @@ const taglines = siteConfig.taglines;
             </span>
             <span id="time-greeting-text">你好呀，欢迎推开紫罗兰小站的窗</span>
           </span>
+
           <span
-            class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3 py-1 font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[var(--mint-600)] dark:text-[var(--mint-300)]"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3.5 py-1.5 text-[11px] font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]"
           >
-            VOL. 01 · PERSONAL BASE
+            <span>↗</span>
+            <span>拉一拉右上角物理绳索切换日夜</span>
           </span>
         </div>
 
-        <!-- 艺术感分层主标题 -->
-        <div class="space-y-3.5">
-          <p class="font-mono text-xs font-semibold tracking-[0.24em] text-[var(--text-muted)] uppercase">
-            Welcome to {siteConfig.author}&apos;s Cyber Atelier
-          </p>
-          <h1 class="text-4xl leading-[1.16] font-black tracking-tight sm:text-5xl lg:text-[3.35rem]">
+        <!-- 大胆宽屏冲击力艺术主标题 -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-3 font-mono text-xs font-bold tracking-[0.26em] text-[var(--text-muted)] uppercase">
+            <span class="inline-block h-[2px] w-9 rounded-full" style="background: var(--flow-gradient);"></span>
+            <span>MOYAN · CYBER ATELIER // ISSUE 03</span>
+          </div>
+
+          <h1
+            class="font-black tracking-tight"
+            style="font-size: clamp(2.75rem, 5.2vw, 5rem); line-height: 1.08;"
+          >
             <span class="block text-[var(--text-main)]">{siteConfig.author}的</span>
-            <span class="violet-text-gradient mt-1 block">紫罗兰小站</span>
+            <span class="violet-text-gradient mt-1.5 block">紫罗兰小站</span>
           </h1>
-          <!-- 温柔轻小说风动态轮播签名 -->
+
+          <!-- 动态轮播温柔诗句 -->
           <p
             id="hero-rotating-tagline"
-            class="font-editorial min-h-[3.2rem] max-w-xl text-base leading-relaxed text-[var(--text-secondary)] transition-opacity duration-400 sm:text-[1.08rem]"
+            class="font-editorial min-h-[3.4rem] max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] transition-opacity duration-400 sm:text-lg xl:text-[1.16rem]"
           >
-            「{siteConfig.taglines[0]}」
+            「{taglines[0]}」
           </p>
         </div>
 
-        <!-- 趣味交互操作条：逛逛文章 + 抽今日紫罗兰签运 -->
-        <div class="flex flex-wrap items-center gap-3">
+        <!-- 磁吸物理交互按钮组 -->
+        <div class="flex flex-wrap items-center gap-3.5 pt-1">
           <a
             href="#latest-posts"
-            class="group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-            style="background: var(--flow-gradient); box-shadow: 0 12px 28px -10px var(--violet-glow);"
+            data-magnetic
+            class="group inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold text-white shadow-lg"
+            style="background: var(--flow-gradient); box-shadow: 0 14px 32px -10px var(--violet-glow);"
           >
             <span>翻开手账文章</span>
             <svg
@@ -142,153 +101,167 @@ const taglines = siteConfig.taglines;
           <button
             type="button"
             id="fortune-draw-btn"
-            class="glass-panel group inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[var(--violet-600)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] dark:text-[var(--violet-300)]"
+            data-magnetic
+            class="glass-panel group inline-flex cursor-pointer items-center gap-2 rounded-full px-5.5 py-3.5 text-sm font-semibold text-[var(--violet-600)] hover:border-[var(--violet-500)] dark:text-[var(--violet-300)]"
           >
-            <span class="transition-transform duration-400 group-hover:rotate-45">✦</span>
+            <span class="transition-transform duration-500 group-hover:rotate-90">✦</span>
             <span>抽一枚紫罗兰签</span>
           </button>
 
           <a
             href="/about"
-            class="inline-flex items-center gap-1 rounded-full px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--mint-soft)] hover:text-[var(--mint-600)] dark:hover:text-[var(--mint-300)]"
+            data-magnetic
+            class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-4 py-3 text-sm font-semibold text-[var(--text-secondary)] hover:border-[var(--mint-border)] hover:bg-[var(--bg-elevated)] hover:text-[var(--mint-600)] dark:hover:text-[var(--mint-300)]"
           >
             <span>角色档案</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
 
-        <!-- 每日紫罗兰签运弹出卡片（点击抽签后丝滑展开） -->
+        <!-- 每日紫罗兰签运卡片 -->
         <div
           id="fortune-result-card"
-          class="glass-panel hidden max-w-xl rounded-2xl border-[var(--violet-border)] px-4 py-3.5 text-sm"
+          class="glass-panel hidden max-w-xl rounded-2xl border-[var(--violet-border)] px-5 py-4 text-sm"
         >
           <div class="flex items-center justify-between gap-2">
             <span
               id="fortune-level"
-              class="inline-flex items-center gap-1.5 rounded-full bg-[var(--violet-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
+              class="inline-flex items-center gap-1.5 rounded-full bg-[var(--violet-soft)] px-3 py-0.5 text-xs font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
             ></span>
             <span class="font-mono text-[10px] tracking-widest text-[var(--text-muted)]">
               DAILY FORTUNE
             </span>
           </div>
-          <p id="fortune-text" class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]"></p>
+          <p id="fortune-text" class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13.5px]"></p>
+        </div>
+
+        <!-- 画作切换说明微栏（与右侧 3D 轮盘同步） -->
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <span class="mr-1 font-mono text-[10.5px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
+            STAGE VIEW ·
+          </span>
+          {
+            slides.map((slide, idx) => (
+              <button
+                type="button"
+                data-gallery-idx={idx}
+                class:list={[
+                  'gallery-thumb-btn flex cursor-pointer items-center gap-2 rounded-full border px-2 py-1 pr-3 text-xs font-semibold transition-all duration-350',
+                  idx === 0
+                    ? 'border-[var(--violet-500)] bg-[var(--violet-soft)] text-[var(--violet-600)] shadow-xs dark:text-[var(--violet-300)]'
+                    : 'border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--violet-400)]',
+                ]}
+              >
+                <img
+                  src={slide.src}
+                  alt={slide.title}
+                  class="h-6 w-6 rounded-full object-cover"
+                  style={`object-position: ${slide.position};`}
+                />
+                <span>{slide.title}</span>
+              </button>
+            ))
+          }
         </div>
       </div>
     </div>
 
-    <!-- 右侧：高定二次元精装画集主视觉框（完美适配竖图全身立绘 + 3 景致丝滑切换） -->
-    <div class="relative mx-auto w-full max-w-[400px] lg:mx-0 lg:ml-auto">
-      <!-- 画框背后弥散薄荷×紫罗兰梦境柔光 -->
+    <!-- 右侧：大胆宽屏 3D 立体三画廊轮转舞台（点击侧卡平滑轮转 + 棱镜扫光 + 联动全页极光色） -->
+    <div class="relative mx-auto flex w-full max-w-[680px] flex-col items-center justify-center py-4 lg:max-w-none">
+      <!-- 背后旋转薄荷紫罗兰光环装饰 -->
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute -inset-4 -z-1 rounded-[38px] opacity-55 blur-2xl dark:opacity-45"
-        style="background: radial-gradient(circle at 25% 20%, rgba(45, 212, 191, 0.45), transparent 55%), radial-gradient(circle at 80% 75%, rgba(139, 92, 246, 0.5), transparent 60%);"
+        class="pointer-events-none absolute top-1/2 left-1/2 -z-1 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl transition-all duration-700 xl:h-[520px] xl:w-[520px]"
+        style="background: radial-gradient(circle, rgba(139, 92, 246, 0.42), rgba(45, 212, 191, 0.25) 55%, transparent 74%);"
       ></div>
 
-      <!-- 悬浮二次元星芒微章 -->
+      <!-- 3D 叠层三张真实原画舞台 -->
       <div
-        aria-hidden="true"
-        class="animate-float-gentle pointer-events-none absolute -top-3.5 -right-3 z-20 flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] text-lg text-[var(--violet-500)] shadow-lg backdrop-blur-md"
+        id="hero-3d-stage"
+        class="relative flex h-[470px] w-full items-center justify-center sm:h-[530px] xl:h-[590px]"
+        style="perspective: 1400px;"
       >
-        ✦
-      </div>
-
-      <!-- 精装画框主体 -->
-      <div data-tilt-card class="art-frame group">
-        <div class="relative h-[430px] w-full overflow-hidden rounded-[22px] sm:h-[490px]">
-          <img
-            id="hero-gallery-img"
-            src={firstSlide.src}
-            alt={firstSlide.title}
-            data-lightbox-src={firstSlide.src}
-            data-lightbox-caption={`${firstSlide.title} · ${firstSlide.caption}`}
-            class="h-full w-full cursor-zoom-in object-cover transition-all duration-500 group-hover:scale-[1.03]"
-            style={`object-position: ${firstSlide.position};`}
-          />
-
-          <!-- 底部轻柔空气渐变，确保铭牌文字清晰且不遮挡人物 -->
-          <div
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-38 bg-gradient-to-t from-slate-950/75 via-slate-950/28 to-transparent"
-          ></div>
-
-          <!-- 左上角氛围胶囊 -->
-          <div class="pointer-events-none absolute top-3.5 left-3.5 flex items-center gap-2">
-            <span
-              id="hero-gallery-mood"
-              class="rounded-full border border-white/30 bg-black/30 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
+        {
+          slides.map((slide, idx) => (
+            <div
+              data-stage-card={idx}
+              data-mood={moodMap[idx] ?? 'violet'}
+              class="stage-card art-frame group absolute top-1/2 left-1/2 w-[285px] cursor-pointer overflow-visible sm:w-[345px] xl:w-[390px]"
+              style="transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease, filter 520ms ease;"
             >
-              ✦ {firstSlide.moodTag}
-            </span>
-          </div>
+              <div class="relative h-[420px] w-full overflow-hidden rounded-[22px] sm:h-[480px] xl:h-[536px]">
+                <img
+                  src={slide.src}
+                  alt={slide.title}
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  style={`object-position: ${slide.position};`}
+                />
 
-          <!-- 右上角放大提示 -->
-          <button
-            type="button"
-            id="hero-zoom-btn"
-            data-lightbox-src={firstSlide.src}
-            data-lightbox-caption={`${firstSlide.title} · ${firstSlide.caption}`}
-            aria-label="放大欣赏原画"
-            title="点击赏高清原画"
-            class="absolute top-3.5 right-3.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-md transition-transform hover:scale-110 hover:bg-black/50"
-          >
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-          </button>
+                <!-- 切换瞬间触发的紫罗兰棱镜流光扫过层 -->
+                <div
+                  data-prism-layer
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-0"
+                  style="background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), rgba(167,139,250,0.4), transparent);"
+                ></div>
 
-          <!-- 底部画集铭牌 -->
-          <div class="pointer-events-none absolute inset-x-4 bottom-4 text-white">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 id="hero-gallery-title" class="text-base font-extrabold tracking-wide drop-shadow-xs">
-                {firstSlide.title}
-              </h2>
-              <span id="hero-gallery-jp" class="font-editorial text-[11px] tracking-widest text-white/80">
-                {firstSlide.jp}
-              </span>
-            </div>
-            <p id="hero-gallery-caption" class="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-white/85">
-              {firstSlide.caption}
-            </p>
-          </div>
-        </div>
+                <!-- 底部柔光渐变 -->
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-slate-950/78 via-slate-950/28 to-transparent"
+                ></div>
 
-        <!-- 画框下方 3 张胶片原画快捷切换条 -->
-        <div class="mt-2.5 flex items-center justify-between gap-2 px-1 pb-0.5">
-          <div class="flex items-center gap-1.5">
-            {
-              slides.map((slide, idx) => (
+                <!-- 左上角氛围贴纸 -->
+                <div class="pointer-events-none absolute top-3.5 left-3.5 flex items-center gap-2">
+                  <span class="rounded-full border border-white/30 bg-black/32 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                    ✦ {slide.moodTag}
+                  </span>
+                </div>
+
+                <!-- 右上角放大灯箱按钮（仅当前主卡点击放大） -->
                 <button
                   type="button"
-                  data-gallery-idx={idx}
-                  title={`切换原画：${slide.title}`}
-                  class:list={[
-                    'gallery-thumb-btn group/th relative flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-1.5 pr-2.5 text-[11px] font-semibold transition-all duration-300',
-                    idx === 0
-                      ? 'border-[var(--violet-500)] bg-[var(--violet-soft)] text-[var(--violet-600)] dark:text-[var(--violet-300)]'
-                      : 'border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--violet-400)]',
-                  ]}
+                  data-stage-zoom={idx}
+                  data-lightbox-src={slide.src}
+                  data-lightbox-caption={`${slide.title} · ${slide.caption}`}
+                  aria-label={`放大欣赏 ${slide.title}`}
+                  title="全屏赏原画"
+                  class="absolute top-3.5 right-3.5 z-20 flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/32 text-white backdrop-blur-md transition-transform hover:scale-110 hover:bg-black/55"
                 >
-                  <img
-                    src={slide.src}
-                    alt={slide.title}
-                    class="h-6 w-6 rounded-full object-cover"
-                    style={`object-position: ${slide.position};`}
-                  />
-                  <span class="hidden sm:inline">{slide.title}</span>
-                  <span class="font-mono text-[10px] sm:hidden">0{idx + 1}</span>
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
                 </button>
-              ))
-            }
-          </div>
-        </div>
+
+                <!-- 底部日系画集铭牌 -->
+                <div class="pointer-events-none absolute inset-x-4 bottom-4 text-white">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="text-base font-extrabold tracking-wide drop-shadow-xs sm:text-lg">
+                      {slide.title}
+                    </h2>
+                    <span class="font-editorial text-[11px] tracking-widest text-white/80">
+                      {slide.jp}
+                    </span>
+                  </div>
+                  <p class="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-white/85">
+                    {slide.caption}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))
+        }
       </div>
+
+      <p class="mt-1 text-xs text-[var(--text-muted)]">
+        ✦ 点击左右侧半露的叠层画作可 3D 轮转切换，整页氛围光也会随之变幻
+      </p>
     </div>
   </div>
 </section>
 
-<script is:inline define:vars={{ slides, fortunes, taglines }}>
-  function initEditorialHero() {
+<script is:inline define:vars={{ slides, fortunes, taglines, moodMap }}>
+  function initFullBleedHero() {
     // 1. 动态时段问候
     const greetEl = document.getElementById('time-greeting-text');
     if (greetEl) {
@@ -303,7 +276,7 @@ const taglines = siteConfig.taglines;
       greetEl.textContent = msg;
     }
 
-    // 2. 温柔语录平滑轮播
+    // 2. 诗意语录平滑轮播
     const taglineEl = document.getElementById('hero-rotating-tagline');
     if (taglineEl && taglines.length > 1) {
       let tIdx = 0;
@@ -319,75 +292,120 @@ const taglines = siteConfig.taglines;
       }, 6200);
     }
 
-    // 3. 右侧 3 张原画丝滑切换
-    const imgEl = document.getElementById('hero-gallery-img');
-    const zoomBtn = document.getElementById('hero-zoom-btn');
-    const titleEl = document.getElementById('hero-gallery-title');
-    const jpEl = document.getElementById('hero-gallery-jp');
-    const capEl = document.getElementById('hero-gallery-caption');
-    const moodEl = document.getElementById('hero-gallery-mood');
+    // 3. 3D 叠层三画廊物理轮转舞台 + 全页氛围色联动
+    const cards = Array.from(document.querySelectorAll('[data-stage-card]'));
     const thumbBtns = Array.from(document.querySelectorAll('.gallery-thumb-btn'));
+    let activeIdx = 0;
 
-    if (imgEl && thumbBtns.length) {
-      thumbBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const i = Number(btn.getAttribute('data-gallery-idx') || 0);
-          const item = slides[i];
-          if (!item) return;
+    function layoutStage(index, triggerFlash = false) {
+      activeIdx = index;
+      const total = cards.length;
+      if (!total) return;
 
-          imgEl.style.opacity = '0.35';
-          imgEl.style.transform = 'scale(1.04)';
-          setTimeout(() => {
-            imgEl.setAttribute('src', item.src);
-            imgEl.setAttribute('alt', item.title);
-            imgEl.setAttribute('data-lightbox-src', item.src);
-            imgEl.setAttribute('data-lightbox-caption', `${item.title} · ${item.caption}`);
-            imgEl.style.objectPosition = item.position;
-            if (zoomBtn) {
-              zoomBtn.setAttribute('data-lightbox-src', item.src);
-              zoomBtn.setAttribute('data-lightbox-caption', `${item.title} · ${item.caption}`);
-            }
-            if (titleEl) titleEl.textContent = item.title;
-            if (jpEl) jpEl.textContent = item.jp;
-            if (capEl) capEl.textContent = item.caption;
-            if (moodEl) moodEl.textContent = `✦ ${item.moodTag}`;
-            imgEl.style.opacity = '1';
-            imgEl.style.transform = '';
-          }, 170);
+      const isCompact = window.innerWidth < 640;
+      const offsetX = isCompact ? 76 : window.innerWidth < 1280 ? 128 : 158;
 
-          thumbBtns.forEach((b, bi) => {
-            const active = bi === i;
-            b.classList.toggle('border-[var(--violet-500)]', active);
-            b.classList.toggle('bg-[var(--violet-soft)]', active);
-            b.classList.toggle('text-[var(--violet-600)]', active);
-            b.classList.toggle('dark:text-[var(--violet-300)]', active);
-            b.classList.toggle('border-[var(--mint-border)]', !active);
-            b.classList.toggle('bg-[var(--bg-elevated)]', !active);
-          });
-        });
+      cards.forEach((card, i) => {
+        const diff = (i - activeIdx + total) % total;
+        const zoomBtn = card.querySelector('[data-stage-zoom]');
+        const prism = card.querySelector('[data-prism-layer]');
+
+        if (diff === 0) {
+          // 正前排主角
+          card.style.zIndex = '30';
+          card.style.opacity = '1';
+          card.style.filter = 'brightness(1)';
+          card.style.transform = 'translate3d(-50%, -50%, 60px) rotate(0deg) scale(1)';
+          if (zoomBtn) zoomBtn.style.pointerEvents = 'auto';
+          if (triggerFlash && prism) {
+            prism.classList.remove('prism-flash');
+            void prism.offsetWidth;
+            prism.classList.add('prism-flash');
+          }
+        } else if (diff === 1) {
+          // 右侧后排叠层
+          card.style.zIndex = '18';
+          card.style.opacity = '0.86';
+          card.style.filter = 'brightness(0.93)';
+          card.style.transform = `translate3d(calc(-50% + ${offsetX}px), calc(-50% + 18px), -70px) rotate(8.5deg) scale(0.84)`;
+          if (zoomBtn) zoomBtn.style.pointerEvents = 'none';
+        } else {
+          // 左侧后排叠层
+          card.style.zIndex = '16';
+          card.style.opacity = '0.86';
+          card.style.filter = 'brightness(0.93)';
+          card.style.transform = `translate3d(calc(-50% - ${offsetX}px), calc(-50% + 22px), -70px) rotate(-8.5deg) scale(0.84)`;
+          if (zoomBtn) zoomBtn.style.pointerEvents = 'none';
+        }
       });
+
+      // 同步按钮胶囊状态
+      thumbBtns.forEach((btn, bi) => {
+        const active = bi === activeIdx;
+        btn.classList.toggle('border-[var(--violet-500)]', active);
+        btn.classList.toggle('bg-[var(--violet-soft)]', active);
+        btn.classList.toggle('text-[var(--violet-600)]', active);
+        btn.classList.toggle('dark:text-[var(--violet-300)]', active);
+        btn.classList.toggle('border-[var(--mint-border)]', !active);
+        btn.classList.toggle('bg-[var(--bg-elevated)]', !active);
+      });
+
+      // 同步整页水彩极光氛围色
+      document.documentElement.setAttribute('data-mood', moodMap[activeIdx] || 'violet');
     }
 
-    // 4. 抽取今日紫罗兰签运互动
+    if (cards.length) {
+      layoutStage(0, false);
+
+      cards.forEach((card, i) => {
+        card.addEventListener('click', (e) => {
+          const target = e.target;
+          if (target instanceof HTMLElement && target.closest('[data-stage-zoom]')) return;
+          if (i !== activeIdx) {
+            layoutStage(i, true);
+          } else {
+            // 点击当前主卡直接打开大图灯箱
+            const zoom = card.querySelector('[data-stage-zoom]');
+            zoom?.click();
+          }
+        });
+      });
+
+      thumbBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-gallery-idx') || 0);
+          layoutStage(idx, true);
+        });
+      });
+
+      const onResize = () => layoutStage(activeIdx, false);
+      window.addEventListener('resize', onResize, { passive: true });
+      document.addEventListener(
+        'astro:before-swap',
+        () => window.removeEventListener('resize', onResize),
+        { once: true }
+      );
+    }
+
+    // 4. 每日紫罗兰签运抽签
     const drawBtn = document.getElementById('fortune-draw-btn');
-    const card = document.getElementById('fortune-result-card');
+    const fCard = document.getElementById('fortune-result-card');
     const levelEl = document.getElementById('fortune-level');
     const textEl = document.getElementById('fortune-text');
     let fIdx = Math.floor(Math.random() * fortunes.length);
 
-    if (drawBtn && card && levelEl && textEl) {
+    if (drawBtn && fCard && levelEl && textEl) {
       drawBtn.onclick = () => {
         const pick = fortunes[fIdx % fortunes.length];
         fIdx += 1;
         levelEl.textContent = pick.level;
         textEl.textContent = pick.text;
-        card.classList.remove('hidden');
-        card.classList.remove('bubble-pop');
-        void card.offsetWidth;
-        card.classList.add('bubble-pop');
+        fCard.classList.remove('hidden', 'bubble-pop');
+        void fCard.offsetWidth;
+        fCard.classList.add('bubble-pop');
       };
     }
   }
 
-  document.addEventListener('astro:page-load', initEditorialHero);
+  document.addEventListener('astro:page-load', initFullBleedHero);
 </script>

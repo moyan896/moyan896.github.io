@@ -112,34 +112,186 @@ html {
 
 body {
   min-height: 100vh;
-  background-color: var(--bg-page);
+  background-color: transparent;
   color: var(--text-main);
   overflow-x: clip;
   position: relative;
 }
 
-/* 梦幻空气感背景：大面积奶油留白 + 柔和薄荷/紫罗兰水彩雾 + 细腻手账网格 */
+/* 梦幻空气感基底点阵（叠加在多层极光云团下方） */
 .site-backdrop {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: -2;
   background-image:
-    radial-gradient(ellipse 48% 42% at 10% 8%, rgba(45, 212, 191, 0.2) 0%, transparent 65%),
-    radial-gradient(ellipse 46% 44% at 88% 12%, rgba(139, 92, 246, 0.19) 0%, transparent 62%),
-    radial-gradient(ellipse 42% 38% at 78% 82%, rgba(192, 132, 252, 0.15) 0%, transparent 64%),
-    radial-gradient(ellipse 46% 40% at 16% 85%, rgba(45, 212, 191, 0.14) 0%, transparent 64%),
-    radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(139, 92, 246, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 184, 166, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px, 140px 140px, 140px 140px;
 }
 
-html.dark .site-backdrop {
-  background-image:
-    radial-gradient(ellipse 46% 42% at 12% 10%, rgba(45, 212, 191, 0.15) 0%, transparent 64%),
-    radial-gradient(ellipse 50% 45% at 86% 14%, rgba(167, 139, 250, 0.22) 0%, transparent 62%),
-    radial-gradient(ellipse 42% 40% at 75% 86%, rgba(139, 92, 246, 0.16) 0%, transparent 64%),
-    radial-gradient(ellipse 44% 38% at 18% 82%, rgba(45, 212, 191, 0.11) 0%, transparent 62%),
-    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+/* 多层缓慢呼吸游动的水彩极光星云（彻底填满背景空间感，且随原画动态变色） */
+.aurora-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(76px);
+  opacity: 0.56;
+  transition: background 900ms var(--ease-spring), opacity 600ms ease;
+  will-change: transform;
+}
+
+html.dark .aurora-orb {
+  opacity: 0.42;
+  filter: blur(88px);
+}
+
+.aurora-orb-1 {
+  top: -12%;
+  left: -6%;
+  width: 46vw;
+  height: 46vw;
+  max-width: 780px;
+  max-height: 780px;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.44), rgba(45, 212, 191, 0.08) 58%, transparent 74%);
+  animation: aurora-drift-1 22s ease-in-out infinite alternate;
+}
+
+.aurora-orb-2 {
+  top: -8%;
+  right: -6%;
+  width: 50vw;
+  height: 50vw;
+  max-width: 860px;
+  max-height: 860px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.42), rgba(192, 132, 252, 0.14) 55%, transparent 74%);
+  animation: aurora-drift-2 26s ease-in-out infinite alternate;
+}
+
+.aurora-orb-3 {
+  bottom: -16%;
+  right: 12%;
+  width: 42vw;
+  height: 42vw;
+  max-width: 720px;
+  max-height: 720px;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.34), rgba(56, 189, 248, 0.12) 55%, transparent 75%);
+  animation: aurora-drift-3 24s ease-in-out infinite alternate;
+}
+
+.aurora-orb-4 {
+  bottom: 4%;
+  left: 16%;
+  width: 36vw;
+  height: 36vw;
+  max-width: 620px;
+  max-height: 620px;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.3), rgba(167, 139, 250, 0.12) 56%, transparent 74%);
+  animation: aurora-drift-2 28s ease-in-out infinite alternate-reverse;
+}
+
+/* 根据首页切换的 3 张原画动态联动整页极光氛围色 */
+html[data-mood="summer"] .aurora-orb-2 {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.42), rgba(139, 92, 246, 0.2) 55%, transparent 74%);
+}
+html[data-mood="summer"] .aurora-orb-3 {
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.26), rgba(45, 212, 191, 0.18) 56%, transparent 74%);
+}
+
+html[data-mood="autumn"] .aurora-orb-1 {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.3), rgba(45, 212, 191, 0.22) 58%, transparent 74%);
+}
+html[data-mood="autumn"] .aurora-orb-2 {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.34), rgba(249, 115, 22, 0.22) 55%, transparent 74%);
+}
+
+/* 宽屏超大镂空艺术水印字 */
+.bg-watermark-text {
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgba(139, 92, 246, 0.12);
+  opacity: 0.85;
+  will-change: transform;
+}
+
+html.dark .bg-watermark-text {
+  -webkit-text-stroke: 1.2px rgba(167, 139, 250, 0.16);
+}
+
+@keyframes aurora-drift-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(5vw, 4vh, 0) scale(1.12);
+  }
+}
+
+@keyframes aurora-drift-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-5vw, 6vh, 0) scale(0.95);
+  }
+}
+
+@keyframes aurora-drift-3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  100% {
+    transform: translate3d(4vw, -5vh, 0) scale(1.1);
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes prism-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.animate-spin-very-slow {
+  animation: spin-slow 72s linear infinite;
+}
+
+.animate-spin-reverse-slow {
+  animation: spin-slow 56s linear infinite reverse;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.prism-flash {
+  animation: prism-sweep 680ms var(--ease-spring) forwards;
+}
+
+/* 磁吸物理按钮基础过渡 */
+[data-magnetic] {
+  transition: transform 340ms var(--ease-spring), box-shadow 300ms ease, border-color 280ms ease, background-color 280ms ease;
+  will-change: transform;
 }
 
 /* 顶部悬浮玻璃药丸岛 */
@@ -416,7 +568,6 @@ html.dark .violet-text-gradient {
 }
 
 .art-frame {
-  position: relative;
   border-radius: 28px;
   padding: 8px;
   background: linear-gradient(
@@ -852,6 +1003,10 @@ html.effects-off .violet-stream-path-slow,
 html.effects-off .animate-float-gentle,
 html.effects-off .animate-chibi-bob,
 html.effects-off .animate-spin-slow,
+html.effects-off .animate-spin-very-slow,
+html.effects-off .animate-spin-reverse-slow,
+html.effects-off .aurora-orb,
+html.effects-off .marquee-track,
 html.effects-off .eq-bar {
   animation: none !important;
 }

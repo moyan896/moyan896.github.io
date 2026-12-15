@@ -1,0 +1,443 @@
+---
+// 真实物理弹簧下拉绳日夜开关（6 节 Verlet 物理绳索 + 弹性阻尼 + 风吹微摆 + 拖拽下拉切换日夜）
+// 使用 transition:persist 保持跨页连续摆动不断流
+---
+
+<div
+  id="pull-cord-root"
+  transition:persist="pull-cord-theme"
+  class="pointer-events-none fixed top-0 right-4 z-50 h-[320px] w-[150px] select-none sm:right-8 md:right-12"
+>
+  <svg
+    id="pull-cord-svg"
+    viewBox="0 0 150 320"
+    class="h-full w-full overflow-visible"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="cordGradLight" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#14B8A6" />
+        <stop offset="55%" stop-color="#8B5CF6" />
+        <stop offset="100%" stop-color="#C084FC" />
+      </linearGradient>
+      <linearGradient id="cordGradDark" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#5EEAD4" />
+        <stop offset="55%" stop-color="#A78BFA" />
+        <stop offset="100%" stop-color="#F0ABFC" />
+      </linearGradient>
+      <filter id="cordGlow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="2.6" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    <!-- 顶部金属固定扣 -->
+    <circle cx="96" cy="4" r="5" fill="var(--violet-500)" opacity="0.9"></circle>
+    <circle cx="96" cy="4" r="9" fill="none" stroke="var(--mint-400)" stroke-width="1.2" opacity="0.55"></circle>
+
+    <!-- 物理绳索微光底影 -->
+    <path
+      id="cord-glow-path"
+      d="M96 4 Q96 72 96 132"
+      fill="none"
+      stroke="var(--violet-glow)"
+      stroke-width="6"
+      stroke-linecap="round"
+      filter="url(#cordGlow)"
+      opacity="0.5"
+    ></path>
+
+    <!-- 主绳体 -->
+    <path
+      id="cord-main-path"
+      d="M96 4 Q96 72 96 132"
+      fill="none"
+      stroke="url(#cordGradLight)"
+      stroke-width="2.6"
+      stroke-linecap="round"
+    ></path>
+
+    <!-- 绳节串珠装饰 -->
+    <circle id="cord-bead-1" cx="96" cy="52" r="2.8" fill="#2DD4BF"></circle>
+    <circle id="cord-bead-2" cx="96" cy="96" r="3.2" fill="#A78BFA"></circle>
+
+    <!-- 吊坠与下方紫罗兰流苏（跟随末端物理节点位置与倾角旋转） -->
+    <g id="cord-pendant-group" transform="translate(96, 132)">
+      <!-- 达到阈值时点亮的触发星环 -->
+      <circle
+        id="cord-arm-ring"
+        cx="0"
+        cy="0"
+        r="24"
+        fill="none"
+        stroke="#A855F7"
+        stroke-width="2"
+        stroke-dasharray="5 4"
+        opacity="0"
+      ></circle>
+
+      <!-- 垂坠紫罗兰流苏 -->
+      <path d="M0 16 L-5 34 M0 16 L0 38 M0 16 L5 34" stroke="#A78BFA" stroke-width="1.6" stroke-linecap="round" opacity="0.85"></path>
+
+      <!-- 外层星芒结晶圆环 -->
+      <circle
+        cx="0"
+        cy="0"
+        r="16.5"
+        fill="var(--bg-elevated-strong)"
+        stroke="url(#cordGradLight)"
+        stroke-width="2.2"
+        filter="url(#cordGlow)"
+      ></circle>
+
+      <!-- 日间太阳核心 -->
+      <g id="cord-icon-sun" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" fill="none">
+        <circle cx="0" cy="0" r="4.5" fill="#FBBF24" stroke="#F59E0B"></circle>
+        <path d="M0 -9.5 V-7.5 M0 7.5 V9.5 M-9.5 0 H-7.5 M7.5 0 H9.5 M-6.7 -6.7 L-5.3 -5.3 M5.3 5.3 L6.7 6.7 M6.7 -6.7 L5.3 -5.3 M-5.3 5.3 L-6.7 6.7"></path>
+      </g>
+
+      <!-- 夜间星月核心 -->
+      <g id="cord-icon-moon" fill="#C4B5FD" stroke="#E9D5FF" stroke-width="1.2" opacity="0">
+        <path d="M2.5 -7.5 A7.8 7.8 0 1 0 8.5 2.5 A6.2 6.2 0 1 1 2.5 -7.5 Z"></path>
+        <path d="M6 -6 L6.8 -4.2 L8.6 -3.4 L6.8 -2.6 L6 -0.8 L5.2 -2.6 L3.4 -3.4 L5.2 -4.2 Z" fill="#5EEAD4" stroke="none"></path>
+      </g>
+    </g>
+  </svg>
+
+  <!-- 真实可抓取交互热区（紧贴吊坠坐标同步移动） -->
+  <button
+    id="pull-cord-handle"
+    type="button"
+    aria-label="下拉物理绳索切换日夜主题"
+    title="向下拉动绳子切换日/夜模式（轻点也可以哦 ✦）"
+    class="pointer-events-auto absolute top-0 left-0 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-transparent outline-none active:cursor-grabbing"
+    style="transform: translate3d(96px, 132px, 0) translate(-50%, -50%); touch-action: none;"
+  >
+    <span class="sr-only">下拉物理绳索切换日夜主题</span>
+  </button>
+
+  <!-- 灵动提示气泡 -->
+  <div
+    id="pull-cord-tip"
+    class="pointer-events-none absolute top-0 left-0 -translate-x-full -translate-y-1/2 rounded-full border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] px-2.5 py-1 text-[10.5px] font-bold whitespace-nowrap text-[var(--violet-600)] opacity-0 shadow-md backdrop-blur-md transition-opacity duration-200 dark:text-[var(--violet-300)]"
+    style="transform: translate3d(68px, 132px, 0) translate(-100%, -50%);"
+  >
+    ↓ 下拉切换夜空
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    if (window.__violetPullCordInit) return;
+    window.__violetPullCordInit = true;
+
+    const root = document.getElementById('pull-cord-root');
+    const mainPath = document.getElementById('cord-main-path');
+    const glowPath = document.getElementById('cord-glow-path');
+    const bead1 = document.getElementById('cord-bead-1');
+    const bead2 = document.getElementById('cord-bead-2');
+    const pendantGroup = document.getElementById('cord-pendant-group');
+    const armRing = document.getElementById('cord-arm-ring');
+    const sunIcon = document.getElementById('cord-icon-sun');
+    const moonIcon = document.getElementById('cord-icon-moon');
+    const handle = document.getElementById('pull-cord-handle');
+    const tip = document.getElementById('pull-cord-tip');
+
+    if (!root || !mainPath || !glowPath || !pendantGroup || !handle || !tip) return;
+
+    const ANCHOR_X = 96;
+    const ANCHOR_Y = 4;
+    const SEGMENTS = 6;
+    const BASE_SEG_LEN = 21; // 自然总长约 126px
+    const REST_Y = ANCHOR_Y + SEGMENTS * BASE_SEG_LEN;
+    const TRIGGER_PULL = 56; // 向下拉动超过 56px 即触发日夜切换
+
+    // Verlet 物理节点
+    const nodes = Array.from({ length: SEGMENTS + 1 }, (_, i) => ({
+      x: ANCHOR_X,
+      y: ANCHOR_Y + i * BASE_SEG_LEN,
+      ox: ANCHOR_X,
+      oy: ANCHOR_Y + i * BASE_SEG_LEN,
+    }));
+
+    let dragging = false;
+    let pointerId = null;
+    let dragStartY = 0;
+    let dragStartX = 0;
+    let targetX = ANCHOR_X;
+    let targetY = REST_Y;
+    let armed = false;
+    let hovered = false;
+    let lastClientX = 0;
+    let windPhase = 0;
+
+    function isDark() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function syncPendantThemeVisual() {
+      const dark = isDark();
+      if (sunIcon) sunIcon.setAttribute('opacity', dark ? '0' : '1');
+      if (moonIcon) moonIcon.setAttribute('opacity', dark ? '1' : '0');
+      const grad = dark ? 'url(#cordGradDark)' : 'url(#cordGradLight)';
+      mainPath.setAttribute('stroke', grad);
+      if (!dragging) {
+        tip.textContent = dark ? '↓ 下拉唤回白昼' : '↓ 下拉切换星夜';
+      }
+    }
+
+    // 允许外部按钮联动轻摇拉绳
+    window.__violetNudgeCord = (vx = 8, vy = 10) => {
+      const last = nodes[SEGMENTS];
+      last.ox -= vx;
+      last.oy -= vy;
+      syncPendantThemeVisual();
+    };
+
+    function triggerThemeAtTip() {
+      const rect = root.getBoundingClientRect();
+      const last = nodes[SEGMENTS];
+      const screenX = rect.left + last.x;
+      const screenY = rect.top + last.y;
+
+      if (typeof window.__violetToggleThemeAtPoint === 'function') {
+        window.__violetToggleThemeAtPoint(screenX, screenY);
+      } else {
+        const nextDark = !isDark();
+        document.documentElement.classList.toggle('dark', nextDark);
+        localStorage.setItem('violet-theme', nextDark ? 'dark' : 'light');
+      }
+      setTimeout(syncPendantThemeVisual, 30);
+    }
+
+    handle.addEventListener('pointerenter', () => {
+      hovered = true;
+      syncPendantThemeVisual();
+      tip.classList.remove('opacity-0');
+      tip.classList.add('opacity-100');
+    });
+
+    handle.addEventListener('pointerleave', () => {
+      hovered = false;
+      if (!dragging) {
+        tip.classList.add('opacity-0');
+        tip.classList.remove('opacity-100');
+      }
+    });
+
+    // 鼠标拂过绳身给予物理微风推力
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (dragging) {
+          const rect = root.getBoundingClientRect();
+          const localX = e.clientX - rect.left;
+          const localY = e.clientY - rect.top;
+          // 物理阻尼限制拉伸范围
+          const dx = localX - ANCHOR_X;
+          const clampedDx = Math.max(-72, Math.min(44, dx * 0.72));
+          const rawPull = Math.max(0, localY - REST_Y);
+          // 橡胶弹簧式非线性张力
+          const dampedPull = rawPull > 0 ? Math.min(118, rawPull * 0.82) : Math.max(-24, (localY - REST_Y) * 0.35);
+
+          targetX = ANCHOR_X + clampedDx;
+          targetY = REST_Y + dampedPull;
+
+          armed = targetY - REST_Y >= TRIGGER_PULL;
+          if (armRing) {
+            armRing.setAttribute('opacity', armed ? '0.95' : '0');
+            armRing.setAttribute('r', armed ? '25' : '21');
+          }
+          tip.textContent = armed
+            ? isDark()
+              ? '✦ 松手迎接晨光！'
+              : '✦ 松手坠入星夜！'
+            : isDark()
+              ? '↓ 继续下拉唤回白昼'
+              : '↓ 继续下拉切换星夜';
+          tip.classList.remove('opacity-0');
+          tip.classList.add('opacity-100');
+          return;
+        }
+
+        // 非拖拽时，如果指针扫过吊坠附近，给一点物理晃动
+        const rect = root.getBoundingClientRect();
+        const lx = e.clientX - rect.left;
+        const ly = e.clientY - rect.top;
+        const last = nodes[SEGMENTS];
+        const dist = Math.hypot(lx - last.x, ly - last.y);
+        if (dist < 44 && lastClientX) {
+          const vx = Math.max(-9, Math.min(9, (e.clientX - lastClientX) * 0.25));
+          last.ox -= vx * 0.45;
+        }
+        lastClientX = e.clientX;
+      },
+      { passive: true }
+    );
+
+    handle.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      pointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      targetX = nodes[SEGMENTS].x;
+      targetY = nodes[SEGMENTS].y;
+      armed = false;
+      handle.setPointerCapture?.(e.pointerId);
+      tip.classList.remove('opacity-0');
+      tip.classList.add('opacity-100');
+      e.preventDefault();
+    });
+
+    function releaseDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (pointerId !== null) {
+        try {
+          handle.releasePointerCapture?.(pointerId);
+        } catch {}
+        pointerId = null;
+      }
+
+      const movedDist = Math.hypot((e?.clientX ?? dragStartX) - dragStartX, (e?.clientY ?? dragStartY) - dragStartY);
+      const shouldToggle = armed || movedDist < 8; // 拉过阈值 或 轻点一下吊坠均触发！
+
+      if (armRing) armRing.setAttribute('opacity', '0');
+
+      const last = nodes[SEGMENTS];
+      if (shouldToggle) {
+        // 物理弹性回弹冲量（先猛弹回去再带微幅左右摇摆）
+        if (movedDist < 8) {
+          // 轻点时先给一个向下拉扯再弹回的动感
+          last.y += 38;
+          last.oy = last.y - 16;
+          last.ox = last.x + (Math.random() > 0.5 ? 7 : -7);
+        } else {
+          last.oy = last.y + 22;
+          last.ox = last.x + (last.x > ANCHOR_X ? 6 : -6);
+        }
+        triggerThemeAtTip();
+      } else {
+        // 未拉到位松手：温柔弹回
+        last.oy = last.y + 10;
+      }
+
+      armed = false;
+      if (!hovered) {
+        tip.classList.add('opacity-0');
+        tip.classList.remove('opacity-100');
+      }
+    }
+
+    window.addEventListener('pointerup', releaseDrag);
+    window.addEventListener('pointercancel', releaseDrag);
+
+    function stepPhysics() {
+      windPhase += 0.024;
+      const effectsOff = document.documentElement.classList.contains('effects-off');
+      const wind = effectsOff ? 0 : Math.sin(windPhase) * 0.055 + Math.cos(windPhase * 0.63) * 0.03;
+
+      // 1. Verlet 积分
+      for (let i = 1; i <= SEGMENTS; i++) {
+        const n = nodes[i];
+        const vx = (n.x - n.ox) * 0.945;
+        const vy = (n.y - n.oy) * 0.935;
+        n.ox = n.x;
+        n.oy = n.y;
+        n.x += vx + wind * (i / SEGMENTS);
+        n.y += vy + 0.68; // 轻盈重力
+      }
+
+      // 拖拽中把末端节点弹性吸向指针目标
+      if (dragging) {
+        const tipNode = nodes[SEGMENTS];
+        tipNode.x += (targetX - tipNode.x) * 0.55;
+        tipNode.y += (targetY - tipNode.y) * 0.55;
+      }
+
+      // 动态绳节长度（拖拽下拉时支持橡皮筋式伸长）
+      const stretchRatio = dragging
+        ? Math.max(1, Math.hypot(nodes[SEGMENTS].x - ANCHOR_X, nodes[SEGMENTS].y - ANCHOR_Y) / (SEGMENTS * BASE_SEG_LEN))
+        : 1;
+      const segLen = BASE_SEG_LEN * Math.min(1.85, stretchRatio);
+
+      // 2. 迭代求解距离约束
+      for (let iter = 0; iter < 8; iter++) {
+        nodes[0].x = ANCHOR_X;
+        nodes[0].y = ANCHOR_Y;
+        if (dragging) {
+          nodes[SEGMENTS].x = targetX;
+          nodes[SEGMENTS].y = targetY;
+        }
+
+        for (let i = 0; i < SEGMENTS; i++) {
+          const a = nodes[i];
+          const b = nodes[i + 1];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          const diff = (dist - segLen) / dist;
+
+          const aFixed = i === 0;
+          const bFixed = dragging && i + 1 === SEGMENTS;
+
+          if (!aFixed && !bFixed) {
+            a.x += dx * diff * 0.5;
+            a.y += dy * diff * 0.5;
+            b.x -= dx * diff * 0.5;
+            b.y -= dy * diff * 0.5;
+          } else if (aFixed && !bFixed) {
+            b.x -= dx * diff;
+            b.y -= dy * diff;
+          } else if (!aFixed && bFixed) {
+            a.x += dx * diff;
+            a.y += dy * diff;
+          }
+        }
+      }
+
+      // 3. 用平滑二次贝塞尔曲线渲染绳索
+      let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+      for (let i = 1; i < SEGMENTS; i++) {
+        const xc = (nodes[i].x + nodes[i + 1].x) * 0.5;
+        const yc = (nodes[i].y + nodes[i + 1].y) * 0.5;
+        d += ` Q ${nodes[i].x.toFixed(1)} ${nodes[i].y.toFixed(1)} ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+      }
+      const end = nodes[SEGMENTS];
+      d += ` L ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+
+      mainPath.setAttribute('d', d);
+      glowPath.setAttribute('d', d);
+
+      if (bead1) {
+        bead1.setAttribute('cx', nodes[2].x.toFixed(1));
+        bead1.setAttribute('cy', nodes[2].y.toFixed(1));
+      }
+      if (bead2) {
+        bead2.setAttribute('cx', nodes[4].x.toFixed(1));
+        bead2.setAttribute('cy', nodes[4].y.toFixed(1));
+      }
+
+      // 计算吊坠跟随绳尾切线摆动角度
+      const prev = nodes[SEGMENTS - 1];
+      const angle = (Math.atan2(end.x - prev.x, end.y - prev.y) * -180) / Math.PI;
+      const clampedAngle = Math.max(-42, Math.min(42, angle * 0.8));
+      pendantGroup.setAttribute(
+        'transform',
+        `translate(${end.x.toFixed(1)}, ${end.y.toFixed(1)}) rotate(${clampedAngle.toFixed(1)})`
+      );
+
+      handle.style.transform = `translate3d(${end.x.toFixed(1)}px, ${end.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      tip.style.transform = `translate3d(${(end.x - 24).toFixed(1)}px, ${end.y.toFixed(1)}px, 0) translate(-100%, -50%)`;
+
+      requestAnimationFrame(stepPhysics);
+    }
+
+    syncPendantThemeVisual();
+    document.addEventListener('astro:page-load', syncPendantThemeVisual);
+    requestAnimationFrame(stepPhysics);
+  })();
+</script>

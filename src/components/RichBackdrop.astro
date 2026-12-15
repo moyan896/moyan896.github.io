@@ -1,0 +1,105 @@
+---
+// 多层丰满二次元梦境背景舞台（动态极光云团 + 巨幅旋转精密星盘 + 大跨度紫罗兰光丝 + 视差艺术水印）
+---
+
+<div
+  id="rich-backdrop"
+  transition:persist="rich-backdrop"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+>
+  <!-- 1. 细腻手账坐标十字星网格底纹 -->
+  <div class="site-backdrop"></div>
+
+  <!-- 2. 缓慢游动呼吸的多层水彩极光星云（随首页原画切换丝滑变色呼应！） -->
+  <div class="aurora-orb aurora-orb-1"></div>
+  <div class="aurora-orb aurora-orb-2"></div>
+  <div class="aurora-orb aurora-orb-3"></div>
+  <div class="aurora-orb aurora-orb-4"></div>
+
+  <!-- 3. 左下角巨幅精密旋转紫罗兰星盘轨道（增加宽屏设计纵深与动漫仪式感） -->
+  <svg
+    viewBox="0 0 640 640"
+    class="animate-spin-very-slow absolute -bottom-44 -left-44 h-[520px] w-[520px] opacity-[0.22] sm:h-[680px] sm:w-[680px] dark:opacity-[0.24]"
+  >
+    <defs>
+      <linearGradient id="astrolabeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#14B8A6" />
+        <stop offset="50%" stop-color="#8B5CF6" />
+        <stop offset="100%" stop-color="#D946EF" />
+      </linearGradient>
+    </defs>
+    <circle cx="320" cy="320" r="295" fill="none" stroke="url(#astrolabeGrad)" stroke-width="1.2" stroke-dasharray="10 8" />
+    <circle cx="320" cy="320" r="252" fill="none" stroke="url(#astrolabeGrad)" stroke-width="1" opacity="0.7" />
+    <circle cx="320" cy="320" r="196" fill="none" stroke="#8B5CF6" stroke-width="1" stroke-dasharray="4 10" opacity="0.65" />
+    <circle cx="320" cy="320" r="132" fill="none" stroke="#2DD4BF" stroke-width="1.2" opacity="0.6" />
+    <path d="M320 20 V620 M20 320 H620 M108 108 L532 532 M532 108 L108 532" stroke="url(#astrolabeGrad)" stroke-width="0.8" opacity="0.35" />
+    <polygon points="320,68 538,446 102,446" fill="none" stroke="#8B5CF6" stroke-width="0.9" opacity="0.4" />
+    <polygon points="320,572 102,194 538,194" fill="none" stroke="#2DD4BF" stroke-width="0.9" opacity="0.4" />
+    <path d="M320 14 L324 25 L335 29 L324 33 L320 44 L316 33 L305 29 L316 25 Z" fill="#8B5CF6" />
+    <circle cx="572" cy="320" r="4.5" fill="#2DD4BF" />
+  </svg>
+
+  <!-- 4. 右上角第二重微光双环轨道 -->
+  <svg
+    viewBox="0 0 520 520"
+    class="animate-spin-reverse-slow absolute -top-36 -right-32 h-[420px] w-[420px] opacity-[0.18] sm:h-[560px] sm:w-[560px] dark:opacity-[0.22]"
+  >
+    <circle cx="260" cy="260" r="235" fill="none" stroke="#8B5CF6" stroke-width="1.1" stroke-dasharray="14 10" />
+    <circle cx="260" cy="260" r="176" fill="none" stroke="#2DD4BF" stroke-width="1" stroke-dasharray="3 9" />
+    <circle cx="260" cy="260" r="118" fill="none" stroke="#C084FC" stroke-width="0.9" opacity="0.7" />
+    <circle cx="260" cy="25" r="4" fill="#A78BFA" />
+    <circle cx="436" cy="260" r="3.5" fill="#2DD4BF" />
+  </svg>
+
+  <!-- 5. 横跨全屏的优雅流动紫罗兰丝带底纹 -->
+  <svg
+    viewBox="0 0 1920 1080"
+    preserveAspectRatio="xMidYMid slice"
+    class="absolute inset-0 h-full w-full opacity-70 dark:opacity-55"
+  >
+    <defs>
+      <linearGradient id="bgRibbonA" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.1" />
+        <stop offset="45%" stop-color="#8B5CF6" stop-opacity="0.45" />
+        <stop offset="80%" stop-color="#D946EF" stop-opacity="0.3" />
+        <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.08" />
+      </linearGradient>
+      <linearGradient id="bgRibbonB" x1="100%" y1="10%" x2="0%" y2="90%">
+        <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.35" />
+        <stop offset="50%" stop-color="#2DD4BF" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.08" />
+      </linearGradient>
+    </defs>
+    <path
+      class="violet-stream-path"
+      d="M-80 820 C 320 560, 680 960, 1140 520 C 1460 220, 1680 340, 2000 110"
+      fill="none"
+      stroke="url(#bgRibbonA)"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    />
+    <path
+      class="violet-stream-path-slow"
+      d="M-60 260 C 380 480, 740 120, 1240 420 C 1560 610, 1740 510, 2000 720"
+      fill="none"
+      stroke="url(#bgRibbonB)"
+      stroke-width="1.8"
+      stroke-linecap="round"
+    />
+  </svg>
+
+  <!-- 6. 宽屏超大镂空二次元杂志水印字（绝不喧宾夺主，彻底填满宽屏空洞感） -->
+  <div
+    data-parallax-layer="0.06"
+    class="bg-watermark-text absolute top-[14%] -left-6 hidden font-mono text-[13vw] leading-none font-black tracking-tighter xl:block"
+  >
+    VIOLET
+  </div>
+  <div
+    data-parallax-layer="-0.05"
+    class="bg-watermark-text absolute right-[-2vw] bottom-[6%] hidden font-mono text-[10vw] leading-none font-black tracking-tighter xl:block"
+  >
+    ATELIER
+  </div>
+</div>

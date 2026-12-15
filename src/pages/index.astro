@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSection from '../components/HeroSection.astro';
+import KineticRibbon from '../components/KineticRibbon.astro';
 import BentoShowcase from '../components/BentoShowcase.astro';
 import PostCard from '../components/PostCard.astro';
 import { getCategoryCounts, getPublishedPosts, getReadingStats } from '../utils/posts';
@@ -12,86 +13,93 @@ const totalWords = posts.reduce((acc, post) => acc + getReadingStats(post.body).
 const [featuredPost, ...otherPosts] = posts;
 ---
 
-<BaseLayout>
-  <!-- 日系动漫官网非对称画报主视觉 -->
+<BaseLayout fullBleed={true}>
+  <!-- 全屏宽幅 3D 叠层三画廊主视觉 -->
   <HeroSection />
 
-  <!-- 个性化 Bento 秘密基地走廊 -->
-  <BentoShowcase
-    postCount={posts.length}
-    totalWords={totalWords}
-    categoryCount={categories.length}
-  />
+  <!-- 边缘到边缘通栏斜切动态星轨丝带 -->
+  <KineticRibbon />
 
-  <!-- 手账风专栏导航条 -->
-  {
-    categories.length > 0 && (
-      <section class="reveal-up mb-7 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="mr-1 font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
-            ✦ TOPICS
-          </span>
-          <a
-            href="/categories"
-            class="rounded-full border border-[var(--violet-border)] bg-[var(--violet-soft)] px-3.5 py-1 text-xs font-bold text-[var(--violet-600)] transition-all hover:-translate-y-0.5 dark:text-[var(--violet-300)]"
-          >
-            全部手账 ({posts.length})
-          </a>
-          {categories.map((cat) => (
-            <a
-              href={`/categories?cat=${encodeURIComponent(cat.name)}`}
-              class="rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-all hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
-            >
-              {cat.name}
-              <span class="ml-1 font-mono text-[11px] opacity-65">{cat.count}</span>
-            </a>
-          ))}
-        </div>
+  <!-- 宽幅趣味走廊与杂志风文章画廊 -->
+  <div class="mx-auto w-full max-w-[1720px] px-4 sm:px-8 lg:px-12 xl:px-16">
+    <BentoShowcase
+      postCount={posts.length}
+      totalWords={totalWords}
+      categoryCount={categories.length}
+    />
 
-        <a
-          href="/archive"
-          class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--mint-600)] transition-colors hover:text-[var(--violet-500)] dark:text-[var(--mint-300)]"
-        >
-          沿紫罗兰时光轴回顾 →
-        </a>
-      </section>
-    )
-  }
-
-  <!-- 杂志画报风文章流（首篇全宽大画报 + 其余舒展双列画报） -->
-  <section id="latest-posts" class="scroll-mt-24 space-y-6">
-    <div class="flex items-end justify-between gap-4">
-      <div>
-        <div class="mb-1 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--violet-500)] uppercase">
-          <span class="inline-block h-[2px] w-7 rounded-full" style="background: var(--flow-gradient);"></span>
-          VIOLET JOURNAL
-        </div>
-        <h2 class="text-2xl font-black tracking-tight text-[var(--text-main)]">最近的手账记录</h2>
-      </div>
-      <span class="hidden text-xs text-[var(--text-muted)] sm:inline">每一篇都可以点开沉浸阅读 ✦</span>
-    </div>
-
+    <!-- 手账风专栏导航条 -->
     {
-      posts.length > 0 ? (
-        <div class="space-y-6">
-          {featuredPost && <PostCard post={featuredPost} index={0} featured={true} />}
+      categories.length > 0 && (
+        <section class="reveal-up mb-8 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="mr-1 font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+              ✦ TOPICS
+            </span>
+            <a
+              href="/categories"
+              class="rounded-full border border-[var(--violet-border)] bg-[var(--violet-soft)] px-4 py-1.5 text-xs font-bold text-[var(--violet-600)] transition-all hover:-translate-y-0.5 dark:text-[var(--violet-300)]"
+            >
+              全部手账 ({posts.length})
+            </a>
+            {categories.map((cat) => (
+              <a
+                href={`/categories?cat=${encodeURIComponent(cat.name)}`}
+                class="rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-all hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+              >
+                {cat.name}
+                <span class="ml-1 font-mono text-[11px] opacity-65">{cat.count}</span>
+              </a>
+            ))}
+          </div>
 
-          {otherPosts.length > 0 && (
-            <div class="grid gap-6 md:grid-cols-2">
-              {otherPosts.map((post, idx) => (
-                <PostCard post={post} index={idx + 1} />
-              ))}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div class="glass-panel rounded-3xl p-12 text-center">
-          <p class="text-base font-semibold text-[var(--text-main)]">手账本还是空白的呢</p>
-          <p class="mt-2 text-sm text-[var(--text-muted)]">
-            双击根目录的「2-新建文章.bat」，写下第一篇故事吧 ✦
-          </p>
-        </div>
+          <a
+            href="/archive"
+            class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--mint-600)] transition-colors hover:text-[var(--violet-500)] dark:text-[var(--mint-300)]"
+          >
+            沿紫罗兰时光轴回顾 →
+          </a>
+        </section>
       )
     }
-  </section>
+
+    <!-- 宽屏杂志画报流 -->
+    <section id="latest-posts" class="scroll-mt-24 space-y-7">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <div class="mb-1 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--violet-500)] uppercase">
+            <span class="inline-block h-[2px] w-7 rounded-full" style="background: var(--flow-gradient);"></span>
+            VIOLET JOURNAL
+          </div>
+          <h2 class="text-2xl font-black tracking-tight text-[var(--text-main)] sm:text-3xl">
+            最近的手账记录
+          </h2>
+        </div>
+        <span class="hidden text-xs text-[var(--text-muted)] sm:inline">每一篇都可以点开沉浸阅读 ✦</span>
+      </div>
+
+      {
+        posts.length > 0 ? (
+          <div class="space-y-7">
+            {featuredPost && <PostCard post={featuredPost} index={0} featured={true} />}
+
+            {otherPosts.length > 0 && (
+              <div class="grid gap-7 md:grid-cols-2">
+                {otherPosts.map((post, idx) => (
+                  <PostCard post={post} index={idx + 1} />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div class="glass-panel rounded-3xl p-12 text-center">
+            <p class="text-base font-semibold text-[var(--text-main)]">手账本还是空白的呢</p>
+            <p class="mt-2 text-sm text-[var(--text-muted)]">
+              双击根目录的「2-新建文章.bat」，写下第一篇故事吧 ✦
+            </p>
+          </div>
+        )
+      }
+    </section>
+  </div>
 </BaseLayout>

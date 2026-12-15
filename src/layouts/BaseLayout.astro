@@ -1,7 +1,9 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { siteConfig } from '../site.config';
+import RichBackdrop from '../components/RichBackdrop.astro';
 import AmbientCanvas from '../components/AmbientCanvas.astro';
+import PullCordTheme from '../components/PullCordTheme.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import BackToTop from '../components/BackToTop.astro';
 import SearchModal from '../components/SearchModal.astro';
@@ -12,9 +14,10 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  fullBleed?: boolean;
 }
 
-const { title, description = siteConfig.description } = Astro.props;
+const { title, description = siteConfig.description, fullBleed = false } = Astro.props;
 const pageTitle = title ? `${title} · ${siteConfig.title}` : siteConfig.title;
 const currentPath = Astro.url.pathname;
 
@@ -25,7 +28,7 @@ const isActiveNav = (href: string) => {
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-founded={siteConfig.foundedDate}>
+<html lang="zh-CN" data-founded={siteConfig.foundedDate} data-mood="violet">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -49,6 +52,9 @@ const isActiveNav = (href: string) => {
           const savedFx = localStorage.getItem('violet-effects');
           const effectsOn = savedFx !== null ? savedFx === 'on' : defaultEffects;
           doc.documentElement.classList.toggle('effects-off', !effectsOn);
+
+          const currentMood = document.documentElement.getAttribute('data-mood') || 'violet';
+          doc.documentElement.setAttribute('data-mood', currentMood);
         };
 
         applyPreferences();
@@ -64,15 +70,17 @@ const isActiveNav = (href: string) => {
   </head>
 
   <body class="flex min-h-screen flex-col selection:bg-[var(--violet-soft)]">
-    <!-- 薄荷×奶油×紫罗兰空气感底纹 -->
-    <div class="site-backdrop" aria-hidden="true"></div>
-    <!-- 跨页持久化氛围微粒 Canvas -->
+    <!-- 多层呼吸极光 + 旋转星盘 + 视差水印梦境背景 -->
+    <RichBackdrop />
+    <!-- 鼠标交互物理星尘气泡 Canvas -->
     <AmbientCanvas />
+    <!-- 右上角真实物理弹簧下拉绳日夜开关 -->
+    <PullCordTheme />
 
-    <!-- 悬浮玻璃药丸导航岛（Floating Glass Pill Dock） -->
-    <header class="sticky top-3 z-40 mx-auto w-full max-w-6xl px-3 sm:top-4 sm:px-6">
+    <!-- 宽幅悬浮玻璃药丸导航岛（右侧优雅让出垂落的物理拉绳） -->
+    <header class="sticky top-3 z-40 w-full px-4 pr-20 sm:top-4 sm:px-8 sm:pr-28 lg:px-12 lg:pr-36">
       <div
-        class="floating-dock mx-auto flex h-14 items-center justify-between gap-3 rounded-full px-2.5 sm:h-15 sm:px-3.5"
+        class="floating-dock mx-auto flex h-14 max-w-[1640px] items-center justify-between gap-3 rounded-full px-2.5 sm:h-15 sm:px-4"
       >
         <!-- 左侧：蜡笔紫发猫耳 Q 版头像 + 站点名 -->
         <a href="/" class="group flex items-center gap-2.5 pl-0.5">
@@ -93,13 +101,13 @@ const isActiveNav = (href: string) => {
                 · 紫罗兰小站
               </span>
             </div>
-            <div class="hidden font-mono text-[9.5px] tracking-[0.2em] text-[var(--text-muted)] sm:block">
-              VIOLET STATION
+            <div class="hidden font-mono text-[9.5px] tracking-[0.22em] text-[var(--text-muted)] sm:block">
+              VIOLET ATELIER
             </div>
           </div>
         </a>
 
-        <!-- 中央：桌面端灵动紫罗兰胶囊导航 -->
+        <!-- 中央：桌面端磁吸紫罗兰弹簧胶囊导航 -->
         <nav aria-label="主导航" class="relative hidden items-center gap-1 md:flex" id="desktop-nav">
           <span
             id="nav-violet-pill"
@@ -116,7 +124,7 @@ const isActiveNav = (href: string) => {
                   data-nav-item
                   data-active={active ? 'true' : 'false'}
                   class:list={[
-                    'relative z-10 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-250',
+                    'relative z-10 flex items-center gap-1.5 rounded-full px-4.5 py-1.5 text-sm font-semibold transition-colors duration-250',
                     active
                       ? 'text-[var(--violet-600)] dark:text-[var(--violet-300)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
@@ -137,9 +145,10 @@ const isActiveNav = (href: string) => {
           <button
             type="button"
             data-open-search
+            data-magnetic
             aria-label="打开全文搜索"
             title="全文搜索 (Ctrl+K)"
-            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
           >
             <svg
               class="h-4 w-4 text-[var(--violet-500)]"
@@ -161,13 +170,14 @@ const isActiveNav = (href: string) => {
             </kbd>
           </button>
 
-          <!-- 氛围星尘与微粒动效开关 -->
+          <!-- 氛围星尘与物理动效开关 -->
           <button
             type="button"
             data-effects-toggle
-            aria-label="开关氛围微粒与星尘动效"
+            data-magnetic
+            aria-label="开关氛围微粒与动效"
             title="氛围星尘动效开关"
-            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)]"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] hover:border-[var(--violet-500)]"
           >
             <svg
               data-fx-icon-on
@@ -229,10 +239,7 @@ const isActiveNav = (href: string) => {
       </div>
 
       <!-- 移动端悬浮毛玻璃导航抽屉 -->
-      <div
-        id="mobile-menu"
-        class="floating-dock mt-2 hidden rounded-3xl p-3 md:hidden"
-      >
+      <div id="mobile-menu" class="floating-dock mt-2 hidden rounded-3xl p-3 md:hidden">
         <div class="grid grid-cols-2 gap-2">
           {
             siteConfig.nav.map((item) => {
@@ -257,14 +264,21 @@ const isActiveNav = (href: string) => {
       </div>
     </header>
 
-    <!-- 页面主容器 -->
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 pt-7 pb-10 sm:px-6 sm:pt-9">
+    <!-- 全屏宽幅流体主容器（支持首页通栏 fullBleed 与内页宽屏容器） -->
+    <main
+      class:list={[
+        'relative z-10 w-full flex-1',
+        fullBleed
+          ? 'pt-5 pb-10 sm:pt-7'
+          : 'mx-auto max-w-[1720px] px-4 pt-7 pb-10 sm:px-8 sm:pt-9 lg:px-12 xl:px-16',
+      ]}
+    >
       <slot />
     </main>
 
-    <!-- 手账星轨风页脚 -->
-    <footer class="mt-14 px-4 pb-8 sm:px-6">
-      <div class="mx-auto max-w-6xl">
+    <!-- 宽幅手账星轨风页脚 -->
+    <footer class="relative z-10 mt-16 w-full px-4 pb-8 sm:px-8 lg:px-12 xl:px-16">
+      <div class="mx-auto max-w-[1720px]">
         <div class="violet-divider mb-6"></div>
         <div
           class="glass-panel flex flex-col items-center justify-between gap-4 rounded-3xl px-6 py-5 text-xs text-[var(--text-muted)] sm:flex-row"
@@ -277,8 +291,13 @@ const isActiveNav = (href: string) => {
             />
             <span class="font-bold text-[var(--text-main)]">{siteConfig.title}</span>
             <span class="hidden opacity-50 sm:inline">·</span>
-            <span class="stamp-badge rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+            <span
+              class="stamp-badge rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
+            >
               ✦ 星轨已航行 <strong data-uptime-days>1</strong> 天
+            </span>
+            <span class="hidden text-[11px] opacity-75 lg:inline">
+              · 试试拉一拉右上角的紫罗兰星月绳 ✦
             </span>
           </div>
 
@@ -297,7 +316,7 @@ const isActiveNav = (href: string) => {
     <SearchModal />
     <ImageLightbox />
 
-    <!-- 全局微交互引擎 -->
+    <!-- 全局微交互与物理动效引擎 -->
     <script>
       function updateUptimeDays() {
         const foundedStr = document.documentElement.dataset.founded || '2026-12-15';
@@ -318,7 +337,7 @@ const isActiveNav = (href: string) => {
         });
       }
 
-      function toggleThemeWithRipple(triggerEl: HTMLElement) {
+      function toggleThemeAtPoint(x: number, y: number) {
         const isDarkNow = document.documentElement.classList.contains('dark');
         const nextDark = !isDarkNow;
 
@@ -335,9 +354,6 @@ const isActiveNav = (href: string) => {
           return;
         }
 
-        const rect = triggerEl.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
         const endRadius = Math.hypot(
           Math.max(x, window.innerWidth - x),
           Math.max(y, window.innerHeight - y)
@@ -358,7 +374,7 @@ const isActiveNav = (href: string) => {
                 ],
               },
               {
-                duration: 540,
+                duration: 580,
                 easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 pseudoElement: '::view-transition-new(root)',
               }
@@ -370,6 +386,8 @@ const isActiveNav = (href: string) => {
             });
           });
       }
+
+      (window as any).__violetToggleThemeAtPoint = toggleThemeAtPoint;
 
       function initNavIndicator() {
         const nav = document.getElementById('desktop-nav');
@@ -410,9 +428,9 @@ const isActiveNav = (href: string) => {
             card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
 
             if (!document.documentElement.classList.contains('effects-off')) {
-              const rx = (0.5 - py) * 4.5;
-              const ry = (px - 0.5) * 5.2;
-              card.style.transform = `perspective(960px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+              const rx = (0.5 - py) * 5;
+              const ry = (px - 0.5) * 5.6;
+              card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-5px)`;
             } else {
               card.style.transform = 'translateY(-3px)';
             }
@@ -422,6 +440,52 @@ const isActiveNav = (href: string) => {
             card.style.transform = '';
           });
         });
+      }
+
+      function initMagneticElements() {
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!canHover || reduced) return;
+
+        document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+          el.addEventListener('mousemove', (e) => {
+            if (document.documentElement.classList.contains('effects-off')) return;
+            const rect = el.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.24;
+            const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.24;
+            el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+          });
+
+          el.addEventListener('mouseleave', () => {
+            el.style.transform = '';
+          });
+        });
+      }
+
+      function initScrollParallax() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const layers = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax-layer]'));
+        if (!layers.length) return;
+
+        const onScroll = () => {
+          if (document.documentElement.classList.contains('effects-off')) return;
+          const y = window.scrollY;
+          layers.forEach((layer) => {
+            const speed = Number(layer.dataset.parallaxLayer || 0.05);
+            layer.style.transform = `translate3d(0, ${(y * speed).toFixed(1)}px, 0)`;
+          });
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        document.addEventListener(
+          'astro:before-swap',
+          () => {
+            window.removeEventListener('scroll', onScroll);
+          },
+          { once: true }
+        );
       }
 
       function initScrollReveal() {
@@ -540,7 +604,6 @@ const isActiveNav = (href: string) => {
         });
       }
 
-      // 幂等绑定全局交互（主题、动效开关、点击涟漪、克制指尖星尘）
       if (!(window as any).__violetGlobalEventsBound) {
         (window as any).__violetGlobalEventsBound = true;
 
@@ -550,7 +613,9 @@ const isActiveNav = (href: string) => {
 
           const themeBtn = target.closest<HTMLElement>('[data-theme-toggle]');
           if (themeBtn) {
-            toggleThemeWithRipple(themeBtn);
+            const rect = themeBtn.getBoundingClientRect();
+            toggleThemeAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            (window as any).__violetNudgeCord?.(7, 12);
             return;
           }
 
@@ -566,7 +631,7 @@ const isActiveNav = (href: string) => {
           if (
             !document.documentElement.classList.contains('effects-off') &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-            !target.closest('a, button, input, textarea, pre, code, [data-lightbox-src]')
+            !target.closest('a, button, input, textarea, pre, code, [data-lightbox-src], #pull-cord-handle')
           ) {
             const ripple = document.createElement('span');
             ripple.className = 'violet-click-ripple';
@@ -577,7 +642,6 @@ const isActiveNav = (href: string) => {
           }
         });
 
-        // 桌面端克制的指尖四芒星微尘（每滑动 72px 轻飘 1 枚，极精致不杂乱）
         let lastX = 0;
         let lastY = 0;
         const canFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -618,6 +682,8 @@ const isActiveNav = (href: string) => {
         syncEffectsButtonUI();
         initNavIndicator();
         initTiltCards();
+        initMagneticElements();
+        initScrollParallax();
         initScrollReveal();
         initBackToTop();
         initMobileMenu();

@@ -137,6 +137,9 @@ const tags = getTagCounts(posts);
         if (match) {
           visibleCount += 1;
           item.querySelector('.reveal-up')?.classList.add('is-visible');
+          item.classList.remove('bubble-pop');
+          void item.offsetWidth;
+          item.classList.add('bubble-pop');
         }
       });
 
