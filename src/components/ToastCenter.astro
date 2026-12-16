@@ -1,0 +1,54 @@
+---
+// 全站轻量薄荷×紫罗兰通知浮窗（window.__violetToast(message, tone)）
+---
+
+<div
+  id="violet-toast-stack"
+  transition:persist="violet-toast-stack"
+  aria-live="polite"
+  aria-atomic="true"
+  class="pointer-events-none fixed bottom-6 left-1/2 z-[90] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col items-center gap-2"
+>
+</div>
+
+<script>
+  type ToastTone = 'violet' | 'mint' | 'amber' | 'rose';
+
+  function showVioletToast(message: string, tone: ToastTone = 'violet', duration = 2400) {
+    const stack = document.getElementById('violet-toast-stack');
+    if (!stack || !message) return;
+
+    const toneAccent: Record<ToastTone, string> = {
+      violet: 'border-[var(--violet-border)] text-[var(--violet-600)] dark:text-[var(--violet-300)]',
+      mint: 'border-[var(--mint-border)] text-[var(--mint-600)] dark:text-[var(--mint-300)]',
+      amber: 'border-amber-400/45 text-amber-600 dark:text-amber-300',
+      rose: 'border-rose-400/45 text-rose-600 dark:text-rose-300',
+    };
+
+    const dotColor: Record<ToastTone, string> = {
+      violet: '#8B5CF6',
+      mint: '#14B8A6',
+      amber: '#F59E0B',
+      rose: '#F43F5E',
+    };
+
+    const item = document.createElement('div');
+    item.className = `toast-pop glass-panel pointer-events-auto flex items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold shadow-xl backdrop-blur-xl sm:text-[13px] ${toneAccent[tone]}`;
+    item.innerHTML = `<span class="inline-block h-2 w-2 shrink-0 rounded-full" style="background:${dotColor[tone]};box-shadow:0 0 8px ${dotColor[tone]};"></span><span class="font-hand text-[var(--text-main)]"></span>`;
+    const textSpan = item.querySelectorAll('span')[1];
+    if (textSpan) textSpan.textContent = message;
+
+    // 最多保留 3 条，防止刷屏
+    while (stack.children.length >= 3) {
+      stack.firstElementChild?.remove();
+    }
+    stack.appendChild(item);
+
+    window.setTimeout(() => {
+      item.classList.add('toast-leave');
+      window.setTimeout(() => item.remove(), 260);
+    }, duration);
+  }
+
+  (window as any).__violetToast = showVioletToast;
+</script>

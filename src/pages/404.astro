@@ -1,28 +1,55 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../site.config';
 ---
 
 <BaseLayout title="页面迷路啦">
-  <section class="glass-panel mx-auto my-12 max-w-xl rounded-3xl px-8 py-14 text-center">
-    <div class="violet-text-gradient font-mono text-7xl font-black tracking-tighter">404</div>
-    <h1 class="mt-4 text-xl font-bold text-[var(--text-main)]">紫罗兰光轨暂时没有通向这里</h1>
-    <p class="mt-2 text-sm text-[var(--text-secondary)]">
-      你访问的页面可能已经搬家，或者链接多打了一个字符～
+  <section class="glass-panel relative mx-auto my-10 max-w-2xl overflow-hidden rounded-[32px] px-7 py-12 text-center sm:px-12">
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 top-0 h-[3px]"
+      style="background: var(--flow-gradient);"
+    ></div>
+
+    <div class="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-3xl p-[3px] shadow-lg" style="background: var(--flow-gradient);">
+      <img
+        src={siteConfig.avatar}
+        alt={siteConfig.author}
+        class="animate-chibi-bob h-full w-full rounded-[21px] bg-white object-cover"
+      />
+    </div>
+
+    <div class="violet-text-gradient font-geo text-7xl font-black tracking-tighter">404</div>
+    <h1 class="font-display mt-3 text-2xl tracking-wide text-[var(--text-main)] sm:text-3xl">
+      紫罗兰星轨暂时没有通向这里
+    </h1>
+    <p class="font-hand mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+      你访问的页面可能搬到别的星系去了，或者链接多打了一个字符～要不要先回首页，或者顺路去游乐室打一局斗地主？
     </p>
-    <div class="mt-7 flex justify-center gap-3">
+
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
       <a
         href="/"
-        class="rounded-full px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-transform hover:-translate-y-0.5"
+        data-magnetic
+        class="rounded-full px-6 py-2.5 text-sm font-bold text-white shadow-md"
         style="background: var(--flow-gradient);"
       >
         回到首页
       </a>
+      <a
+        href="/games/doudizhu"
+        data-magnetic
+        class="rounded-full border border-[var(--violet-border)] bg-[var(--violet-soft)] px-5 py-2.5 text-sm font-semibold text-[var(--violet-600)] transition-colors hover:bg-[var(--violet-500)] hover:text-white dark:text-[var(--violet-300)]"
+      >
+        ♠ 打一局斗地主
+      </a>
       <button
         type="button"
         data-open-search
+        data-magnetic
         class="cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--text-main)] transition-colors hover:border-[var(--violet-500)]"
       >
-        搜一搜文章
+        搜一搜全站
       </button>
     </div>
   </section>

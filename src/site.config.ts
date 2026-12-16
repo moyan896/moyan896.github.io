@@ -95,9 +95,9 @@ export const siteConfig = {
   chibiLines: [
     '喵呜～ 紫罗兰星轨信号满格 ✦',
     '今天也来一杯冰镇薄荷苏打吧！',
-    '戳我干嘛呀，快去写篇新随笔啦～',
-    '悄悄告诉你，按 Ctrl+K 可以秒搜全站哦！',
-    '右上角小太阳点一下有水波纹变身魔法 ✦',
+    '读累了可以去「游戏」栏目打一局斗地主放松哦 ♠',
+    '悄悄告诉你，按 Ctrl+K 可以秒搜全站或直达游戏厅！',
+    '拉一拉右上角紫罗兰绳索，有水波纹变身魔法 ✦',
     '窗外起风了，记得照顾好自己呀 ♪',
   ],
   /** 首页 Bento 此刻频率卡片 */
@@ -105,13 +105,14 @@ export const siteConfig = {
     channel: 'VIOLET FM · 96.8 MHz',
     track: '雪窗薄荷苏打与晚风',
     mood: '灵感冒泡中 ✦',
-    note: '一边整理小站画廊，一边收集值得珍藏的句子与学习切片。',
+    note: '一边整理小站画廊，一边在游乐室打磨斗地主残局牌技。',
   },
   /** 导航栏 */
   nav: [
     { label: '首页', href: '/', en: 'HOME' },
     { label: '专栏', href: '/categories', en: 'TOPICS' },
     { label: '时光轴', href: '/archive', en: 'ARCHIVE' },
+    { label: '游戏', href: '/games', en: 'ARCADE' },
     { label: '档案', href: '/about', en: 'PROFILE' },
   ] as NavItem[],
   /** 社交链接 */

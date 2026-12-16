@@ -3,7 +3,14 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReadingProgress from '../../components/ReadingProgress.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
-import { formatDate, formatDateCN, getPublishedPosts, getReadingStats, type PostEntry } from '../../utils/posts';
+import {
+  formatDate,
+  formatDateCN,
+  getPublishedPosts,
+  getReadingStats,
+  getRelatedPosts,
+  type PostEntry,
+} from '../../utils/posts';
 import { siteConfig } from '../../site.config';
 
 export async function getStaticPaths() {
@@ -14,6 +21,7 @@ export async function getStaticPaths() {
       post,
       prevPost: index < posts.length - 1 ? posts[index + 1] : null,
       nextPost: index > 0 ? posts[index - 1] : null,
+      relatedPosts: getRelatedPosts(post, posts, 2),
     },
   }));
 }
@@ -22,9 +30,10 @@ interface Props {
   post: PostEntry;
   prevPost: PostEntry | null;
   nextPost: PostEntry | null;
+  relatedPosts: PostEntry[];
 }
 
-const { post, prevPost, nextPost } = Astro.props;
+const { post, prevPost, nextPost, relatedPosts } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, pubDate, updatedDate, category, tags, cover, coverPosition } = post.data;
 const { wordCount, minutes } = getReadingStats(post.body);
@@ -32,28 +41,81 @@ const mobileToc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const focusPos = coverPosition || '50% 22%';
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout
+  title={title}
+  description={description}
+  image={cover || '/images/hero-violet-cat.webp'}
+  type="article"
+>
   <ReadingProgress />
 
-  <!-- 返回导航 -->
-  <div class="mb-6 flex items-center justify-between text-xs text-[var(--text-muted)]">
+  <!-- 专注阅读模式退出浮动条 -->
+  <button
+    type="button"
+    id="exit-focus-fab"
+    class="glass-panel fixed bottom-7 left-6 z-40 hidden cursor-pointer items-center gap-2 rounded-full border border-[var(--violet-border)] px-4 py-2 text-xs font-bold text-[var(--violet-600)] shadow-lg transition-transform hover:-translate-y-0.5 dark:text-[var(--violet-300)]"
+  >
+    <span>✦ 退出专注阅读</span>
+  </button>
+
+  <!-- 返回导航与快捷阅读工具条 -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
     <a
       href="/"
       class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-medium text-[var(--text-secondary)] transition-all hover:-translate-x-0.5 hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
     >
       ← 返回首页
     </a>
-    <a
-      href={`/categories?cat=${encodeURIComponent(category)}`}
-      class="rounded-full bg-[var(--mint-soft)] px-3 py-1 font-semibold text-[var(--mint-600)] transition-colors hover:bg-[var(--violet-soft)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)]"
-    >
-      专栏 · {category}
-    </a>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- 紧凑阅读控制（平板/中等宽屏可用） -->
+      <div class="inline-flex items-center gap-1 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] p-0.5 xl:hidden">
+        <button type="button" data-prose-size-btn="sm" class="cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">小</button>
+        <button type="button" data-prose-size-btn="md" class="cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">中</button>
+        <button type="button" data-prose-size-btn="lg" class="cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">大</button>
+      </div>
+
+      <button
+        type="button"
+        data-post-bookmark={post.id}
+        class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] xl:hidden"
+      >
+        <span data-bookmark-icon>☆</span>
+        <span data-bookmark-label>收藏</span>
+      </button>
+
+      <button
+        type="button"
+        data-post-share
+        class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] xl:hidden"
+      >
+        <span>↗</span>
+        <span>分享</span>
+      </button>
+
+      <button
+        type="button"
+        data-reader-focus-toggle
+        class="hidden cursor-pointer items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] lg:inline-flex dark:hover:text-[var(--violet-300)]"
+      >
+        <span>✦ 专注模式</span>
+      </button>
+
+      <a
+        href={`/categories?cat=${encodeURIComponent(category)}`}
+        class="rounded-full bg-[var(--mint-soft)] px-3 py-1.5 font-semibold text-[var(--mint-600)] transition-colors hover:bg-[var(--violet-soft)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)]"
+      >
+        专栏 · {category}
+      </a>
+    </div>
   </div>
 
-  <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[220px_minmax(0,1fr)_260px]">
-    <!-- 超宽屏左侧吸顶阅读手账卡 -->
-    <aside class="hidden xl:sticky xl:top-24 xl:block xl:self-start">
+  <div
+    data-reader-grid
+    class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[232px_minmax(0,1fr)_260px]"
+  >
+    <!-- 超宽屏左侧吸顶阅读手账与沉浸控制舱 -->
+    <aside data-reader-aside class="hidden xl:sticky xl:top-24 xl:block xl:self-start">
       <div class="glass-panel space-y-4 rounded-2xl p-5 text-xs">
         <div class="flex items-center gap-2.5">
           <img
@@ -81,12 +143,67 @@ const focusPos = coverPosition || '50% 22%';
             <strong class="font-mono text-[var(--violet-600)] dark:text-[var(--violet-300)]">{minutes} min</strong>
           </div>
         </div>
-        <a
-          href="/categories"
-          class="block rounded-xl border border-[var(--mint-border)] bg-[var(--mint-soft)] py-2 text-center font-semibold text-[var(--mint-600)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)]"
+
+        <div class="violet-divider"></div>
+
+        <!-- 字号三档调节 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
+            <span>阅读字号</span>
+            <span class="font-mono">FONT</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--bg-subtle)] p-1">
+            <button
+              type="button"
+              data-prose-size-btn="sm"
+              class="cursor-pointer rounded-lg py-1 font-semibold text-[var(--text-secondary)] transition-colors"
+            >
+              紧凑
+            </button>
+            <button
+              type="button"
+              data-prose-size-btn="md"
+              class="cursor-pointer rounded-lg py-1 font-semibold text-[var(--text-secondary)] transition-colors"
+            >
+              标准
+            </button>
+            <button
+              type="button"
+              data-prose-size-btn="lg"
+              class="cursor-pointer rounded-lg py-1 font-semibold text-[var(--text-secondary)] transition-colors"
+            >
+              舒享
+            </button>
+          </div>
+        </div>
+
+        <!-- 收藏 / 分享 / 专注控制 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            data-post-bookmark={post.id}
+            class="flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] py-2 font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+          >
+            <span data-bookmark-icon>☆</span>
+            <span data-bookmark-label>收藏</span>
+          </button>
+          <button
+            type="button"
+            data-post-share
+            class="flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] py-2 font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+          >
+            <span>↗</span>
+            <span>分享</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          data-reader-focus-toggle
+          class="w-full cursor-pointer rounded-xl border border-[var(--violet-border)] bg-[var(--violet-soft)] py-2 font-semibold text-[var(--violet-600)] transition-colors hover:bg-[var(--violet-500)] hover:text-white dark:text-[var(--violet-300)]"
         >
-          浏览更多专栏 →
-        </a>
+          ✦ 切换专注阅读
+        </button>
       </div>
     </aside>
 
@@ -199,18 +316,82 @@ const focusPos = coverPosition || '50% 22%';
       }
 
       <!-- 正文渲染 -->
-      <div class="prose-violet">
+      <div id="article-prose" class="prose-violet">
         <Content />
       </div>
 
-      <!-- 文末小巧思致谢与版权签章 -->
+      <!-- 文末互动致谢卡片（点赞星芒 + 收藏 + 分享） -->
       <div
         data-pagefind-ignore
-        class="mt-10 rounded-2xl border border-[var(--mint-border)] bg-gradient-to-r from-[var(--mint-soft)] via-transparent to-[var(--violet-soft)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]"
+        class="mt-10 flex flex-col justify-between gap-4 rounded-2xl border border-[var(--mint-border)] bg-gradient-to-r from-[var(--mint-soft)] via-transparent to-[var(--violet-soft)] p-5 text-xs leading-relaxed text-[var(--text-secondary)] sm:flex-row sm:items-center"
       >
-        <span class="font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]">✦ 感谢阅读</span>
-        —— 本文首发于「{siteConfig.title}」，由 {siteConfig.author} 原创整理。若内容对你有启发，欢迎收藏或通过 RSS 持续关注。
+        <div>
+          <span class="font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]">✦ 感谢阅读</span>
+          —— 本文首发于「{siteConfig.title}」，由 {siteConfig.author} 原创整理。读完歇一会儿，也可以去游戏厅打一局斗地主～
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            data-post-bookmark={post.id}
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--violet-border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-semibold text-[var(--violet-600)] transition-transform hover:-translate-y-0.5 dark:text-[var(--violet-300)]"
+          >
+            <span data-bookmark-icon>☆</span>
+            <span data-bookmark-label>收藏手账</span>
+          </button>
+          <button
+            type="button"
+            data-post-share
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-semibold text-[var(--mint-600)] transition-transform hover:-translate-y-0.5 dark:text-[var(--mint-300)]"
+          >
+            <span>↗ 复制链接</span>
+          </button>
+        </div>
       </div>
+
+      <!-- 延伸阅读 · 相关手账推荐 -->
+      {
+        relatedPosts.length > 0 && (
+          <section data-pagefind-ignore class="mt-8 space-y-3 border-t border-[var(--mint-soft)] pt-6">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+                ✦ RELATED READING · 延伸阅读
+              </span>
+              <a href="/categories" class="text-xs font-semibold text-[var(--mint-600)] hover:underline dark:text-[var(--mint-300)]">
+                全部专栏 →
+              </a>
+            </div>
+            <div class="grid gap-3.5 sm:grid-cols-2">
+              {relatedPosts.map((rp) => (
+                <a
+                  href={`/posts/${rp.id}/`}
+                  class="group flex items-center gap-3.5 rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] p-3 transition-all hover:-translate-y-0.5 hover:border-[var(--violet-500)]"
+                >
+                  {rp.data.cover && (
+                    <img
+                      src={rp.data.cover}
+                      alt={rp.data.title}
+                      loading="lazy"
+                      class="h-16 w-16 shrink-0 rounded-xl object-cover"
+                      style={`object-position: ${rp.data.coverPosition || '50% 22%'};`}
+                    />
+                  )}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[10.5px] font-semibold text-[var(--violet-500)]">
+                      {rp.data.category} · {formatDate(rp.data.pubDate)}
+                    </div>
+                    <div class="font-hand mt-0.5 line-clamp-1 text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--violet-600)] dark:group-hover:text-[var(--violet-300)]">
+                      {rp.data.title}
+                    </div>
+                    <p class="mt-0.5 line-clamp-1 text-[11.5px] text-[var(--text-muted)]">
+                      {rp.data.description}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
 
       <!-- 上一篇 / 下一篇导航 -->
       <nav
@@ -260,3 +441,131 @@ const focusPos = coverPosition || '50% 22%';
     <TableOfContents headings={headings} />
   </div>
 </BaseLayout>
+
+<script>
+  function initArticleReaderEnhancements() {
+    const prose = document.getElementById('article-prose');
+    if (!prose) return;
+
+    // 1. 字号三档切换（持久化到 localStorage）
+    const applyProseSize = (size: string, announce = false) => {
+      const valid = size === 'sm' || size === 'lg' ? size : 'md';
+      prose.setAttribute('data-prose-size', valid);
+      localStorage.setItem('violet-prose-size', valid);
+
+      document.querySelectorAll<HTMLButtonElement>('[data-prose-size-btn]').forEach((btn) => {
+        const active = btn.dataset.proseSizeBtn === valid;
+        btn.classList.toggle('bg-[var(--violet-soft)]', active);
+        btn.classList.toggle('text-[var(--violet-600)]', active);
+        btn.classList.toggle('dark:text-[var(--violet-300)]', active);
+      });
+
+      if (announce) {
+        const label = valid === 'sm' ? '紧凑字号' : valid === 'lg' ? '舒享大字号' : '标准字号';
+        (window as any).__violetToast?.(`已切换为${label}`, 'mint');
+      }
+    };
+
+    applyProseSize(localStorage.getItem('violet-prose-size') || 'md', false);
+    document.querySelectorAll<HTMLButtonElement>('[data-prose-size-btn]').forEach((btn) => {
+      btn.onclick = () => applyProseSize(btn.dataset.proseSizeBtn || 'md', true);
+    });
+
+    // 2. 专注阅读模式切换
+    const exitFab = document.getElementById('exit-focus-fab');
+    const syncFocusUI = () => {
+      const on = document.documentElement.classList.contains('reader-focus');
+      exitFab?.classList.toggle('hidden', !on);
+      exitFab?.classList.toggle('inline-flex', on);
+    };
+    const toggleFocus = () => {
+      const on = document.documentElement.classList.toggle('reader-focus');
+      syncFocusUI();
+      (window as any).__violetToast?.(on ? '✦ 已进入专注沉浸阅读模式' : '已退出专注模式', 'violet');
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-reader-focus-toggle]').forEach((btn) => {
+      btn.onclick = toggleFocus;
+    });
+    if (exitFab) exitFab.onclick = toggleFocus;
+    syncFocusUI();
+
+    // 3. 本地收藏书签
+    const bookmarkBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-post-bookmark]'));
+    const readBookmarks = (): string[] => {
+      try {
+        return JSON.parse(localStorage.getItem('violet-bookmarks') || '[]');
+      } catch {
+        return [];
+      }
+    };
+
+    const syncBookmarks = () => {
+      const list = readBookmarks();
+      bookmarkBtns.forEach((btn) => {
+        const id = btn.dataset.postBookmark || '';
+        const saved = list.includes(id);
+        const icon = btn.querySelector('[data-bookmark-icon]');
+        const label = btn.querySelector('[data-bookmark-label]');
+        if (icon) icon.textContent = saved ? '★' : '☆';
+        if (label) label.textContent = saved ? '已收藏' : label.textContent?.includes('手账') ? '收藏手账' : '收藏';
+        btn.classList.toggle('bg-[var(--violet-soft)]', saved);
+        btn.classList.toggle('border-[var(--violet-500)]', saved);
+      });
+    };
+
+    syncBookmarks();
+    bookmarkBtns.forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.postBookmark || '';
+        if (!id) return;
+        const list = readBookmarks();
+        const exists = list.includes(id);
+        const next = exists ? list.filter((x) => x !== id) : [...list, id];
+        localStorage.setItem('violet-bookmarks', JSON.stringify(next));
+        syncBookmarks();
+        (window as any).__violetToast?.(
+          exists ? '已取消收藏这篇手账' : '★ 已收藏到本机手账夹',
+          exists ? 'mint' : 'violet'
+        );
+      };
+    });
+
+    // 4. 一键分享复制链接
+    document.querySelectorAll<HTMLButtonElement>('[data-post-share]').forEach((btn) => {
+      btn.onclick = async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          (window as any).__violetToast?.('✦ 文章链接已复制，快去分享吧', 'violet');
+        } catch {
+          (window as any).__violetToast?.('复制失败，请手动复制地址栏链接', 'rose');
+        }
+      };
+    });
+
+    // 5. 为正文 H2/H3 标题添加悬浮锚点复制按钮
+    prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
+      if (heading.querySelector('.heading-anchor-btn')) return;
+      const anchor = document.createElement('button');
+      anchor.type = 'button';
+      anchor.className = 'heading-anchor-btn';
+      anchor.textContent = '#';
+      anchor.title = '复制该小节链接';
+      anchor.setAttribute('aria-label', `复制「${heading.textContent || ''}」小节链接`);
+      anchor.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const hashUrl = `${window.location.origin}${window.location.pathname}#${heading.id}`;
+        window.history.replaceState(null, '', `#${heading.id}`);
+        try {
+          await navigator.clipboard.writeText(hashUrl);
+          (window as any).__violetToast?.('已复制小节定位链接 #', 'mint');
+        } catch {
+          // ignore
+        }
+      });
+      heading.appendChild(anchor);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initArticleReaderEnhancements);
+</script>

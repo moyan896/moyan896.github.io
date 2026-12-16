@@ -39,6 +39,15 @@ const tags = getTagCounts(posts);
           >
             全部文章 ({posts.length})
           </button>
+          <button
+            type="button"
+            data-filter-type="bookmarks"
+            data-filter-value="saved"
+            id="bookmark-filter-chip"
+            class="filter-chip cursor-pointer rounded-full border border-amber-400/35 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-600 transition-all duration-250 hover:border-[var(--violet-500)] dark:text-amber-300"
+          >
+            ★ 我的收藏 <span id="bookmark-filter-count" class="ml-1 font-mono opacity-80">0</span>
+          </button>
           {
             categories.map((cat) => (
               <button
@@ -96,6 +105,7 @@ const tags = getTagCounts(posts);
       posts.map((post, idx) => (
         <div
           data-post-item
+          data-post-id={post.id}
           data-category={post.data.category}
           data-tags={post.data.tags.join(',')}
           class="transition-all duration-300"
@@ -123,15 +133,33 @@ const tags = getTagCounts(posts);
     const emptyState = document.getElementById('filter-empty-state');
     if (!chips.length || !items.length) return;
 
+    const readBookmarks = (): string[] => {
+      try {
+        return JSON.parse(localStorage.getItem('violet-bookmarks') || '[]');
+      } catch {
+        return [];
+      }
+    };
+
+    const bmCountEl = document.getElementById('bookmark-filter-count');
+    const syncBookmarkCount = () => {
+      if (bmCountEl) bmCountEl.textContent = String(readBookmarks().length);
+    };
+    syncBookmarkCount();
+
     const applyFilter = (type: string, value: string, pushUrl = true) => {
       let visibleCount = 0;
+      const savedIds = new Set(readBookmarks());
+      syncBookmarkCount();
 
       items.forEach((item) => {
         const cat = item.dataset.category || '';
+        const postId = item.dataset.postId || '';
         const tags = (item.dataset.tags || '').split(',').filter(Boolean);
         let match = true;
         if (type === 'cat' && value) match = cat === value;
         else if (type === 'tag' && value) match = tags.includes(value);
+        else if (type === 'bookmarks') match = savedIds.has(postId);
 
         item.classList.toggle('hidden', !match);
         if (match) {
@@ -160,6 +188,8 @@ const tags = getTagCounts(posts);
           statusText.textContent = `专栏「${value}」共找到 ${visibleCount} 篇文章`;
         } else if (type === 'tag' && value) {
           statusText.textContent = `标签「#${value}」共找到 ${visibleCount} 篇文章`;
+        } else if (type === 'bookmarks') {
+          statusText.textContent = `本地收藏夹共收录 ${visibleCount} 篇手账（可在任意文章页点击 ★ 收藏）`;
         } else {
           statusText.textContent = `正在显示全部 ${visibleCount} 篇文章`;
         }

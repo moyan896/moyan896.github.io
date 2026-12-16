@@ -15,7 +15,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
 {
   tocItems.length > 0 && (
-    <aside class="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+    <aside data-reader-aside class="hidden lg:sticky lg:top-24 lg:block lg:self-start">
       <div class="glass-panel rounded-2xl p-5">
         <div class="mb-3 flex items-center justify-between">
           <div class="flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--text-secondary)] uppercase">

@@ -9,17 +9,30 @@ import BackToTop from '../components/BackToTop.astro';
 import SearchModal from '../components/SearchModal.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
 import ChibiMascot from '../components/ChibiMascot.astro';
+import ToastCenter from '../components/ToastCenter.astro';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  type?: 'website' | 'article';
   fullBleed?: boolean;
 }
 
-const { title, description = siteConfig.description, fullBleed = false } = Astro.props;
+const {
+  title,
+  description = siteConfig.description,
+  image = '/images/hero-violet-cat.webp',
+  type = 'website',
+  fullBleed = false,
+} = Astro.props;
 const pageTitle = title ? `${title} · ${siteConfig.title}` : siteConfig.title;
 const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, siteConfig.siteUrl).toString();
+const ogImageUrl = image.startsWith('http')
+  ? image
+  : new URL(image, siteConfig.siteUrl).toString();
 
 const isActiveNav = (href: string) => {
   if (href === '/') return currentPath === '/';
@@ -34,6 +47,19 @@ const isActiveNav = (href: string) => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="author" content={siteConfig.author} />
+    <meta name="theme-color" content="#fafbf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1318" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteConfig.title} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
 
@@ -115,9 +141,9 @@ const isActiveNav = (href: string) => {
         </div>
 
         <!-- 左侧：蜡笔紫发猫耳 Q 版头像 + 手账站点名 -->
-        <a href="/" class="group relative z-10 flex items-center gap-2.5 pl-0.5">
+        <a href="/" class="group relative z-10 flex shrink-0 items-center gap-2 pl-0.5 sm:gap-2.5">
           <span
-            class="relative flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full p-[2px] shadow-xs transition-transform duration-500 group-hover:scale-108 group-hover:rotate-6"
+            class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full p-[2px] shadow-xs transition-transform duration-500 group-hover:scale-108 group-hover:rotate-6 sm:h-9.5 sm:w-9.5"
             style="background: var(--flow-gradient);"
           >
             <img
@@ -126,9 +152,9 @@ const isActiveNav = (href: string) => {
               class="h-full w-full rounded-full bg-white object-cover"
             />
           </span>
-          <div class="leading-tight">
-            <div class="font-hand flex items-center gap-1.5 text-[15px] font-bold tracking-wide text-[var(--text-main)]">
-              <span>{siteConfig.author}</span>
+          <div class="leading-tight whitespace-nowrap">
+            <div class="font-hand flex items-center gap-1.5 text-[14px] font-bold tracking-wide text-[var(--text-main)] sm:text-[15px]">
+              <span class="whitespace-nowrap">{siteConfig.author}</span>
               <span class="hidden text-xs font-medium text-[var(--violet-500)] sm:inline">
                 · 紫罗兰小站
               </span>
@@ -207,14 +233,14 @@ const isActiveNav = (href: string) => {
             </kbd>
           </button>
 
-          <!-- 氛围星尘与物理动效开关 -->
+          <!-- 氛围星尘与物理动效开关（超窄屏收纳免挤压站点名） -->
           <button
             type="button"
             data-effects-toggle
             data-magnetic
             aria-label="开关氛围微粒与动效"
             title="氛围星尘动效开关"
-            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] hover:border-[var(--violet-500)]"
+            class="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] hover:border-[var(--violet-500)] sm:inline-flex"
           >
             <svg
               data-fx-icon-on
@@ -279,12 +305,17 @@ const isActiveNav = (href: string) => {
       <div id="mobile-menu" class="floating-dock mt-2 hidden rounded-3xl p-3 md:hidden">
         <div class="grid grid-cols-2 gap-2">
           {
-            siteConfig.nav.map((item) => (
+            siteConfig.nav.map((item, idx) => (
               <a
                 href={item.href}
                 data-mobile-nav-item
                 data-nav-href={item.href}
-                class="font-hand flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--text-secondary)] transition-all"
+                class:list={[
+                  'font-hand flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--text-secondary)] transition-all',
+                  siteConfig.nav.length % 2 === 1 && idx === siteConfig.nav.length - 1
+                    ? 'col-span-2'
+                    : '',
+                ]}
               >
                 <span>{item.label}</span>
                 <span class="font-geo text-[10px] opacity-65">{item.en}</span>
@@ -333,9 +364,10 @@ const isActiveNav = (href: string) => {
           </div>
 
           <div class="font-hand flex flex-wrap items-center justify-center gap-4 text-[13px]">
-            <a href="/rss.xml" class="transition-colors hover:text-[var(--violet-500)]">RSS 订阅</a>
+            <a href="/games" class="transition-colors hover:text-[var(--violet-500)]">游戏厅</a>
             <a href="/archive" class="transition-colors hover:text-[var(--violet-500)]">时光轴</a>
             <a href="/about" class="transition-colors hover:text-[var(--violet-500)]">角色档案</a>
+            <a href="/rss.xml" class="transition-colors hover:text-[var(--violet-500)]">RSS 订阅</a>
             <span class="font-mono text-[11px] opacity-70">© {new Date().getFullYear()} {siteConfig.author}</span>
           </div>
         </div>
@@ -346,6 +378,7 @@ const isActiveNav = (href: string) => {
     <BackToTop />
     <SearchModal />
     <ImageLightbox />
+    <ToastCenter />
 
     <!-- 全局微交互、物理引擎与跨页持久化导航栏控制器 -->
     <script>
@@ -711,6 +744,7 @@ const isActiveNav = (href: string) => {
             try {
               await navigator.clipboard.writeText(pre.innerText);
               copyBtn.textContent = '✦ 已复制';
+              (window as any).__violetToast?.('代码片段已复制到剪贴板', 'mint');
               setTimeout(() => {
                 copyBtn.textContent = '复制代码';
               }, 1600);
@@ -753,7 +787,7 @@ const isActiveNav = (href: string) => {
             !document.documentElement.classList.contains('effects-off') &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
             !target.closest(
-              'a, button, input, textarea, pre, code, [data-lightbox-src], #pull-cord-handle, #pull-cord-top-btn'
+              'a, button, input, textarea, select, pre, code, [data-lightbox-src], [data-no-fx], #pull-cord-handle, #pull-cord-top-btn'
             )
           ) {
             const ripple = document.createElement('span');
@@ -780,6 +814,8 @@ const isActiveNav = (href: string) => {
               ) {
                 return;
               }
+              const target = e.target as HTMLElement | null;
+              if (target?.closest('[data-no-fx]')) return;
               const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
               if (dist < 76) return;
               lastX = e.clientX;
@@ -800,10 +836,20 @@ const isActiveNav = (href: string) => {
         }
       }
 
+      function syncMascotVisibility() {
+        const mascot = document.getElementById('chibi-mascot');
+        if (!mascot) return;
+        const onGameTable = window.location.pathname.startsWith('/games/doudizhu');
+        mascot.classList.toggle('opacity-0', onGameTable);
+        mascot.classList.toggle('pointer-events-none', onGameTable);
+        document.documentElement.classList.remove('reader-focus');
+      }
+
       document.addEventListener('astro:page-load', () => {
         updateUptimeDays();
         syncEffectsButtonUI();
         syncActiveNavState();
+        syncMascotVisibility();
         initDockScrollMorph();
         initTiltCards();
         initMagneticElements();

@@ -95,3 +95,28 @@ export function stripMarkdown(body: string | undefined): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** 按同专栏与共同标签匹配相关推荐文章 */
+export function getRelatedPosts(
+  current: PostEntry,
+  allPosts: PostEntry[],
+  limit = 2
+): PostEntry[] {
+  const currentTags = new Set(current.data.tags);
+  return allPosts
+    .filter((p) => p.id !== current.id)
+    .map((post) => {
+      let score = 0;
+      if (post.data.category === current.data.category) score += 3;
+      for (const tag of post.data.tags) {
+        if (currentTags.has(tag)) score += 2;
+      }
+      return { post, score };
+    })
+    .sort(
+      (a, b) =>
+        b.score - a.score || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf()
+    )
+    .slice(0, limit)
+    .map((item) => item.post);
+}

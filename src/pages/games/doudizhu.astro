@@ -1,0 +1,2228 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PATTERN_GUIDE, STRATEGY_CARDS, TUTORIAL_PUZZLES, getGuideCards } from '../../lib/doudizhu/tutorials';
+import { SEAT_PROFILES } from '../../lib/doudizhu/types';
+
+const guideCardsData = PATTERN_GUIDE.map((item) => ({
+  ...item,
+  cards: getGuideCards(item.exampleCodes),
+}));
+---
+
+<BaseLayout
+  title="紫罗兰斗地主练习室"
+  description="墨言侠尘的紫罗兰小站斗地主练习室：14 种标准牌型图鉴、5 关残局互动教学、高智商 AI 模拟对打、实时记牌器与教练提示。"
+  fullBleed={true}
+>
+  <div
+    id="dd-app-root"
+    data-no-fx
+    class="mx-auto w-full max-w-[1620px] px-3 pt-1 pb-6 sm:px-6 lg:px-10"
+  >
+    <!-- 顶部模式导航与全局牌桌工具栏（右侧预留物理拉绳净空，杜绝按钮重叠） -->
+    <section class="glass-panel mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl px-4 py-3 pr-20 sm:px-6 sm:pr-28 lg:pr-32">
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href="/games"
+          class="inline-flex h-8.5 items-center gap-1 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+        >
+          ← 游戏厅
+        </a>
+
+        <!-- 三大模式切换胶囊 -->
+        <div
+          role="tablist"
+          aria-label="斗地主练习模式"
+          class="inline-flex items-center gap-1 rounded-full border border-[var(--violet-border)] bg-[var(--bg-subtle)] p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            data-dd-tab="play"
+            class="dd-tab-btn cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all sm:px-4"
+          >
+            ♠ 模拟对打
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-dd-tab="tutorial"
+            class="dd-tab-btn cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all sm:px-4"
+          >
+            ✦ 互动教学 <span id="dd-tab-lesson-badge" class="ml-0.5 font-mono text-[10px] opacity-80">0/5</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-dd-tab="guide"
+            class="dd-tab-btn cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all sm:px-4"
+          >
+            ◈ 图鉴 & 战绩
+          </button>
+        </div>
+      </div>
+
+      <!-- 右侧实用辅助开关 -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div
+          id="dd-difficulty-group"
+          class="inline-flex items-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] p-0.5"
+        >
+          <button
+            type="button"
+            data-dd-diff="practice"
+            class="dd-diff-btn cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all"
+          >
+            新手练习
+          </button>
+          <button
+            type="button"
+            data-dd-diff="standard"
+            class="dd-diff-btn cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all"
+          >
+            进阶实战
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="dd-toggle-counter"
+          title="展开或收起实时记牌器"
+          class="cursor-pointer rounded-full border border-[var(--violet-border)] bg-[var(--violet-soft)] px-3 py-1.5 text-[11px] font-bold text-[var(--violet-600)] transition-colors hover:border-[var(--violet-500)] dark:text-[var(--violet-300)]"
+        >
+          记牌器 · 开
+        </button>
+
+        <button
+          type="button"
+          id="dd-toggle-coach"
+          title="开启或关闭 AI 实时牌理建议"
+          class="cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3 py-1.5 text-[11px] font-bold text-[var(--mint-600)] transition-colors hover:border-[var(--violet-500)] dark:text-[var(--mint-300)]"
+        >
+          AI 教练 · 开
+        </button>
+
+        <button
+          type="button"
+          id="dd-toggle-sound"
+          title="开关牌桌合成音效"
+          class="cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)]"
+        >
+          ♪ 音效开
+        </button>
+
+        <button
+          type="button"
+          id="dd-restart-btn"
+          class="cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition-transform hover:-translate-y-0.5"
+          style="background: var(--flow-gradient);"
+        >
+          ↻ 重开一局
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         视图 1 & 2 共用：实战牌桌 / 5 关互动教学舞台
+         ========================================================= -->
+    <div id="dd-stage-view" class="space-y-3.5">
+      <!-- 教学关卡专属控制与引导条（仅在「互动教学」标签显示） -->
+      <section
+        id="dd-tutorial-bar"
+        class="glass-panel hidden rounded-3xl border border-[var(--violet-border)] px-4 py-3.5 sm:px-6"
+      >
+        <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                id="dd-tut-badge"
+                class="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold text-white"
+                style="background: var(--flow-gradient);"
+              >
+                第 1 关
+              </span>
+              <h2 id="dd-tut-title" class="font-display text-lg tracking-wide text-[var(--text-main)] sm:text-xl">
+                顺子压制
+              </h2>
+              <span id="dd-tut-concept" class="font-hand text-xs font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]"></span>
+            </div>
+            <p id="dd-tut-desc" class="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]"></p>
+          </div>
+
+          <!-- 5 关快速切换按钮组 -->
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5" id="dd-tut-pills">
+            {
+              TUTORIAL_PUZZLES.map((p, idx) => (
+                <button
+                  type="button"
+                  data-tut-idx={idx}
+                  class="dd-tut-pill cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] transition-all hover:border-[var(--violet-500)]"
+                >
+                  第 {p.step} 关
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div
+          id="dd-tut-feedback"
+          class="mt-2.5 flex items-center justify-between gap-3 rounded-2xl border border-[var(--mint-border)] bg-[var(--mint-soft)]/70 px-3.5 py-2 text-xs font-semibold text-[var(--text-main)]"
+        >
+          <span id="dd-tut-feedback-text">✦ 观察牌面，按提示选出正确牌型出牌！</span>
+          <button
+            type="button"
+            id="dd-tut-replay"
+            class="shrink-0 cursor-pointer rounded-full border border-[var(--violet-border)] bg-[var(--bg-elevated)] px-3 py-1 text-[11px] font-bold text-[var(--violet-600)] hover:bg-[var(--violet-soft)] dark:text-[var(--violet-300)]"
+          >
+            重练本关
+          </button>
+        </div>
+      </section>
+
+      <!-- 沉浸式紫罗兰星夜牌桌主体 -->
+      <section
+        id="dd-table-board"
+        class="dd-felt-table relative overflow-hidden rounded-[32px] border border-[var(--violet-border)] px-3 py-4 shadow-2xl select-none sm:px-6 sm:py-5"
+      >
+        <!-- 牌桌背景装饰微星盘 -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 opacity-45"
+          style="background: radial-gradient(circle, rgba(139, 92, 246, 0.16), transparent 68%);"
+        ></div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 left-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-teal-300/20"
+        ></div>
+
+        <!-- 顶栏：左侧段位积分 · 中央底牌与倍数 · 右侧实时状态 -->
+        <div class="relative z-10 mb-3 flex flex-wrap items-center justify-between gap-2.5">
+          <!-- 玩家积分与段位 -->
+          <div class="flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1.5 text-xs text-white backdrop-blur-md">
+            <span id="dd-rank-pill" class="rounded-full bg-violet-500/80 px-2 py-0.5 font-mono text-[10px] font-black">
+              B
+            </span>
+            <span class="font-hand font-semibold text-white/90">星尘</span>
+            <strong id="dd-stardust-val" class="font-mono text-sm font-black text-amber-300">1,000</strong>
+            <span id="dd-streak-badge" class="hidden rounded-full bg-amber-400/25 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+              🔥 0连胜
+            </span>
+          </div>
+
+          <!-- 中央 3 张底牌槽 + 底分倍数 -->
+          <div class="flex items-center gap-3 rounded-2xl border border-white/15 bg-black/28 px-3.5 py-1.5 backdrop-blur-md">
+            <div class="flex flex-col items-center">
+              <span class="font-mono text-[9.5px] font-bold tracking-widest text-teal-200/85 uppercase">
+                底牌 · KITTY
+              </span>
+              <div id="dd-kitty-cards" class="mt-1 flex items-center gap-1.5"></div>
+            </div>
+            <div class="h-9 w-[1px] bg-white/15"></div>
+            <div class="flex flex-col text-right font-mono text-[11px] text-white/85">
+              <span>底分 <strong id="dd-base-bid" class="text-teal-300">1</strong></span>
+              <span>倍数 <strong id="dd-multiplier" class="text-base font-black text-amber-300">×1</strong></span>
+            </div>
+          </div>
+
+          <!-- 右侧局势阶段标签 -->
+          <div class="flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1.5 text-xs text-white/90 backdrop-blur-md">
+            <span class="h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]"></span>
+            <span id="dd-phase-status" class="font-hand font-semibold">准备发牌中…</span>
+          </div>
+        </div>
+
+        <!-- 可展开实时记牌器条（大王..3 外部剩余张数） -->
+        <div
+          id="dd-counter-panel"
+          class="relative z-10 mx-auto mb-3 max-w-3xl rounded-2xl border border-white/15 bg-slate-950/48 px-2.5 py-2 backdrop-blur-md transition-all"
+        >
+          <div class="mb-1 flex items-center justify-between px-1 text-[10px] text-white/70">
+            <span class="font-semibold text-teal-200">◈ 实时记牌器（对手与队友手中剩余未出张数）</span>
+            <span class="hidden sm:inline">标金点 = 外面还剩 4 张（防暗炸）</span>
+          </div>
+          <div id="dd-counter-grid" class="grid grid-cols-15 gap-1"></div>
+        </div>
+
+        <!-- 牌桌中区：左家（上家晴空） · 中央出牌对战区 · 右家（下家枫影） -->
+        <div class="relative z-10 grid min-h-[235px] grid-cols-1 items-center gap-3 sm:min-h-[265px] md:grid-cols-[185px_minmax(0,1fr)_185px] lg:grid-cols-[220px_minmax(0,1fr)_220px]">
+          <!-- 左家：上家 晴空 (Seat 2) -->
+          <div
+            id="dd-seat-2"
+            class="dd-seat-panel flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/24 p-3 text-white backdrop-blur-md transition-all md:flex-col md:items-center md:text-center"
+          >
+            <div class="flex items-center gap-2.5 md:flex-col">
+              <div class="relative">
+                <img
+                  src={SEAT_PROFILES[2].avatar}
+                  alt={SEAT_PROFILES[2].name}
+                  class="h-12 w-12 rounded-full border-2 border-teal-300/75 object-cover shadow-md sm:h-14 sm:w-14"
+                  style={`object-position: ${SEAT_PROFILES[2].position};`}
+                />
+                <span
+                  id="dd-role-2"
+                  class="absolute -right-2 -bottom-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap text-white shadow-sm"
+                >
+                  待定
+                </span>
+              </div>
+              <div>
+                <div class="font-hand text-sm font-bold">{SEAT_PROFILES[2].name}</div>
+                <div class="text-[10.5px] text-white/65">左家 · 上家</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:mt-1">
+              <div class="flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-xs font-bold">
+                <span>🂠</span>
+                <span id="dd-count-2">17</span>
+                <span class="text-[10px] font-normal opacity-75">张</span>
+              </div>
+              <span
+                id="dd-alarm-2"
+                class="hidden animate-pulse rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white"
+              >
+                报单!
+              </span>
+            </div>
+
+            <div id="dd-bubble-2" class="min-h-[24px] text-center text-[11px] font-semibold text-teal-200"></div>
+          </div>
+
+          <!-- 中央出牌桌面区域（显示三家本轮出牌 + 大招特效横幅） -->
+          <div class="relative flex min-h-[205px] flex-col justify-between gap-2 rounded-3xl border border-white/10 bg-black/16 px-3 py-3 sm:min-h-[235px] sm:px-5">
+            <!-- 上半区：左家出牌 vs 右家出牌 -->
+            <div class="grid grid-cols-2 items-start gap-2">
+              <div class="flex min-h-[84px] flex-col items-start">
+                <span class="mb-1 text-[10px] font-semibold text-white/50">晴空出牌</span>
+                <div id="dd-played-2" class="flex flex-wrap items-center"></div>
+              </div>
+              <div class="flex min-h-[84px] flex-col items-end">
+                <span class="mb-1 text-[10px] font-semibold text-white/50">枫影出牌</span>
+                <div id="dd-played-1" class="flex flex-wrap items-center justify-end"></div>
+              </div>
+            </div>
+
+            <!-- 下半区：玩家刚打出的牌 -->
+            <div class="flex min-h-[84px] flex-col items-center justify-end">
+              <div id="dd-played-0" class="flex flex-wrap items-center justify-center"></div>
+            </div>
+
+            <!-- 中央大招特效层（炸弹 / 王炸 / 顺子 / 飞机 / 春天） -->
+            <div
+              id="dd-fx-layer"
+              class="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden"
+            ></div>
+          </div>
+
+          <!-- 右家：下家 枫影 (Seat 1) -->
+          <div
+            id="dd-seat-1"
+            class="dd-seat-panel flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/24 p-3 text-white backdrop-blur-md transition-all md:flex-col md:items-center md:text-center"
+          >
+            <div class="flex items-center gap-2.5 md:flex-col">
+              <div class="relative">
+                <img
+                  src={SEAT_PROFILES[1].avatar}
+                  alt={SEAT_PROFILES[1].name}
+                  class="h-12 w-12 rounded-full border-2 border-amber-300/75 object-cover shadow-md sm:h-14 sm:w-14"
+                  style={`object-position: ${SEAT_PROFILES[1].position};`}
+                />
+                <span
+                  id="dd-role-1"
+                  class="absolute -right-2 -bottom-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap text-white shadow-sm"
+                >
+                  待定
+                </span>
+              </div>
+              <div>
+                <div class="font-hand text-sm font-bold">{SEAT_PROFILES[1].name}</div>
+                <div class="text-[10.5px] text-white/65">右家 · 下家</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:mt-1">
+              <div class="flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-xs font-bold">
+                <span>🂠</span>
+                <span id="dd-count-1">17</span>
+                <span class="text-[10px] font-normal opacity-75">张</span>
+              </div>
+              <span
+                id="dd-alarm-1"
+                class="hidden animate-pulse rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white"
+              >
+                报单!
+              </span>
+            </div>
+
+            <div id="dd-bubble-1" class="min-h-[24px] text-center text-[11px] font-semibold text-amber-200"></div>
+          </div>
+        </div>
+
+        <!-- 实时 AI 教练牌理气泡条（开启教练且轮到玩家时自动给出思路解释） -->
+        <div
+          id="dd-coach-bar"
+          class="relative z-20 mx-auto mt-3 hidden max-w-3xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-300/35 bg-slate-950/60 px-4 py-2 text-xs text-white backdrop-blur-md"
+        >
+          <div class="flex min-w-0 flex-1 items-center gap-2">
+            <span class="shrink-0 rounded-full bg-teal-400/20 px-2 py-0.5 font-mono text-[10px] font-bold text-teal-300">
+              AI 教练
+            </span>
+            <span id="dd-coach-text" class="font-hand leading-relaxed text-white/95"></span>
+          </div>
+          <button
+            type="button"
+            id="dd-coach-apply"
+            class="shrink-0 cursor-pointer rounded-full bg-teal-400/25 px-3 py-1 text-[11px] font-bold text-teal-200 transition-colors hover:bg-teal-400/40"
+          >
+            采用建议
+          </button>
+        </div>
+
+        <!-- 玩家操作按键行 + 选中牌型实时预判 -->
+        <div class="relative z-20 mt-3 flex flex-col items-center gap-2">
+          <!-- 选中牌型实时状态胶囊 -->
+          <div id="dd-selection-preview" class="min-h-[22px] text-center text-xs font-semibold text-white/85"></div>
+
+          <!-- 叫分按钮组（仅叫分阶段轮到玩家显示） -->
+          <div id="dd-bid-controls" class="hidden flex-wrap items-center justify-center gap-2.5">
+            <button type="button" data-bid-val="0" class="dd-action-btn dd-btn-ghost">不叫</button>
+            <button type="button" data-bid-val="1" class="dd-action-btn dd-btn-mint">叫 1 分</button>
+            <button type="button" data-bid-val="2" class="dd-action-btn dd-btn-violet">叫 2 分</button>
+            <button type="button" data-bid-val="3" class="dd-action-btn dd-btn-amber">👑 叫 3 分抢地主</button>
+          </div>
+
+          <!-- 出牌按钮组（仅出牌阶段轮到玩家显示） -->
+          <div id="dd-play-controls" class="hidden flex-wrap items-center justify-center gap-2.5">
+            <button type="button" id="dd-btn-pass" class="dd-action-btn dd-btn-ghost">
+              不出 <kbd class="ml-1 hidden font-mono text-[10px] opacity-65 sm:inline">P</kbd>
+            </button>
+            <button type="button" id="dd-btn-clear" class="dd-action-btn dd-btn-ghost">
+              重选 <kbd class="ml-1 hidden font-mono text-[10px] opacity-65 sm:inline">Esc</kbd>
+            </button>
+            <button type="button" id="dd-btn-hint" class="dd-action-btn dd-btn-mint">
+              ✦ 提示 <kbd class="ml-1 hidden font-mono text-[10px] opacity-75 sm:inline">H</kbd>
+            </button>
+            <button type="button" id="dd-btn-play" class="dd-action-btn dd-btn-primary">
+              ♠ 出牌 <kbd class="ml-1 hidden font-mono text-[10px] opacity-80 sm:inline">Space</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- 底部玩家席位与丝滑划选扑克牌手牌区 -->
+        <div class="relative z-20 mt-4 pt-2">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-white/85">
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <img
+                  src={SEAT_PROFILES[0].avatar}
+                  alt={SEAT_PROFILES[0].name}
+                  class="h-10 w-10 rounded-full border-2 border-violet-300 bg-white object-cover shadow-md"
+                />
+                <span
+                  id="dd-role-0"
+                  class="absolute -right-2 -bottom-1 rounded-full bg-violet-600 px-1.5 py-0.5 text-[9.5px] font-black whitespace-nowrap text-white"
+                >
+                  待定
+                </span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-hand text-sm font-bold text-white">{SEAT_PROFILES[0].name}</span>
+                  <span class="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[11px] font-bold text-teal-200">
+                    剩 <strong id="dd-count-0">17</strong> 张
+                  </span>
+                </div>
+                <div class="text-[11px] text-white/60">
+                  支持单击选牌、按住横向丝滑划牌多选，右键手牌区一键取消
+                </div>
+              </div>
+            </div>
+
+            <div id="dd-bubble-0" class="text-xs font-semibold text-violet-200"></div>
+          </div>
+
+          <!-- 手牌扇形容器（内层 mx-auto w-max 居中，宽屏全展开、窄屏左起完整无裁切） -->
+          <div
+            id="dd-player-hand"
+            class="relative w-full overflow-x-auto px-2 pt-7 pb-2 sm:pt-8"
+            style="touch-action: pan-x;"
+          ></div>
+        </div>
+
+        <!-- 终局结算毛玻璃浮层 -->
+        <div
+          id="dd-gameover-modal"
+          class="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-slate-950/68 p-4 opacity-0 backdrop-blur-md transition-opacity duration-300"
+        >
+          <div class="w-full max-w-lg rounded-[28px] border border-violet-300/40 bg-slate-900/92 p-6 text-center text-white shadow-2xl">
+            <div id="dd-go-badge" class="inline-block rounded-full px-3.5 py-1 font-mono text-xs font-black"></div>
+            <h3 id="dd-go-title" class="font-display mt-3 text-3xl tracking-wide sm:text-4xl"></h3>
+            <p id="dd-go-subtitle" class="font-hand mt-2 text-sm text-white/80"></p>
+
+            <!-- 倍数与积分结算卡片 -->
+            <div class="mt-5 grid grid-cols-3 gap-2.5 rounded-2xl border border-white/12 bg-white/6 p-3.5 text-xs">
+              <div>
+                <div class="text-white/55">最终倍数</div>
+                <div id="dd-go-mult" class="font-mono mt-1 text-lg font-black text-amber-300">×1</div>
+              </div>
+              <div>
+                <div class="text-white/55">星尘变动</div>
+                <div id="dd-go-delta" class="font-mono mt-1 text-lg font-black text-teal-300">+0</div>
+              </div>
+              <div>
+                <div class="text-white/55">当前星尘</div>
+                <div id="dd-go-total" class="font-mono mt-1 text-lg font-black text-violet-300">1,000</div>
+              </div>
+            </div>
+
+            <!-- 对手剩余底牌明牌复盘 -->
+            <div id="dd-go-reveal" class="mt-4 space-y-2 rounded-2xl border border-white/10 bg-black/25 p-3 text-left text-xs"></div>
+
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                id="dd-go-primary-btn"
+                class="cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white shadow-lg transition-transform hover:-translate-y-0.5"
+                style="background: var(--flow-gradient);"
+              >
+                再来一局 ✦
+              </button>
+              <button
+                type="button"
+                id="dd-go-secondary-btn"
+                class="cursor-pointer rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              >
+                关闭复盘看牌桌
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         视图 3：14 牌型图鉴、心法教程与本机战绩复盘
+         ========================================================= -->
+    <div id="dd-guide-view" class="hidden space-y-8">
+      <!-- 战绩总览仪表盘 -->
+      <section class="glass-panel rounded-[30px] p-6 sm:p-8">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+              ✦ PLAYER CAREER · 本机战绩档案
+            </div>
+            <h2 class="font-display mt-1 text-2xl tracking-wide text-[var(--text-main)] sm:text-3xl">
+              紫罗兰牌技成长记录
+            </h2>
+          </div>
+          <button
+            type="button"
+            id="dd-reset-stats-btn"
+            class="cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-rose-400 hover:text-rose-500"
+          >
+            重置本机战绩
+          </button>
+        </div>
+
+        <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          <div class="rounded-2xl border border-[var(--violet-border)] bg-[var(--violet-soft)]/50 p-4">
+            <div class="text-xs text-[var(--text-muted)]">当前段位</div>
+            <div id="dd-stat-rank" class="font-hand mt-1 text-xl font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+              星尘见习牌手
+            </div>
+          </div>
+          <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] p-4">
+            <div class="text-xs text-[var(--text-muted)]">星尘积分</div>
+            <div id="dd-stat-dust" class="font-mono mt-1 text-2xl font-black text-[var(--text-main)]">1,000</div>
+          </div>
+          <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] p-4">
+            <div class="text-xs text-[var(--text-muted)]">对局胜率</div>
+            <div id="dd-stat-rate" class="font-mono mt-1 text-2xl font-black text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+              0%
+            </div>
+          </div>
+          <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] p-4">
+            <div class="text-xs text-[var(--text-muted)]">最佳连胜 / 最高倍数</div>
+            <div id="dd-stat-best" class="font-mono mt-1 text-xl font-black text-amber-500">0连 / ×1</div>
+          </div>
+          <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] p-4">
+            <div class="text-xs text-[var(--text-muted)]">教学通关</div>
+            <div id="dd-stat-lessons" class="font-mono mt-1 text-2xl font-black text-[var(--violet-500)]">0 / 5</div>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <div class="mb-2 text-xs font-bold text-[var(--text-muted)]">最近对局记录</div>
+          <div id="dd-history-list" class="grid gap-2 sm:grid-cols-2"></div>
+        </div>
+      </section>
+
+      <!-- 4 大核心进阶心法 -->
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div class="font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+              ✦ MASTER STRATEGY
+            </div>
+            <h2 class="font-display text-2xl tracking-wide text-[var(--text-main)] sm:text-3xl">
+              新手速成 · 四大实战心法
+            </h2>
+          </div>
+          <button
+            type="button"
+            data-jump-tutorial
+            class="cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold text-white"
+            style="background: var(--flow-gradient);"
+          >
+            立刻进牌桌实操 5 关特训 →
+          </button>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          {
+            STRATEGY_CARDS.map((card) => (
+              <div class="glass-panel rounded-3xl p-5 sm:p-6">
+                <span class="inline-block rounded-full bg-[var(--violet-soft)] px-3 py-0.5 font-mono text-[10.5px] font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                  {card.badge}
+                </span>
+                <h3 class="font-hand mt-2.5 text-lg font-bold text-[var(--text-main)]">{card.title}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13.5px]">
+                  {card.body}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 完整牌型可视化图鉴（附真实迷你扑克牌面） -->
+      <section class="space-y-4">
+        <div>
+          <div class="font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+            ✦ COMPLETE PATTERN ATLAS
+          </div>
+          <h2 class="font-display text-2xl tracking-wide text-[var(--text-main)] sm:text-3xl">
+            斗地主全牌型图鉴与压制法则
+          </h2>
+          <p class="mt-1 text-xs text-[var(--text-secondary)]">
+            点数大小：大王 &gt; 小王 &gt; 2 &gt; A &gt; K &gt; Q &gt; J &gt; 10 &gt; 9 &gt; 8 &gt; 7 &gt; 6 &gt; 5 &gt; 4 &gt; 3。王炸无敌，炸弹压一切普通牌型。
+          </p>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {
+            guideCardsData.map((g) => (
+              <div class="glass-panel flex flex-col justify-between gap-3 rounded-3xl p-5">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-hand text-base font-bold text-[var(--text-main)]">{g.name}</h3>
+                    <span
+                      class:list={[
+                        'rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold',
+                        g.tier === 'power'
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                          : g.tier === 'combo'
+                            ? 'bg-[var(--violet-soft)] text-[var(--violet-600)] dark:text-[var(--violet-300)]'
+                            : 'bg-[var(--mint-soft)] text-[var(--mint-600)] dark:text-[var(--mint-300)]',
+                      ]}
+                    >
+                      {g.tier === 'power' ? '王牌翻倍' : g.tier === 'combo' ? '组合清牌' : '基础牌型'}
+                    </span>
+                  </div>
+
+                  <!-- 可视化迷你扑克示例 -->
+                  <div class="flex flex-wrap items-center py-1 pl-2">
+                    {g.cards.map((c) => (
+                      <span
+                        class:list={[
+                          '-ml-2 inline-flex h-14 w-10 flex-col items-start justify-between rounded-lg border bg-white p-1 shadow-sm',
+                          c.rank === 17
+                            ? 'border-amber-400 bg-gradient-to-b from-amber-50 to-white text-rose-600'
+                            : c.rank === 16
+                              ? 'border-violet-400 bg-gradient-to-b from-violet-50 to-white text-violet-700'
+                              : c.isRed
+                                ? 'border-slate-200 text-rose-600'
+                                : 'border-slate-200 text-slate-800',
+                        ]}
+                      >
+                        <span class="font-geo text-[11px] leading-none font-black">{c.label}</span>
+                        <span class="self-end text-xs leading-none opacity-80">{c.suitSymbol}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  <p class="text-xs leading-relaxed text-[var(--text-secondary)]">{g.rule}</p>
+                </div>
+
+                <div class="rounded-xl border border-[var(--mint-border)] bg-[var(--mint-soft)]/50 px-3 py-2 text-[11.5px] font-medium text-[var(--text-main)]">
+                  ✦ 实战口诀：{g.tip}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* 紫罗兰星夜定制高级牌桌桌布（日间清透翡翠紫，夜间深邃星夜紫靛） */
+  .dd-felt-table {
+    background:
+      radial-gradient(ellipse 85% 65% at 50% 42%, rgba(16, 128, 118, 0.92) 0%, rgba(25, 58, 86, 0.95) 56%, rgba(37, 25, 76, 0.98) 100%);
+    box-shadow:
+      0 26px 65px -20px rgba(76, 29, 149, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 0 80px rgba(15, 23, 42, 0.36);
+  }
+
+  html.dark .dd-felt-table {
+    background:
+      radial-gradient(ellipse 85% 65% at 50% 42%, rgba(18, 72, 82, 0.94) 0%, rgba(20, 32, 56, 0.97) 56%, rgba(26, 16, 52, 0.99) 100%);
+    box-shadow:
+      0 28px 70px -18px rgba(0, 0, 0, 0.8),
+      0 0 42px -12px rgba(167, 139, 250, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* 当前思考中牌手高亮光圈 */
+  .dd-seat-active {
+    border-color: rgba(196, 181, 253, 0.85) !important;
+    background: rgba(139, 92, 246, 0.28) !important;
+    box-shadow: 0 0 24px -4px rgba(167, 139, 250, 0.65);
+  }
+
+  /* 记牌器 15 列极简栅格 */
+  .grid-cols-15 {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+  }
+
+  @media (max-width: 639px) {
+    .grid-cols-15 {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+
+  /* 精致扑克手牌样式 */
+  .dd-hand-card {
+    position: relative;
+    flex-shrink: 0;
+    width: 64px;
+    height: 98px;
+    margin-left: -28px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(203, 213, 225, 0.92);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow:
+      -3px 4px 12px -4px rgba(15, 23, 42, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 140ms ease,
+      border-color 140ms ease;
+    will-change: transform;
+  }
+
+  .dd-hand-card:first-child {
+    margin-left: 0;
+  }
+
+  .dd-hand-fan.is-hand-tight .dd-hand-card {
+    margin-left: -34px;
+  }
+
+  .dd-hand-fan.is-hand-tight .dd-hand-card:first-child {
+    margin-left: 0;
+  }
+
+  @media (min-width: 640px) {
+    .dd-hand-card {
+      width: 80px;
+      height: 120px;
+      margin-left: -34px;
+      border-radius: 14px;
+    }
+    .dd-hand-fan.is-hand-tight .dd-hand-card {
+      margin-left: -40px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dd-hand-card {
+      width: 88px;
+      height: 130px;
+      margin-left: -36px;
+    }
+    .dd-hand-fan.is-hand-tight .dd-hand-card {
+      margin-left: -40px;
+    }
+  }
+
+  .dd-hand-card:hover {
+    transform: translateY(-7px);
+  }
+
+  .dd-hand-card.is-selected {
+    transform: translateY(-22px) !important;
+    border-color: #a78bfa;
+    box-shadow:
+      0 14px 26px -6px rgba(139, 92, 246, 0.65),
+      0 0 0 2px rgba(167, 139, 250, 0.88);
+  }
+
+  .dd-hand-card.is-drag-hover:not(.is-selected) {
+    transform: translateY(-11px);
+    border-color: #2dd4bf;
+    box-shadow: 0 10px 20px -6px rgba(45, 212, 191, 0.55);
+  }
+
+  .dd-hand-card.is-joker-big {
+    background: linear-gradient(180deg, #fffbeb 0%, #fff1f2 100%);
+    border-color: #fbbf24;
+  }
+
+  .dd-hand-card.is-joker-small {
+    background: linear-gradient(180deg, #f5f3ff 0%, #eef2ff 100%);
+    border-color: #a78bfa;
+  }
+
+  /* 桌面出牌卡样式 */
+  .dd-played-card {
+    position: relative;
+    flex-shrink: 0;
+    width: 48px;
+    height: 70px;
+    margin-left: -20px;
+    border-radius: 9px;
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.5);
+  }
+
+  .dd-played-card:first-child {
+    margin-left: 0;
+  }
+
+  @media (min-width: 640px) {
+    .dd-played-card {
+      width: 58px;
+      height: 84px;
+      margin-left: -24px;
+      border-radius: 10px;
+    }
+  }
+
+  /* 操作按键统一质感 */
+  .dd-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.58rem 1.25rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .dd-action-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .dd-action-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+  }
+
+  .dd-action-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .dd-btn-primary {
+    color: #fff;
+    background: linear-gradient(118deg, #2dd4bf 0%, #8b5cf6 52%, #c084fc 100%);
+    box-shadow: 0 10px 24px -8px rgba(139, 92, 246, 0.72);
+  }
+
+  .dd-btn-mint {
+    color: #ccfbf1;
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    background: rgba(13, 148, 136, 0.35);
+    backdrop-filter: blur(8px);
+  }
+
+  .dd-btn-violet {
+    color: #ede9fe;
+    border: 1px solid rgba(167, 139, 250, 0.5);
+    background: rgba(109, 40, 217, 0.44);
+    backdrop-filter: blur(8px);
+  }
+
+  .dd-btn-amber {
+    color: #fff;
+    background: linear-gradient(118deg, #f59e0b 0%, #ec4899 100%);
+    box-shadow: 0 10px 24px -8px rgba(245, 158, 11, 0.65);
+  }
+
+  .dd-btn-ghost {
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(8px);
+  }
+</style>
+
+<script>
+  import { chooseBestMove, evaluateBid, nextSeat } from '../../lib/doudizhu/ai';
+  import {
+    analyzePattern,
+    buildCardsFromCodes,
+    canBeat,
+    computeRemainingCards,
+    createDeck,
+    findBeatingMoves,
+    shuffleDeck,
+    sortCards,
+  } from '../../lib/doudizhu/rules';
+  import { isSoundMuted, playGameSound, setSoundMuted } from '../../lib/doudizhu/sound';
+  import {
+    getRankTitle,
+    loadPlayerStats,
+    markLessonCompleted,
+    recordMatchResult,
+    savePlayerStats,
+  } from '../../lib/doudizhu/storage';
+  import { TUTORIAL_PUZZLES } from '../../lib/doudizhu/tutorials';
+  import {
+    RANK_LABELS,
+    SEAT_PROFILES,
+    type Card,
+    type Difficulty,
+    type GamePhase,
+    type Pattern,
+    type Seat,
+    type TutorialPuzzle,
+  } from '../../lib/doudizhu/types';
+
+  type ActiveTab = 'play' | 'tutorial' | 'guide';
+
+  function initDouDizhuStudio() {
+    const root = document.getElementById('dd-app-root');
+    if (!root) return;
+
+    // 清理上一实例可能遗留的计时器与监听
+    (window as any).__ddCleanup?.();
+
+    const timers = new Set<number>();
+    const schedule = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+      return id;
+    };
+    const clearAllTimers = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+    };
+
+    // 核心对局状态
+    let activeTab: ActiveTab = 'play';
+    let difficulty: Difficulty = 'practice';
+    let showCounter = true;
+    let coachEnabled = true;
+
+    let phase: GamePhase = 'idle';
+    let hands: Record<Seat, Card[]> = { 0: [], 1: [], 2: [] };
+    let kitty: Card[] = [];
+    let kittyRevealed = false;
+
+    let landlordSeat: Seat = 0;
+    let currentTurn: Seat = 0;
+    let bidStartSeat: Seat = 0;
+    let bidCount = 0;
+    let highestBid = 0;
+    let highestBidder: Seat | null = null;
+    let reDealAttempts = 0;
+
+    let multiplier = 1;
+    let tablePattern: Pattern | null = null;
+    let lastPlaySeat: Seat | null = null;
+    let passStreak = 0;
+    let playedHistory: Card[] = [];
+    let seatPlayedView: Record<Seat, { cards: Card[]; passed: boolean; label: string }> = {
+      0: { cards: [], passed: false, label: '' },
+      1: { cards: [], passed: false, label: '' },
+      2: { cards: [], passed: false, label: '' },
+    };
+    let seatBubbles: Record<Seat, string> = { 0: '', 1: '', 2: '' };
+
+    let landlordPlayCount = 0;
+    let farmerPlayCount = 0;
+
+    // 选牌与提示状态
+    let selectedIds = new Set<number>();
+    let hintList: Pattern[] = [];
+    let hintCursor = 0;
+    let currentCoachMove: { cards: Card[]; bid?: number; reason: string } | null = null;
+
+    // 教学关卡状态
+    let tutorialIndex = 0;
+    let activePuzzle: TutorialPuzzle | null = null;
+    let tutorialFirstMoveDone = false;
+
+    // 划牌选牌指针状态
+    let isDragging = false;
+    let dragStartIdx = -1;
+    let dragEndIdx = -1;
+
+    // DOM 引用
+    const elStageView = document.getElementById('dd-stage-view')!;
+    const elGuideView = document.getElementById('dd-guide-view')!;
+    const elTutorialBar = document.getElementById('dd-tutorial-bar')!;
+    const elTableBoard = document.getElementById('dd-table-board')!;
+    const elKitty = document.getElementById('dd-kitty-cards')!;
+    const elBaseBid = document.getElementById('dd-base-bid')!;
+    const elMultiplier = document.getElementById('dd-multiplier')!;
+    const elPhaseStatus = document.getElementById('dd-phase-status')!;
+    const elCounterPanel = document.getElementById('dd-counter-panel')!;
+    const elCounterGrid = document.getElementById('dd-counter-grid')!;
+    const elFxLayer = document.getElementById('dd-fx-layer')!;
+    const elCoachBar = document.getElementById('dd-coach-bar')!;
+    const elCoachText = document.getElementById('dd-coach-text')!;
+    const elCoachApply = document.getElementById('dd-coach-apply') as HTMLButtonElement;
+    const elSelPreview = document.getElementById('dd-selection-preview')!;
+    const elBidControls = document.getElementById('dd-bid-controls')!;
+    const elPlayControls = document.getElementById('dd-play-controls')!;
+    const elPlayerHand = document.getElementById('dd-player-hand')!;
+    const elBtnPass = document.getElementById('dd-btn-pass') as HTMLButtonElement;
+    const elBtnClear = document.getElementById('dd-btn-clear') as HTMLButtonElement;
+    const elBtnHint = document.getElementById('dd-btn-hint') as HTMLButtonElement;
+    const elBtnPlay = document.getElementById('dd-btn-play') as HTMLButtonElement;
+    const elGameover = document.getElementById('dd-gameover-modal')!;
+
+    // ---------------- 工具渲染函数 ----------------
+    function toast(msg: string, tone: 'violet' | 'mint' | 'amber' | 'rose' = 'violet') {
+      (window as any).__violetToast?.(msg, tone);
+    }
+
+    function cardColorClass(card: Card): string {
+      if (card.rank === 17) return 'text-rose-600';
+      if (card.rank === 16) return 'text-violet-700';
+      return card.isRed ? 'text-rose-600' : 'text-slate-800';
+    }
+
+    function renderHandCardHtml(card: Card, idx: number, selected: boolean, dragHover: boolean): string {
+      const jokerClass =
+        card.rank === 17 ? 'is-joker-big' : card.rank === 16 ? 'is-joker-small' : '';
+      const isJoker = card.rank >= 16;
+      return `
+        <div
+          data-card-id="${card.id}"
+          data-card-idx="${idx}"
+          class="dd-hand-card ${jokerClass} ${selected ? 'is-selected' : ''} ${dragHover ? 'is-drag-hover' : ''} ${cardColorClass(card)}"
+          style="z-index: ${idx + 1};"
+        >
+          <div class="flex flex-col items-start px-1.5 pt-1.5 leading-none sm:px-2 sm:pt-2">
+            <span class="font-geo ${isJoker ? 'text-[11px] sm:text-xs' : 'text-base sm:text-xl'} font-black tracking-tight">${card.label}</span>
+            <span class="mt-0.5 text-xs sm:text-sm">${card.suitSymbol}</span>
+          </div>
+          <div class="pointer-events-none absolute right-2 bottom-2 text-2xl opacity-85 sm:text-3xl">
+            ${isJoker ? (card.rank === 17 ? '👑' : '✦') : card.suitSymbol}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlayedCardHtml(card: Card, idx: number): string {
+      const isJoker = card.rank >= 16;
+      const jokerBg =
+        card.rank === 17
+          ? 'border-amber-400 bg-gradient-to-b from-amber-50 to-rose-50'
+          : card.rank === 16
+            ? 'border-violet-400 bg-gradient-to-b from-violet-50 to-indigo-50'
+            : '';
+      return `
+        <div
+          class="dd-played-card dd-play-anim ${jokerBg} ${cardColorClass(card)}"
+          style="animation-delay: ${Math.min(idx * 24, 160)}ms; z-index: ${idx + 1};"
+        >
+          <div class="flex flex-col items-start px-1 pt-1 leading-none sm:px-1.5">
+            <span class="font-geo ${isJoker ? 'text-[9.5px] sm:text-[10.5px]' : 'text-xs sm:text-sm'} font-black">${card.label}</span>
+            <span class="text-[10px] sm:text-xs">${card.suitSymbol}</span>
+          </div>
+          <div class="pointer-events-none absolute right-1 bottom-1 text-base opacity-80 sm:text-lg">
+            ${isJoker ? (card.rank === 17 ? '👑' : '✦') : card.suitSymbol}
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerTableFx(text: string, tone: 'violet' | 'amber' | 'mint', shake = false) {
+      if (shake) {
+        elTableBoard.classList.remove('dd-shake');
+        void elTableBoard.offsetWidth;
+        elTableBoard.classList.add('dd-shake');
+      }
+
+      const styles = {
+        amber: 'from-amber-400 via-rose-500 to-fuchsia-500 border-amber-200/70',
+        violet: 'from-teal-400 via-violet-500 to-fuchsia-500 border-violet-200/70',
+        mint: 'from-emerald-400 via-teal-400 to-cyan-400 border-teal-200/70',
+      }[tone];
+
+      const banner = document.createElement('div');
+      banner.className = `dd-fx-banner rounded-full border-2 bg-gradient-to-r px-7 py-2.5 font-display text-2xl tracking-wider text-white shadow-2xl sm:text-3xl ${styles}`;
+      banner.textContent = text;
+      elFxLayer.innerHTML = '';
+      elFxLayer.appendChild(banner);
+      schedule(() => {
+        if (banner.parentElement === elFxLayer) banner.remove();
+      }, 1300);
+    }
+
+    // ---------------- UI 同步 ----------------
+    function syncTopControls() {
+      document.querySelectorAll<HTMLButtonElement>('.dd-tab-btn').forEach((btn) => {
+        const active = btn.dataset.ddTab === activeTab;
+        btn.classList.toggle('bg-[var(--violet-500)]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-[var(--text-secondary)]', !active);
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('.dd-diff-btn').forEach((btn) => {
+        const active = btn.dataset.ddDiff === difficulty;
+        btn.classList.toggle('bg-[var(--violet-soft)]', active);
+        btn.classList.toggle('text-[var(--violet-600)]', active);
+        btn.classList.toggle('dark:text-[var(--violet-300)]', active);
+        btn.classList.toggle('text-[var(--text-muted)]', !active);
+      });
+
+      const diffGroup = document.getElementById('dd-difficulty-group');
+      diffGroup?.classList.toggle('hidden', activeTab !== 'play');
+      diffGroup?.classList.toggle('inline-flex', activeTab === 'play');
+
+      const counterBtn = document.getElementById('dd-toggle-counter');
+      if (counterBtn) counterBtn.textContent = `记牌器 · ${showCounter ? '开' : '关'}`;
+      elCounterPanel.classList.toggle('hidden', !showCounter || activeTab === 'tutorial');
+
+      const coachBtn = document.getElementById('dd-toggle-coach');
+      if (coachBtn) coachBtn.textContent = `AI 教练 · ${coachEnabled ? '开' : '关'}`;
+
+      const soundBtn = document.getElementById('dd-toggle-sound');
+      if (soundBtn) soundBtn.textContent = isSoundMuted() ? '🔇 静音' : '♪ 音效开';
+
+      elStageView.classList.toggle('hidden', activeTab === 'guide');
+      elGuideView.classList.toggle('hidden', activeTab !== 'guide');
+      elTutorialBar.classList.toggle('hidden', activeTab !== 'tutorial');
+
+      const stats = loadPlayerStats();
+      const rank = getRankTitle(stats.stardust);
+      const badge = document.getElementById('dd-tab-lesson-badge');
+      if (badge) badge.textContent = `${stats.completedLessons.length}/${TUTORIAL_PUZZLES.length}`;
+      const rankPill = document.getElementById('dd-rank-pill');
+      if (rankPill) rankPill.textContent = rank.badge;
+      const dustVal = document.getElementById('dd-stardust-val');
+      if (dustVal) dustVal.textContent = stats.stardust.toLocaleString('zh-CN');
+      const streakBadge = document.getElementById('dd-streak-badge');
+      if (streakBadge) {
+        streakBadge.classList.toggle('hidden', stats.streak < 2);
+        streakBadge.textContent = `🔥 ${stats.streak}连胜`;
+      }
+
+      // 同步教学关卡小药丸通关标识
+      document.querySelectorAll<HTMLButtonElement>('.dd-tut-pill').forEach((pill) => {
+        const idx = Number(pill.dataset.tutIdx || 0);
+        const p = TUTORIAL_PUZZLES[idx];
+        const cleared = stats.completedLessons.includes(p.id);
+        const isCur = idx === tutorialIndex;
+        pill.textContent = cleared ? `✓ 第 ${p.step} 关` : `第 ${p.step} 关`;
+        pill.classList.toggle('border-[var(--violet-500)]', isCur);
+        pill.classList.toggle('bg-[var(--violet-soft)]', isCur);
+        pill.classList.toggle('text-[var(--violet-600)]', isCur);
+        pill.classList.toggle('dark:text-[var(--violet-300)]', isCur);
+      });
+    }
+
+    function renderGuideStats() {
+      const stats = loadPlayerStats();
+      const rank = getRankTitle(stats.stardust);
+      const rate = stats.totalGames > 0 ? Math.round((stats.wins / stats.totalGames) * 100) : 0;
+
+      const setTxt = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('dd-stat-rank', `${rank.name} · ${rank.badge}`);
+      setTxt('dd-stat-dust', stats.stardust.toLocaleString('zh-CN'));
+      setTxt('dd-stat-rate', stats.totalGames > 0 ? `${rate}% (${stats.wins}/${stats.totalGames})` : '尚无对局');
+      setTxt('dd-stat-best', `${stats.bestStreak}连 / ×${stats.bestMultiplier}`);
+      setTxt('dd-stat-lessons', `${stats.completedLessons.length} / ${TUTORIAL_PUZZLES.length}`);
+
+      const listEl = document.getElementById('dd-history-list');
+      if (!listEl) return;
+      if (stats.history.length === 0) {
+        listEl.innerHTML =
+          '<div class="col-span-full rounded-2xl border border-dashed border-[var(--mint-border)] p-4 text-center text-xs text-[var(--text-muted)]">还没有模拟对打记录，回到「模拟对打」开启第一局吧 ✦</div>';
+        return;
+      }
+
+      listEl.innerHTML = stats.history
+        .map((rec) => {
+          const dt = new Date(rec.timestamp);
+          const timeStr = `${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          return `
+            <div class="flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="rounded-full px-2 py-0.5 font-bold ${rec.won ? 'bg-teal-500/15 text-teal-600 dark:text-teal-300' : 'bg-rose-500/15 text-rose-500'}">
+                  ${rec.won ? '胜' : '负'}
+                </span>
+                <span class="font-semibold text-[var(--text-main)]">${rec.role === 'landlord' ? '👑 地主' : '🌿 农民'}</span>
+                <span class="font-mono text-[11px] text-[var(--text-muted)]">×${rec.multiplier}${rec.spring ? ' 春天' : ''}</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono">
+                <span class="${rec.scoreDelta >= 0 ? 'text-teal-600 dark:text-teal-300' : 'text-rose-500'} font-bold">
+                  ${rec.scoreDelta >= 0 ? '+' : ''}${rec.scoreDelta}
+                </span>
+                <span class="text-[10.5px] text-[var(--text-muted)]">${timeStr}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderKitty() {
+      if (activeTab === 'tutorial') {
+        elKitty.innerHTML =
+          '<span class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-violet-200">残局特训局</span>';
+        return;
+      }
+      if (!kittyRevealed) {
+        elKitty.innerHTML = [0, 1, 2]
+          .map(
+            () =>
+              '<span class="flex h-8 w-6 items-center justify-center rounded-md border border-violet-300/45 bg-gradient-to-br from-violet-700 to-teal-700 text-[10px] text-white/80 shadow-xs">✦</span>'
+          )
+          .join('');
+        return;
+      }
+      elKitty.innerHTML = kitty
+        .map(
+          (c) =>
+            `<span class="flex h-9 w-7 flex-col items-center justify-center rounded-md border border-slate-200 bg-white leading-none shadow-sm ${cardColorClass(c)}"><strong class="font-geo text-[10.5px] font-black">${c.label}</strong><span class="text-[9px]">${c.suitSymbol}</span></span>`
+        )
+        .join('');
+    }
+
+    function renderCardCounter() {
+      if (!showCounter || activeTab === 'tutorial') return;
+      const counts = computeRemainingCards(hands[0], playedHistory);
+      const ranks = [17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3];
+      elCounterGrid.innerHTML = ranks
+        .map((r) => {
+          const cnt = counts[r] || 0;
+          const shortName = r === 17 ? '大' : r === 16 ? '小' : RANK_LABELS[r];
+          const isZero = cnt === 0;
+          const isBombRisk = cnt === 4;
+          const isHigh = r >= 15 && cnt > 0;
+          return `
+            <div class="relative flex flex-col items-center rounded-lg border px-0.5 py-1 text-center font-mono ${
+              isZero
+                ? 'border-white/5 bg-white/3 opacity-35'
+                : isBombRisk
+                  ? 'border-amber-400/50 bg-amber-400/14'
+                  : isHigh
+                    ? 'border-violet-400/40 bg-violet-500/18'
+                    : 'border-white/12 bg-white/8'
+            }">
+              ${isBombRisk ? '<span class="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-amber-400"></span>' : ''}
+              <span class="text-[10px] font-bold ${r === 17 ? 'text-rose-300' : r === 16 ? 'text-violet-300' : 'text-white/85'}">${shortName}</span>
+              <span class="text-[11px] font-black ${isZero ? 'text-white/40' : isBombRisk ? 'text-amber-300' : 'text-teal-300'}">${cnt}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderSeatsAndTable() {
+      elBaseBid.textContent = String(Math.max(1, highestBid));
+      elMultiplier.textContent = `×${multiplier}`;
+      renderKitty();
+      renderCardCounter();
+
+      ([0, 1, 2] as Seat[]).forEach((s) => {
+        const countEl = document.getElementById(`dd-count-${s}`);
+        if (countEl) countEl.textContent = String(hands[s].length);
+
+        const roleEl = document.getElementById(`dd-role-${s}`);
+        if (roleEl) {
+          if (phase === 'bidding') {
+            roleEl.textContent = '叫分';
+            roleEl.className =
+              'absolute -right-2 -bottom-1 rounded-full bg-slate-700 px-1.5 py-0.5 text-[9.5px] font-black whitespace-nowrap text-white';
+          } else {
+            const isLL = s === landlordSeat;
+            roleEl.textContent = isLL ? '👑 地主' : '🌿 农民';
+            roleEl.className = isLL
+              ? 'absolute -right-2 -bottom-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-1.5 py-0.5 text-[9.5px] font-black whitespace-nowrap text-white shadow-sm'
+              : 'absolute -right-2 -bottom-1 rounded-full bg-teal-600 px-1.5 py-0.5 text-[9.5px] font-black whitespace-nowrap text-white shadow-sm';
+          }
+        }
+
+        const alarmEl = document.getElementById(`dd-alarm-${s}`);
+        if (alarmEl) {
+          const n = hands[s].length;
+          const showAlarm = phase === 'playing' && n > 0 && n <= 2;
+          alarmEl.classList.toggle('hidden', !showAlarm);
+          if (showAlarm) alarmEl.textContent = n === 1 ? '报单!' : '报双!';
+        }
+
+        const seatPanel = document.getElementById(`dd-seat-${s}`);
+        if (seatPanel) {
+          seatPanel.classList.toggle(
+            'dd-seat-active',
+            (phase === 'bidding' || phase === 'playing') && currentTurn === s
+          );
+        }
+
+        const bubbleEl = document.getElementById(`dd-bubble-${s}`);
+        if (bubbleEl) bubbleEl.textContent = seatBubbles[s];
+
+        const playedEl = document.getElementById(`dd-played-${s}`);
+        if (playedEl) {
+          const pv = seatPlayedView[s];
+          if (pv.cards.length > 0) {
+            playedEl.innerHTML = `<div class="flex flex-col ${s === 1 ? 'items-end' : s === 2 ? 'items-start' : 'items-center'} gap-1"><div class="flex items-center pl-4">${pv.cards.map((c, i) => renderPlayedCardHtml(c, i)).join('')}</div><span class="rounded-full bg-black/35 px-2 py-0.5 text-[10px] font-bold text-teal-200">${pv.label}</span></div>`;
+          } else if (pv.passed) {
+            playedEl.innerHTML =
+              '<span class="dd-play-anim rounded-full border border-white/15 bg-black/35 px-3.5 py-1 font-hand text-xs font-bold text-white/75">不出</span>';
+          } else {
+            playedEl.innerHTML = '';
+          }
+        }
+      });
+    }
+
+    function getSelectedCards(): Card[] {
+      return sortCards(hands[0].filter((c) => selectedIds.has(c.id)));
+    }
+
+    function getEffectiveTarget(): Pattern | null {
+      if (lastPlaySeat === 0 || passStreak >= 2) return null;
+      return tablePattern;
+    }
+
+    function renderPlayerHand() {
+      const myHand = hands[0];
+      const tightCls = myHand.length >= 17 ? 'is-hand-tight' : '';
+      elPlayerHand.innerHTML = `<div class="dd-hand-fan ${tightCls} mx-auto flex min-h-[104px] w-max items-end px-2 sm:min-h-[132px]">${myHand
+        .map((c, idx) => renderHandCardHtml(c, idx, selectedIds.has(c.id), false))
+        .join('')}</div>`;
+
+      updatePlayerActionState();
+    }
+
+    /** 零重绘原位更新选中弹起状态，保证每张牌都有 60fps 弹簧平滑上浮动画 */
+    function syncHandSelectionClasses() {
+      const low = isDragging ? Math.min(dragStartIdx, dragEndIdx) : -1;
+      const high = isDragging ? Math.max(dragStartIdx, dragEndIdx) : -1;
+      elPlayerHand.querySelectorAll<HTMLElement>('[data-card-id]').forEach((node) => {
+        const id = Number(node.dataset.cardId);
+        const idx = Number(node.dataset.cardIdx);
+        node.classList.toggle('is-selected', selectedIds.has(id));
+        node.classList.toggle('is-drag-hover', isDragging && idx >= low && idx <= high);
+      });
+      updatePlayerActionState();
+    }
+
+    function updatePlayerActionState() {
+      const isPlayerBid = phase === 'bidding' && currentTurn === 0;
+      const isPlayerPlay = phase === 'playing' && currentTurn === 0;
+
+      elBidControls.classList.toggle('hidden', !isPlayerBid);
+      elBidControls.classList.toggle('flex', isPlayerBid);
+      elPlayControls.classList.toggle('hidden', !isPlayerPlay);
+      elPlayControls.classList.toggle('flex', isPlayerPlay);
+
+      if (isPlayerBid) {
+        elBidControls.querySelectorAll<HTMLButtonElement>('[data-bid-val]').forEach((btn) => {
+          const v = Number(btn.dataset.bidVal || 0);
+          btn.disabled = v > 0 && v <= highestBid;
+        });
+        elSelPreview.innerHTML =
+          '<span class="text-teal-200">轮到你叫分！看看手牌大牌与手数决定是否抢地主</span>';
+        return;
+      }
+
+      if (!isPlayerPlay) {
+        elSelPreview.textContent = '';
+        elCoachBar.classList.add('hidden');
+        return;
+      }
+
+      const target = getEffectiveTarget();
+      const chosen = getSelectedCards();
+      const pat = analyzePattern(chosen, target);
+      const valid = Boolean(pat && canBeat(pat, target));
+
+      elBtnPass.disabled = target === null;
+      elBtnClear.disabled = chosen.length === 0;
+      elBtnPlay.disabled = !valid;
+
+      if (chosen.length === 0) {
+        elSelPreview.innerHTML = target
+          ? `<span class="text-white/75">需压制 <strong class="text-amber-300">${target.label}</strong> · 点击或横划选牌，或按「提示」</span>`
+          : '<span class="text-teal-200">✦ 轮到你自由先手出牌，点击或横划选中任意合法牌型</span>';
+      } else if (valid && pat) {
+        elSelPreview.innerHTML = `<span class="rounded-full bg-teal-400/20 px-3 py-0.5 text-teal-200">✓ 已选：<strong>${pat.label}</strong>（可出牌）</span>`;
+      } else if (pat) {
+        elSelPreview.innerHTML = `<span class="rounded-full bg-rose-500/25 px-3 py-0.5 text-rose-200">✕ 「${pat.label}」无法压过桌面的「${target?.label}」</span>`;
+      } else {
+        elSelPreview.innerHTML =
+          '<span class="rounded-full bg-amber-500/20 px-3 py-0.5 text-amber-200">✕ 当前所选不符合斗地主合法牌型</span>';
+      }
+    }
+
+    function updateCoachBar() {
+      const showNow =
+        coachEnabled &&
+        ((phase === 'bidding' && currentTurn === 0) ||
+          (phase === 'playing' && currentTurn === 0 && activeTab === 'play'));
+
+      if (!showNow) {
+        elCoachBar.classList.add('hidden');
+        elCoachBar.classList.remove('flex');
+        currentCoachMove = null;
+        return;
+      }
+
+      if (phase === 'bidding') {
+        const adv = evaluateBid(hands[0], highestBid);
+        currentCoachMove = { cards: [], bid: adv.bid, reason: adv.reason };
+        elCoachText.textContent = `推荐「${adv.bid === 0 ? '不叫' : `叫 ${adv.bid} 分`}」—— ${adv.reason}`;
+        elCoachApply.textContent = adv.bid === 0 ? '采用：不叫' : `采用：叫 ${adv.bid} 分`;
+      } else {
+        const target = getEffectiveTarget();
+        const decision = chooseBestMove({
+          hand: hands[0],
+          seat: 0,
+          landlordSeat,
+          target,
+          lastPlaySeat,
+          handCounts: { 0: hands[0].length, 1: hands[1].length, 2: hands[2].length },
+          difficulty: 'standard',
+        });
+        currentCoachMove = { cards: decision.cards, reason: decision.reason };
+        elCoachText.textContent = decision.pattern
+          ? `推荐出「${decision.pattern.label}」—— ${decision.reason}`
+          : `推荐「不出」—— ${decision.reason}`;
+        elCoachApply.textContent = decision.pattern ? '帮我选中推荐牌' : '采用：不出';
+      }
+
+      elCoachBar.classList.remove('hidden');
+      elCoachBar.classList.add('flex');
+    }
+
+    // ---------------- 游戏流程：模拟对打 ----------------
+    function startMatch() {
+      clearAllTimers();
+      hideGameoverModal();
+      activePuzzle = null;
+      tutorialFirstMoveDone = false;
+
+      const shuffled = shuffleDeck(createDeck());
+      hands = {
+        0: sortCards(shuffled.slice(0, 17)),
+        1: sortCards(shuffled.slice(17, 34)),
+        2: sortCards(shuffled.slice(34, 51)),
+      };
+      kitty = sortCards(shuffled.slice(51, 54));
+      kittyRevealed = false;
+
+      phase = 'bidding';
+      bidStartSeat = difficulty === 'practice' && Math.random() < 0.65 ? 0 : ((Math.floor(Math.random() * 3)) as Seat);
+      currentTurn = bidStartSeat;
+      bidCount = 0;
+      highestBid = 0;
+      highestBidder = null;
+
+      multiplier = 1;
+      tablePattern = null;
+      lastPlaySeat = null;
+      passStreak = 0;
+      playedHistory = [];
+      landlordPlayCount = 0;
+      farmerPlayCount = 0;
+      selectedIds.clear();
+      hintList = [];
+      hintCursor = 0;
+
+      seatPlayedView = {
+        0: { cards: [], passed: false, label: '' },
+        1: { cards: [], passed: false, label: '' },
+        2: { cards: [], passed: false, label: '' },
+      };
+      seatBubbles = { 0: '', 1: '', 2: '' };
+
+      playGameSound('deal');
+      elPhaseStatus.textContent = '叫分阶段 · 争夺地主';
+      renderSeatsAndTable();
+      renderPlayerHand();
+      syncTopControls();
+      advanceBiddingTurn();
+    }
+
+    function advanceBiddingTurn() {
+      if (phase !== 'bidding') return;
+      renderSeatsAndTable();
+      updatePlayerActionState();
+      updateCoachBar();
+
+      if (currentTurn === 0) {
+        elPhaseStatus.textContent = '轮到你叫分';
+        return;
+      }
+
+      elPhaseStatus.textContent = `${SEAT_PROFILES[currentTurn].name} 正在思考叫分…`;
+      schedule(() => {
+        const adv = evaluateBid(hands[currentTurn], highestBid);
+        handleBidAction(currentTurn, adv.bid);
+      }, 620);
+    }
+
+    function handleBidAction(seat: Seat, bid: 0 | 1 | 2 | 3) {
+      if (phase !== 'bidding' || seat !== currentTurn) return;
+
+      if (bid > highestBid) {
+        highestBid = bid;
+        highestBidder = seat;
+        seatBubbles[seat] = bid === 3 ? '👑 叫 3 分！' : `叫 ${bid} 分`;
+        playGameSound('bid');
+      } else {
+        seatBubbles[seat] = '不叫';
+        playGameSound('pass');
+      }
+
+      bidCount += 1;
+
+      if (highestBid === 3 || bidCount >= 3) {
+        if (highestBidder === null) {
+          reDealAttempts += 1;
+          if (reDealAttempts < 3) {
+            toast('三家都不叫，自动重新发牌 ✦', 'mint');
+            schedule(startMatch, 750);
+            return;
+          }
+          highestBid = 1;
+          highestBidder = bidStartSeat;
+        }
+        reDealAttempts = 0;
+        finalizeLandlord(highestBidder);
+        return;
+      }
+
+      currentTurn = nextSeat(seat);
+      advanceBiddingTurn();
+    }
+
+    function finalizeLandlord(ll: Seat) {
+      landlordSeat = ll;
+      kittyRevealed = true;
+      hands[ll] = sortCards([...hands[ll], ...kitty]);
+      phase = 'playing';
+      currentTurn = ll;
+      tablePattern = null;
+      lastPlaySeat = null;
+      passStreak = 0;
+
+      seatBubbles = { 0: '', 1: '', 2: '' };
+      seatBubbles[ll] = '👑 我是地主！底牌收下啦';
+
+      playGameSound('combo');
+      triggerTableFx(`${SEAT_PROFILES[ll].name} 成为地主！`, 'violet');
+      elPhaseStatus.textContent = `${SEAT_PROFILES[ll].name}（地主）先手出牌`;
+
+      renderSeatsAndTable();
+      renderPlayerHand();
+      advancePlayingTurn();
+    }
+
+    // ---------------- 游戏流程：5 关互动教学 ----------------
+    function startTutorialLesson(idx: number) {
+      clearAllTimers();
+      hideGameoverModal();
+      tutorialIndex = Math.max(0, Math.min(TUTORIAL_PUZZLES.length - 1, idx));
+      const puzzle = TUTORIAL_PUZZLES[tutorialIndex];
+      activePuzzle = puzzle;
+      tutorialFirstMoveDone = false;
+
+      hands = {
+        0: buildCardsFromCodes(puzzle.playerCards),
+        1: buildCardsFromCodes(puzzle.rightCards),
+        2: buildCardsFromCodes(puzzle.leftCards),
+      };
+      kitty = [];
+      kittyRevealed = true;
+      landlordSeat = puzzle.landlordSeat;
+      phase = 'playing';
+      currentTurn = 0;
+      highestBid = 2;
+      multiplier = 1;
+      playedHistory = [];
+      landlordPlayCount = 1;
+      farmerPlayCount = 1;
+      selectedIds.clear();
+      hintList = [];
+      hintCursor = 0;
+
+      seatPlayedView = {
+        0: { cards: [], passed: false, label: '' },
+        1: { cards: [], passed: false, label: '' },
+        2: { cards: [], passed: false, label: '' },
+      };
+      seatBubbles = { 0: '', 1: '', 2: '' };
+
+      if (puzzle.tableCards && puzzle.tableCards.length > 0 && puzzle.tableSeat !== undefined) {
+        const tCards = buildCardsFromCodes(puzzle.tableCards);
+        const tPat = analyzePattern(tCards, null)!;
+        tablePattern = tPat;
+        lastPlaySeat = puzzle.tableSeat;
+        passStreak = 0;
+        seatPlayedView[puzzle.tableSeat] = {
+          cards: tPat.cards,
+          passed: false,
+          label: tPat.label,
+        };
+        seatBubbles[puzzle.tableSeat] = `出牌：${tPat.label}`;
+      } else {
+        tablePattern = null;
+        lastPlaySeat = null;
+        passStreak = 0;
+      }
+
+      // 更新教学引导条
+      const badge = document.getElementById('dd-tut-badge');
+      const title = document.getElementById('dd-tut-title');
+      const concept = document.getElementById('dd-tut-concept');
+      const desc = document.getElementById('dd-tut-desc');
+      const fb = document.getElementById('dd-tut-feedback-text');
+      if (badge) badge.textContent = `第 ${puzzle.step} / ${TUTORIAL_PUZZLES.length} 关 · ${puzzle.badge}`;
+      if (title) title.textContent = puzzle.title;
+      if (concept) concept.textContent = `核心要点：${puzzle.concept}`;
+      if (desc) desc.textContent = puzzle.description;
+      if (fb) fb.textContent = `✦ 目标提示：${puzzle.goalHint}`;
+
+      elPhaseStatus.textContent = `特训第 ${puzzle.step} 关 · 轮到你出牌`;
+      playGameSound('deal');
+      syncTopControls();
+      renderSeatsAndTable();
+      renderPlayerHand();
+      updateCoachBar();
+    }
+
+    // ---------------- 出牌与轮转核心 ----------------
+    function advancePlayingTurn() {
+      if (phase !== 'playing') return;
+
+      // 如果回到上一轮最大出牌者自己或两家均过，清空桌面开启新一轮自由先手
+      if (lastPlaySeat === currentTurn || passStreak >= 2) {
+        tablePattern = null;
+        lastPlaySeat = null;
+        passStreak = 0;
+        seatPlayedView = {
+          0: { cards: [], passed: false, label: '' },
+          1: { cards: [], passed: false, label: '' },
+          2: { cards: [], passed: false, label: '' },
+        };
+      }
+
+      hintList = [];
+      hintCursor = 0;
+      renderSeatsAndTable();
+      updatePlayerActionState();
+      updateCoachBar();
+
+      if (currentTurn === 0) {
+        elPhaseStatus.textContent = tablePattern ? '轮到你压牌（或不出）' : '轮到你自由先手出牌';
+        return;
+      }
+
+      elPhaseStatus.textContent = `${SEAT_PROFILES[currentTurn].name} 思考中…`;
+      schedule(() => {
+        const decision = chooseBestMove({
+          hand: hands[currentTurn],
+          seat: currentTurn,
+          landlordSeat,
+          target: tablePattern,
+          lastPlaySeat,
+          handCounts: { 0: hands[0].length, 1: hands[1].length, 2: hands[2].length },
+          difficulty: activeTab === 'tutorial' ? 'standard' : difficulty,
+        });
+        executeMove(currentTurn, decision.cards, decision.pattern);
+      }, 680);
+    }
+
+    function executeMove(seat: Seat, cards: Card[], pattern: Pattern | null) {
+      if (phase !== 'playing' || seat !== currentTurn) return;
+
+      // 教学模式第一步关键考点实时校验
+      if (activeTab === 'tutorial' && seat === 0 && activePuzzle && !tutorialFirstMoveDone && activePuzzle.checkFirstMove) {
+        const check = activePuzzle.checkFirstMove(cards, pattern);
+        const fb = document.getElementById('dd-tut-feedback-text');
+        if (!check.ok) {
+          playGameSound('pass');
+          if (fb) fb.textContent = `💡 教练提醒：${check.feedback}`;
+          toast(check.feedback, 'amber');
+          return;
+        }
+        tutorialFirstMoveDone = true;
+        if (fb) fb.textContent = `✓ 做得漂亮！${check.feedback}`;
+        toast(check.feedback, 'mint');
+      }
+
+      if (cards.length === 0 || !pattern) {
+        // 不出 / 过牌
+        passStreak += 1;
+        seatPlayedView[seat] = { cards: [], passed: true, label: '' };
+        seatBubbles[seat] = '要不起 / 不出';
+        playGameSound('pass');
+      } else {
+        // 合法出牌
+        const ids = new Set(cards.map((c) => c.id));
+        hands[seat] = hands[seat].filter((c) => !ids.has(c.id));
+        playedHistory.push(...cards);
+        tablePattern = pattern;
+        lastPlaySeat = seat;
+        passStreak = 0;
+
+        if (seat === landlordSeat) landlordPlayCount += 1;
+        else farmerPlayCount += 1;
+
+        seatPlayedView[seat] = { cards: pattern.cards, passed: false, label: pattern.label };
+        seatBubbles[seat] = pattern.label;
+
+        if (seat === 0) selectedIds.clear();
+
+        // 音效与牌型特效
+        if (pattern.type === 'rocket') {
+          multiplier *= 2;
+          playGameSound('bomb');
+          triggerTableFx('🚀 王炸！！倍数 ×2', 'amber', true);
+        } else if (pattern.type === 'bomb') {
+          multiplier *= 2;
+          playGameSound('bomb');
+          triggerTableFx(`💣 炸弹！倍数 ×2`, 'amber', true);
+        } else if (pattern.type.startsWith('airplane')) {
+          playGameSound('combo');
+          triggerTableFx('✈ 飞机起飞！', 'violet');
+        } else if (pattern.type === 'straight') {
+          playGameSound('combo');
+          triggerTableFx('✦ 顺子！', 'mint');
+        } else if (pattern.type === 'double_straight') {
+          playGameSound('combo');
+          triggerTableFx('✦ 连对！', 'violet');
+        } else {
+          playGameSound('play');
+        }
+
+        // 检查胜负
+        if (hands[seat].length === 0) {
+          finishMatch(seat);
+          return;
+        }
+      }
+
+      if (seat === 0) {
+        renderPlayerHand();
+      } else {
+        syncHandSelectionClasses();
+      }
+      currentTurn = nextSeat(seat);
+      advancePlayingTurn();
+    }
+
+    function finishMatch(winnerSeat: Seat) {
+      clearAllTimers();
+      phase = 'gameover';
+
+      const landlordWon = winnerSeat === landlordSeat;
+      const playerIsLandlord = landlordSeat === 0;
+      const playerWon = (landlordWon && playerIsLandlord) || (!landlordWon && !playerIsLandlord);
+
+      // 春天 / 反春天判定（仅模拟对打）
+      let springLabel = '';
+      if (activeTab === 'play') {
+        if (landlordWon && farmerPlayCount === 0) {
+          multiplier *= 2;
+          springLabel = '春天 ×2';
+        } else if (!landlordWon && landlordPlayCount <= 1) {
+          multiplier *= 2;
+          springLabel = '反春天 ×2';
+        }
+      }
+
+      playGameSound(playerWon ? 'win' : 'lose');
+      if (springLabel) triggerTableFx(`🌸 ${springLabel}！`, 'amber', true);
+
+      renderSeatsAndTable();
+      renderPlayerHand();
+      elCoachBar.classList.add('hidden');
+
+      // 计算星尘与保存战绩
+      const baseUnit = Math.max(1, highestBid) * 30;
+      let scoreDelta = 0;
+      let updatedStats = loadPlayerStats();
+
+      if (activeTab === 'tutorial' && activePuzzle) {
+        if (playerWon) {
+          const res = markLessonCompleted(activePuzzle.id);
+          updatedStats = res.stats;
+          scoreDelta = res.isFirstClear ? 120 : 0;
+        }
+      } else {
+        const roleFactor = playerIsLandlord ? 2 : 1;
+        scoreDelta = baseUnit * multiplier * roleFactor * (playerWon ? 1 : -1);
+        updatedStats = recordMatchResult({
+          won: playerWon,
+          role: playerIsLandlord ? 'landlord' : 'farmer',
+          multiplier,
+          scoreDelta,
+          spring: Boolean(springLabel),
+          difficulty,
+        });
+      }
+
+      syncTopControls();
+      renderGuideStats();
+      showGameoverModal(winnerSeat, playerWon, scoreDelta, updatedStats.stardust, springLabel);
+    }
+
+    function showGameoverModal(
+      winnerSeat: Seat,
+      playerWon: boolean,
+      scoreDelta: number,
+      totalDust: number,
+      springLabel: string
+    ) {
+      const badge = document.getElementById('dd-go-badge')!;
+      const title = document.getElementById('dd-go-title')!;
+      const sub = document.getElementById('dd-go-subtitle')!;
+      const multEl = document.getElementById('dd-go-mult')!;
+      const deltaEl = document.getElementById('dd-go-delta')!;
+      const totalEl = document.getElementById('dd-go-total')!;
+      const revealEl = document.getElementById('dd-go-reveal')!;
+      const primaryBtn = document.getElementById('dd-go-primary-btn')!;
+
+      if (activeTab === 'tutorial' && activePuzzle) {
+        badge.textContent = playerWon ? `✦ 第 ${activePuzzle.step} 关特训通关` : '再试一次吧';
+        badge.className = `inline-block rounded-full px-3.5 py-1 font-mono text-xs font-black ${
+          playerWon ? 'bg-teal-400/25 text-teal-200' : 'bg-rose-500/25 text-rose-200'
+        }`;
+        title.textContent = playerWon ? '残局通关！漂亮 ✦' : '差一点点，重新挑战';
+        sub.textContent = playerWon
+          ? activePuzzle.successNote
+          : '刚才的出牌顺序让对手抓住了空档，点下方重新练习本关吧！';
+        primaryBtn.textContent =
+          playerWon && tutorialIndex < TUTORIAL_PUZZLES.length - 1
+            ? `进入第 ${tutorialIndex + 2} 关 →`
+            : playerWon
+              ? '♠ 进实战牌桌大显身手 →'
+              : '↻ 重练本关';
+      } else {
+        badge.textContent = `${landlordSeat === 0 ? '👑 你是地主' : '🌿 你是农民'}${springLabel ? ` · ${springLabel}` : ''}`;
+        badge.className = `inline-block rounded-full px-3.5 py-1 font-mono text-xs font-black ${
+          playerWon ? 'bg-teal-400/25 text-teal-200' : 'bg-rose-500/25 text-rose-200'
+        }`;
+        title.textContent = playerWon ? '大获全胜！✦' : '虽败犹荣，再来一盘';
+        sub.textContent = `${SEAT_PROFILES[winnerSeat].name} 率先出完所有手牌，${
+          winnerSeat === landlordSeat ? '地主阵营' : '农民阵营'
+        }赢得本局！`;
+        primaryBtn.textContent = '↻ 再来一局';
+      }
+
+      multEl.textContent = `×${multiplier}`;
+      deltaEl.textContent = `${scoreDelta >= 0 ? '+' : ''}${scoreDelta}`;
+      deltaEl.className = `font-mono mt-1 text-lg font-black ${scoreDelta >= 0 ? 'text-teal-300' : 'text-rose-400'}`;
+      totalEl.textContent = totalDust.toLocaleString('zh-CN');
+
+      // 摊牌复盘：显示另外两家剩余手牌
+      const rows = ([2, 1] as Seat[])
+        .map((s) => {
+          const cardsText =
+            hands[s].length === 0
+              ? '<span class="text-teal-300 font-bold">已全部出完 ★</span>'
+              : hands[s]
+                  .map(
+                    (c) =>
+                      `<span class="inline-block rounded bg-white/12 px-1.5 py-0.5 font-mono text-[11px] ${c.isRed ? 'text-rose-300' : 'text-white/90'}">${c.label}${c.suitSymbol}</span>`
+                  )
+                  .join(' ');
+          return `<div class="flex flex-wrap items-center gap-1.5"><span class="w-16 shrink-0 font-bold text-white/80">${SEAT_PROFILES[s].name}：</span><div class="flex flex-wrap gap-1">${cardsText}</div></div>`;
+        })
+        .join('');
+      revealEl.innerHTML = `<div class="mb-1 font-mono text-[10px] tracking-wider text-white/50 uppercase">明牌复盘 · REMAINING HANDS</div>${rows}`;
+
+      elGameover.classList.remove('pointer-events-none', 'opacity-0');
+      elGameover.classList.add('opacity-100');
+    }
+
+    function hideGameoverModal() {
+      elGameover.classList.add('pointer-events-none', 'opacity-0');
+      elGameover.classList.remove('opacity-100');
+    }
+
+    // ---------------- 交互操作绑定 ----------------
+    function switchTab(tab: ActiveTab) {
+      activeTab = tab;
+      syncTopControls();
+      if (tab === 'play') {
+        if (phase === 'idle' || activePuzzle !== null) {
+          startMatch();
+        } else {
+          renderSeatsAndTable();
+          renderPlayerHand();
+          updateCoachBar();
+        }
+      } else if (tab === 'tutorial') {
+        startTutorialLesson(tutorialIndex);
+      } else {
+        clearAllTimers();
+        renderGuideStats();
+      }
+    }
+
+    function triggerHintCycle() {
+      if (phase !== 'playing' || currentTurn !== 0) return;
+      const target = getEffectiveTarget();
+
+      // 教学关：优先提示关卡关键动作
+      if (activeTab === 'tutorial' && activePuzzle && !tutorialFirstMoveDone) {
+        toast(activePuzzle.goalHint, 'violet');
+      }
+
+      if (hintList.length === 0) {
+        const optimal = chooseBestMove({
+          hand: hands[0],
+          seat: 0,
+          landlordSeat,
+          target,
+          lastPlaySeat,
+          handCounts: { 0: hands[0].length, 1: hands[1].length, 2: hands[2].length },
+          difficulty: 'standard',
+        });
+        const allMoves = findBeatingMoves(hands[0], target);
+        if (optimal.pattern) {
+          hintList = [
+            optimal.pattern,
+            ...allMoves.filter(
+              (m) => m.cards.map((c) => c.id).join(',') !== optimal.pattern!.cards.map((c) => c.id).join(',')
+            ),
+          ];
+        } else {
+          hintList = allMoves;
+        }
+        hintCursor = 0;
+      }
+
+      if (hintList.length === 0) {
+        selectedIds.clear();
+        syncHandSelectionClasses();
+        toast('当前没有能压过桌面的牌，请点击「不出」', 'amber');
+        return;
+      }
+
+      const pick = hintList[hintCursor % hintList.length];
+      hintCursor += 1;
+      selectedIds = new Set(pick.cards.map((c) => c.id));
+      playGameSound('select');
+      syncHandSelectionClasses();
+    }
+
+    // 1. 顶部标签 / 难度 / 开关按钮
+    root.querySelectorAll<HTMLButtonElement>('.dd-tab-btn').forEach((btn) => {
+      btn.onclick = () => switchTab((btn.dataset.ddTab as ActiveTab) || 'play');
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.dd-diff-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const nextDiff = (btn.dataset.ddDiff as Difficulty) || 'practice';
+        if (nextDiff === difficulty) return;
+        difficulty = nextDiff;
+        syncTopControls();
+        toast(
+          difficulty === 'practice' ? '已切换「新手练习」模式（轻松上手）' : '已切换「进阶实战」模式（AI 默契配合）',
+          'violet'
+        );
+        startMatch();
+      };
+    });
+
+    document.getElementById('dd-toggle-counter')!.onclick = () => {
+      showCounter = !showCounter;
+      syncTopControls();
+      renderCardCounter();
+    };
+
+    document.getElementById('dd-toggle-coach')!.onclick = () => {
+      coachEnabled = !coachEnabled;
+      syncTopControls();
+      updateCoachBar();
+      toast(coachEnabled ? 'AI 实时教练已开启' : '已隐藏 AI 教练条', 'mint');
+    };
+
+    document.getElementById('dd-toggle-sound')!.onclick = () => {
+      const nextMuted = !isSoundMuted();
+      setSoundMuted(nextMuted);
+      syncTopControls();
+      if (!nextMuted) playGameSound('select');
+    };
+
+    document.getElementById('dd-restart-btn')!.onclick = () => {
+      if (activeTab === 'tutorial') startTutorialLesson(tutorialIndex);
+      else {
+        activeTab = 'play';
+        startMatch();
+      }
+    };
+
+    // 2. 教学切换与按钮
+    root.querySelectorAll<HTMLButtonElement>('.dd-tut-pill').forEach((pill) => {
+      pill.onclick = () => startTutorialLesson(Number(pill.dataset.tutIdx || 0));
+    });
+    document.getElementById('dd-tut-replay')!.onclick = () => startTutorialLesson(tutorialIndex);
+    root.querySelectorAll<HTMLButtonElement>('[data-jump-tutorial]').forEach((btn) => {
+      btn.onclick = () => switchTab('tutorial');
+    });
+
+    // 3. 叫分与出牌控制
+    elBidControls.querySelectorAll<HTMLButtonElement>('[data-bid-val]').forEach((btn) => {
+      btn.onclick = () => handleBidAction(0, Number(btn.dataset.bidVal || 0) as 0 | 1 | 2 | 3);
+    });
+
+    elBtnPass.onclick = () => {
+      if (phase !== 'playing' || currentTurn !== 0 || getEffectiveTarget() === null) return;
+      selectedIds.clear();
+      executeMove(0, [], null);
+    };
+
+    elBtnClear.onclick = () => {
+      selectedIds.clear();
+      playGameSound('select');
+      syncHandSelectionClasses();
+    };
+
+    elBtnHint.onclick = triggerHintCycle;
+
+    elBtnPlay.onclick = () => {
+      if (phase !== 'playing' || currentTurn !== 0) return;
+      const chosen = getSelectedCards();
+      const target = getEffectiveTarget();
+      const pat = analyzePattern(chosen, target);
+      if (!pat || !canBeat(pat, target)) {
+        toast('选中的牌型不合法或压不过桌面牌哦', 'amber');
+        return;
+      }
+      executeMove(0, chosen, pat);
+    };
+
+    elCoachApply.onclick = () => {
+      if (!currentCoachMove) return;
+      if (phase === 'bidding' && currentCoachMove.bid !== undefined) {
+        handleBidAction(0, currentCoachMove.bid as 0 | 1 | 2 | 3);
+      } else if (phase === 'playing') {
+        if (currentCoachMove.cards.length === 0) {
+          selectedIds.clear();
+          executeMove(0, [], null);
+        } else {
+          selectedIds = new Set(currentCoachMove.cards.map((c) => c.id));
+          playGameSound('select');
+          syncHandSelectionClasses();
+        }
+      }
+    };
+
+    // 4. 终局浮层按钮 & 重置战绩
+    document.getElementById('dd-go-primary-btn')!.onclick = () => {
+      if (activeTab === 'tutorial') {
+        const stats = loadPlayerStats();
+        const clearedCurrent = activePuzzle && stats.completedLessons.includes(activePuzzle.id);
+        if (clearedCurrent && tutorialIndex < TUTORIAL_PUZZLES.length - 1) {
+          startTutorialLesson(tutorialIndex + 1);
+        } else if (clearedCurrent) {
+          switchTab('play');
+          startMatch();
+        } else {
+          startTutorialLesson(tutorialIndex);
+        }
+      } else {
+        startMatch();
+      }
+    };
+
+    document.getElementById('dd-go-secondary-btn')!.onclick = hideGameoverModal;
+
+    let resetArmed = false;
+    const resetBtn = document.getElementById('dd-reset-stats-btn')!;
+    resetBtn.onclick = () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.textContent = '再点一次确认清空';
+        toast('再次点击即可清空本机星尘积分与历史战绩', 'amber');
+        schedule(() => {
+          resetArmed = false;
+          resetBtn.textContent = '重置本机战绩';
+        }, 3500);
+        return;
+      }
+      resetArmed = false;
+      resetBtn.textContent = '重置本机战绩';
+      savePlayerStats({
+        stardust: 1000,
+        totalGames: 0,
+        wins: 0,
+        streak: 0,
+        bestStreak: 0,
+        bestMultiplier: 1,
+        completedLessons: [],
+        history: [],
+      });
+      syncTopControls();
+      renderGuideStats();
+      toast('已重置本机战绩与教学进度', 'mint');
+    };
+
+    // 5. 丝滑点击 + 横向划牌选牌（零重绘 60fps 划选高亮，兼容鼠键与触屏）
+    const syncDragHoverClasses = () => {
+      const low = isDragging ? Math.min(dragStartIdx, dragEndIdx) : -1;
+      const high = isDragging ? Math.max(dragStartIdx, dragEndIdx) : -1;
+      elPlayerHand.querySelectorAll<HTMLElement>('[data-card-idx]').forEach((node) => {
+        const idx = Number(node.dataset.cardIdx);
+        node.classList.toggle('is-drag-hover', isDragging && idx >= low && idx <= high);
+      });
+    };
+
+    const onHandPointerDown = (e: PointerEvent) => {
+      if (e.button === 2) return;
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-card-idx]');
+      if (!target) return;
+      e.preventDefault();
+      isDragging = true;
+      dragStartIdx = Number(target.dataset.cardIdx);
+      dragEndIdx = dragStartIdx;
+      syncDragHoverClasses();
+    };
+
+    const onHandPointerMove = (e: PointerEvent) => {
+      if (!isDragging) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-card-idx]');
+      if (!el) return;
+      const idx = Number(el.dataset.cardIdx);
+      if (idx !== dragEndIdx) {
+        dragEndIdx = idx;
+        syncDragHoverClasses();
+      }
+    };
+
+    const finishDragSelect = () => {
+      if (!isDragging) return;
+      const low = Math.min(dragStartIdx, dragEndIdx);
+      const high = Math.max(dragStartIdx, dragEndIdx);
+      isDragging = false;
+      dragStartIdx = -1;
+      dragEndIdx = -1;
+
+      if (low >= 0 && high < hands[0].length) {
+        const rangeCards = hands[0].slice(low, high + 1);
+        if (rangeCards.length === 1) {
+          const id = rangeCards[0].id;
+          if (selectedIds.has(id)) selectedIds.delete(id);
+          else selectedIds.add(id);
+        } else {
+          // 若划过区间中不全是已选，则批量选中；若已全选，则批量取消
+          const allSelected = rangeCards.every((c) => selectedIds.has(c.id));
+          for (const c of rangeCards) {
+            if (allSelected) selectedIds.delete(c.id);
+            else selectedIds.add(c.id);
+          }
+        }
+        playGameSound('select');
+      }
+      syncHandSelectionClasses();
+    };
+
+    const onHandContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      if (selectedIds.size > 0) {
+        selectedIds.clear();
+        playGameSound('select');
+        syncHandSelectionClasses();
+      }
+    };
+
+    elPlayerHand.addEventListener('pointerdown', onHandPointerDown);
+    window.addEventListener('pointermove', onHandPointerMove);
+    window.addEventListener('pointerup', finishDragSelect);
+    window.addEventListener('pointercancel', finishDragSelect);
+    elPlayerHand.addEventListener('contextmenu', onHandContextMenu);
+
+    // 6. 键盘快捷键（Space 出牌 / H 提示 / P 不出 / Esc 重选）
+    const onKeyDown = (e: KeyboardEvent) => {
+      const searchModal = document.getElementById('search-modal');
+      if (searchModal && !searchModal.classList.contains('opacity-0')) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (activeTab === 'guide' || phase !== 'playing' || currentTurn !== 0) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!elBtnPlay.disabled) elBtnPlay.click();
+      } else if (e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        triggerHintCycle();
+      } else if (e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        if (!elBtnPass.disabled) elBtnPass.click();
+      } else if (e.key === 'Escape' && selectedIds.size > 0) {
+        selectedIds.clear();
+        syncHandSelectionClasses();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    // 注册切页自动清理函数，确保 Astro View Transitions 零泄漏
+    const cleanup = () => {
+      clearAllTimers();
+      window.removeEventListener('pointermove', onHandPointerMove);
+      window.removeEventListener('pointerup', finishDragSelect);
+      window.removeEventListener('pointercancel', finishDragSelect);
+      document.removeEventListener('keydown', onKeyDown);
+      (window as any).__ddCleanup = null;
+    };
+    (window as any).__ddCleanup = cleanup;
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
+
+    // 根据 URL 参数决定初始进入哪个标签页（?tab=tutorial / ?tab=guide / 默认 play）
+    const params = new URLSearchParams(window.location.search);
+    const initTab = params.get('tab');
+    if (initTab === 'tutorial') {
+      switchTab('tutorial');
+    } else if (initTab === 'guide') {
+      switchTab('guide');
+    } else {
+      switchTab('play');
+    }
+  }
+
+  document.addEventListener('astro:page-load', initDouDizhuStudio);
+</script>

@@ -1,0 +1,319 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TUTORIAL_PUZZLES } from '../../lib/doudizhu/tutorials';
+---
+
+<BaseLayout
+  title="星轨游乐室 · 游戏"
+  description="墨言侠尘的紫罗兰小站游戏栏目——内置紫罗兰斗地主练习室（互动残局教学 + 模拟对打 + AI 教练与实时记牌器）。"
+>
+  <div class="space-y-10">
+    <!-- 顶部游乐室横幅 -->
+    <section class="glass-panel relative overflow-hidden rounded-[32px] px-6 py-8 sm:px-10 sm:py-10">
+      <div
+        aria-hidden="true"
+        class="absolute inset-x-0 top-0 h-[3px]"
+        style="background: var(--flow-gradient);"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full opacity-35 blur-3xl"
+        style="background: radial-gradient(circle, rgba(139, 92, 246, 0.5), rgba(45, 212, 191, 0.25) 60%, transparent 75%);"
+      ></div>
+
+      <div class="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-2xl space-y-3">
+          <div class="font-geo flex items-center gap-2.5 text-xs font-bold tracking-[0.26em] text-[var(--violet-500)] uppercase">
+            <span class="inline-block h-[2px] w-8 rounded-full" style="background: var(--flow-gradient);"></span>
+            <span>VIOLET ARCADE // 星轨游乐室</span>
+          </div>
+          <h1 class="font-display text-3xl tracking-wide text-[var(--text-main)] sm:text-5xl">
+            读累了？来打一局 <span class="violet-text-gradient">星轨桌游</span>
+          </h1>
+          <p class="font-hand text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            把薄荷苏打放在手边，拉上小站专属二次元牌友一起切磋牌技。无需登录注册，战绩、星尘积分与教学进度全部安全保存在你的本机浏览器里。
+          </p>
+        </div>
+
+        <!-- 实时读取本机星尘战绩胶囊 -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="rounded-2xl border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] px-4 py-3 text-center">
+            <div class="font-mono text-[10px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+              RANK · 段位
+            </div>
+            <div id="arcade-rank-name" class="font-hand mt-0.5 text-sm font-bold text-[var(--text-main)]">
+              星尘见习牌手
+            </div>
+          </div>
+          <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-4 py-3 text-center">
+            <div class="font-mono text-[10px] font-bold tracking-widest text-[var(--mint-600)] uppercase dark:text-[var(--mint-300)]">
+              STARDUST · 积分
+            </div>
+            <div id="arcade-stardust" class="font-mono mt-0.5 text-base font-black text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+              1,000
+            </div>
+          </div>
+          <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-4 py-3 text-center">
+            <div class="font-mono text-[10px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
+              WIN RATE · 胜率
+            </div>
+            <div id="arcade-winrate" class="font-mono mt-0.5 text-base font-black text-[var(--text-main)]">
+              --
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主打游戏大图精选卡：紫罗兰斗地主练习室 -->
+    <section
+      data-tilt-card
+      class="violet-card reveal-up relative overflow-hidden rounded-[34px] p-6 sm:p-9 lg:p-10"
+    >
+      <div class="relative z-10 grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+        <!-- 左侧文案与直达按钮 -->
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold text-white shadow-sm"
+              style="background: var(--flow-gradient);"
+            >
+              ♠ 站长力荐 · 完整可玩
+            </span>
+            <span class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3 py-1 text-xs font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+              含互动教学 + 模拟对打
+            </span>
+          </div>
+
+          <div>
+            <h2 class="font-display text-3xl tracking-wide text-[var(--text-main)] sm:text-4xl">
+              紫罗兰斗地主练习室
+            </h2>
+            <p class="font-hand mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+              从零基础规则图鉴、5 关真实牌桌残局特训，到三人数智 AI 模拟对打一站齐备。支持丝滑划牌选牌、14 种完整国标牌型识别、实时记牌器、AI 教练一句点拨牌理、炸弹王炸春天翻倍特效与清脆合成音效。
+            </p>
+          </div>
+
+          <!-- 特性网格 -->
+          <div class="grid gap-2.5 text-xs sm:grid-cols-2">
+            <div class="flex items-center gap-2.5 rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2.5">
+              <span class="text-base text-[var(--violet-500)]">✦</span>
+              <span class="text-[var(--text-secondary)]"><strong class="text-[var(--text-main)]">5 关互动教学</strong>：顺子、飞机、让队友、防报单、王炸残局</span>
+            </div>
+            <div class="flex items-center gap-2.5 rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2.5">
+              <span class="text-base text-[var(--mint-500)]">◈</span>
+              <span class="text-[var(--text-secondary)]"><strong class="text-[var(--text-main)]">实时记牌器 & 教练</strong>：剩余大牌一目了然，出牌带思路解释</span>
+            </div>
+            <div class="flex items-center gap-2.5 rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2.5">
+              <span class="text-base text-amber-500">★</span>
+              <span class="text-[var(--text-secondary)]"><strong class="text-[var(--text-main)]">双难度默契 AI</strong>：懂叫分、懂顶牌、懂让队友，不乱出牌</span>
+            </div>
+            <div class="flex items-center gap-2.5 rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2.5">
+              <span class="text-base text-fuchsia-500">♪</span>
+              <span class="text-[var(--text-secondary)]"><strong class="text-[var(--text-main)]">丝滑划牌 & 音效</strong>：支持横划多选、快捷键出牌与清脆音效</span>
+            </div>
+          </div>
+
+          <!-- 教学通关进度条 -->
+          <div class="rounded-2xl border border-[var(--violet-border)] bg-[var(--violet-soft)]/50 px-4 py-3">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <span class="font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                ✦ 互动残局教学通关进度
+              </span>
+              <span id="arcade-lesson-progress-text" class="font-mono font-bold text-[var(--text-main)]">
+                0 / {TUTORIAL_PUZZLES.length} 关
+              </span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated-strong)]">
+              <div
+                id="arcade-lesson-progress-bar"
+                class="h-full w-0 rounded-full transition-all duration-500"
+                style="background: var(--flow-gradient);"
+              ></div>
+            </div>
+          </div>
+
+          <!-- 行动按钮 -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="/games/doudizhu"
+              data-magnetic
+              class="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold text-white shadow-lg"
+              style="background: var(--flow-gradient); box-shadow: 0 14px 30px -10px var(--violet-glow);"
+            >
+              <span>♠ 进入牌桌 · 模拟对打</span>
+              <span aria-hidden="true">→</span>
+            </a>
+
+            <a
+              href="/games/doudizhu?tab=tutorial"
+              data-magnetic
+              class="glass-panel inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-[var(--violet-600)] hover:border-[var(--violet-500)] dark:text-[var(--violet-300)]"
+            >
+              <span>✦ 从互动教学开始</span>
+            </a>
+
+            <a
+              href="/games/doudizhu?tab=guide"
+              class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--violet-500)]"
+            >
+              <span>查看 14 牌型图鉴 ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 右侧二次元牌桌预览艺术卡 -->
+        <div class="relative mx-auto flex w-full max-w-[440px] flex-col items-center justify-center">
+          <div
+            class="relative w-full overflow-hidden rounded-[28px] border border-[var(--violet-border)] p-6 shadow-2xl"
+            style="background: radial-gradient(circle at 50% 30%, rgba(124, 58, 237, 0.28), rgba(15, 36, 44, 0.92) 72%);"
+          >
+            <!-- 三位二次元牌友头像列 -->
+            <div class="mb-6 flex items-center justify-between gap-2">
+              <div class="flex flex-col items-center gap-1.5">
+                <img
+                  src="/images/art-summer-bubble.webp"
+                  alt="晴空"
+                  class="h-12 w-12 rounded-full border-2 border-teal-300/80 object-cover shadow-md"
+                  style="object-position: 50% 24%;"
+                />
+                <span class="text-[11px] font-bold text-white/90">晴空 · 左家</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1">
+                <span class="rounded-full border border-amber-300/40 bg-amber-400/20 px-3 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+                  VS · 3P TABLE
+                </span>
+                <span class="font-hand text-xs text-teal-200/85">星夜牌桌就绪 ✦</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <img
+                  src="/images/art-autumn-maple.webp"
+                  alt="枫影"
+                  class="h-12 w-12 rounded-full border-2 border-amber-300/80 object-cover shadow-md"
+                  style="object-position: 48% 24%;"
+                />
+                <span class="text-[11px] font-bold text-white/90">枫影 · 右家</span>
+              </div>
+            </div>
+
+            <!-- 装饰性扇形精品手牌预览（王炸 + 2 + A + K） -->
+            <div class="relative my-4 flex h-36 items-center justify-center">
+              {[
+                { label: '大王', sub: '★', cls: 'text-rose-500 border-amber-300 bg-gradient-to-b from-amber-50 to-white', rot: '-16deg', tx: '-74px', ty: '10px' },
+                { label: '小王', sub: '✦', cls: 'text-violet-600 border-violet-300 bg-gradient-to-b from-violet-50 to-white', rot: '-8deg', tx: '-38px', ty: '2px' },
+                { label: '2', sub: '♠', cls: 'text-slate-900 border-slate-200 bg-white', rot: '0deg', tx: '0px', ty: '-4px' },
+                { label: 'A', sub: '♥', cls: 'text-rose-500 border-slate-200 bg-white', rot: '8deg', tx: '38px', ty: '2px' },
+                { label: 'K', sub: '♣', cls: 'text-slate-900 border-slate-200 bg-white', rot: '16deg', tx: '74px', ty: '10px' },
+              ].map((c) => (
+                <div
+                  class={`absolute flex h-28 w-20 flex-col justify-between rounded-xl border-2 p-2 shadow-xl transition-transform duration-500 hover:-translate-y-3 ${c.cls}`}
+                  style={`transform: translate(${c.tx}, ${c.ty}) rotate(${c.rot});`}
+                >
+                  <div class="leading-none">
+                    <div class="font-geo text-sm font-black">{c.label}</div>
+                    <div class="text-xs">{c.sub}</div>
+                  </div>
+                  <div class="self-center text-2xl opacity-85">{c.sub}</div>
+                  <div class="self-end font-mono text-[9px] opacity-40">VIOLET</div>
+                </div>
+              ))}
+            </div>
+
+            <div class="mt-5 flex items-center justify-between border-t border-white/15 pt-3.5 text-[11px] text-white/75">
+              <span class="flex items-center gap-1.5">
+                <img src="/images/avatar-chibi.webp" alt="墨言侠尘" class="h-6 w-6 rounded-full bg-white object-cover" />
+                <span>墨言侠尘 坐镇主位</span>
+              </span>
+              <span class="font-mono text-teal-300">READY · 54 CARDS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 游乐室后续企划展位（保持游乐室页面布局丰满均衡） -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+            ✦ ARCADE ROADMAP
+          </div>
+          <h2 class="font-display text-2xl tracking-wide text-[var(--text-main)]">更多星轨小游戏企划</h2>
+        </div>
+        <span class="text-xs text-[var(--text-muted)]">欢迎在后续迭代点单想玩的小游戏～</span>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        <a
+          href="/games/doudizhu?tab=tutorial"
+          data-tilt-card
+          class="violet-card reveal-up rounded-3xl p-5"
+        >
+          <div class="relative z-10 space-y-2">
+            <span class="inline-block rounded-full bg-[var(--violet-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+              已开放 · 特训
+            </span>
+            <h3 class="font-hand text-lg font-bold text-[var(--text-main)]">斗地主残局 5 关特训</h3>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              精选 5 个实战高频名场面，边出牌边学拆牌、让队友与残局绝杀，首次通关各奖 120 星尘分。
+            </p>
+          </div>
+        </a>
+
+        <div class="glass-panel reveal-up rounded-3xl p-5 opacity-85" style="--reveal-delay: 60ms;">
+          <div class="space-y-2">
+            <span class="inline-block rounded-full bg-[var(--mint-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+              企划中 · 敬请期待
+            </span>
+            <h3 class="font-hand text-lg font-bold text-[var(--text-main)]">原画碎片记忆翻牌</h3>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              用小站专属二次元插画做卡面的极简治愈记忆翻牌，记录最短步数与最快清场时间。
+            </p>
+          </div>
+        </div>
+
+        <div class="glass-panel reveal-up rounded-3xl p-5 opacity-85" style="--reveal-delay: 120ms;">
+          <div class="space-y-2">
+            <span class="inline-block rounded-full bg-[var(--mint-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+              企划中 · 敬请期待
+            </span>
+            <h3 class="font-hand text-lg font-bold text-[var(--text-main)]">星轨 2048 · 紫罗兰合星</h3>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              融合薄荷微粒与星芒进化的经典 2048 滑块挑战，支持方向键与触屏滑动。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getRankTitle, loadPlayerStats } from '../../lib/doudizhu/storage';
+  import { TUTORIAL_PUZZLES } from '../../lib/doudizhu/tutorials';
+
+  function hydrateArcadeOverview() {
+    const rankEl = document.getElementById('arcade-rank-name');
+    const dustEl = document.getElementById('arcade-stardust');
+    const rateEl = document.getElementById('arcade-winrate');
+    const progText = document.getElementById('arcade-lesson-progress-text');
+    const progBar = document.getElementById('arcade-lesson-progress-bar');
+    if (!rankEl || !dustEl || !rateEl) return;
+
+    const stats = loadPlayerStats();
+    const rank = getRankTitle(stats.stardust);
+    rankEl.textContent = `${rank.name} · ${rank.badge}`;
+    dustEl.textContent = stats.stardust.toLocaleString('zh-CN');
+    rateEl.textContent =
+      stats.totalGames > 0 ? `${Math.round((stats.wins / stats.totalGames) * 100)}%` : '待首胜';
+
+    const cleared = stats.completedLessons.length;
+    const total = TUTORIAL_PUZZLES.length;
+    if (progText) progText.textContent = `${cleared} / ${total} 关`;
+    if (progBar) progBar.style.width = `${Math.round((cleared / total) * 100)}%`;
+  }
+
+  document.addEventListener('astro:page-load', hydrateArcadeOverview);
+</script>

@@ -103,6 +103,13 @@ const postcards = siteConfig.gallery.slice(1, 3);
       </span>
       {siteConfig.nowStatus.note}
     </p>
+
+    <div class="relative z-10 mt-4 flex items-center justify-between border-t border-[var(--mint-soft)] pt-3 text-xs text-[var(--text-muted)]">
+      <span id="fm-audio-status">点击右上方音波切换轻柔雨声氛围音 ♪</span>
+      <a href="/games/doudizhu" class="font-semibold text-[var(--violet-500)] hover:underline">
+        ♠ 斗地主练习 →
+      </a>
+    </div>
   </div>
 
   <!-- Bento 3：时光邮戳 & 迷你插画明信片墙 -->
@@ -171,16 +178,83 @@ const postcards = siteConfig.gallery.slice(1, 3);
 
     const fmBtn = document.getElementById('fm-wave-toggle');
     const disc = document.getElementById('fm-vinyl-disc');
+    const statusEl = document.getElementById('fm-audio-status');
     if (fmBtn && disc) {
-      let paused = false;
-      fmBtn.onclick = () => {
-        paused = !paused;
-        disc.style.animationPlayState = paused ? 'paused' : 'running';
+      const syncFmUI = () => {
+        const playing = Boolean(window.__violetFmPlaying);
+        disc.style.animationPlayState = playing ? 'running' : 'paused';
         fmBtn.querySelectorAll('.eq-bar').forEach((bar) => {
-          bar.style.animationPlayState = paused ? 'paused' : 'running';
-          bar.style.opacity = paused ? '0.45' : '1';
+          bar.style.animationPlayState = playing ? 'running' : 'paused';
+          bar.style.opacity = playing ? '1' : '0.45';
         });
+        if (statusEl) {
+          statusEl.textContent = playing
+            ? '✦ 正在播放紫罗兰雨夜白噪音（再次点击静音）'
+            : '点击右上方音波开启轻柔雨声氛围音 ♪';
+        }
       };
+
+      const toggleAmbientRain = () => {
+        try {
+          if (window.__violetFmPlaying) {
+            window.__violetFmPlaying = false;
+            if (window.__violetFmGain && window.__violetFmCtx) {
+              const now = window.__violetFmCtx.currentTime;
+              window.__violetFmGain.gain.cancelScheduledValues(now);
+              window.__violetFmGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
+            }
+            window.__violetToast?.('已关闭 VIOLET FM 氛围雨声', 'mint');
+          } else {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!window.__violetFmCtx) {
+              const ctx = new AC();
+              const bufSize = ctx.sampleRate * 3;
+              const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+              const data = buffer.getChannelData(0);
+              let lastOut = 0;
+              for (let i = 0; i < bufSize; i++) {
+                const white = Math.random() * 2 - 1;
+                data[i] = (lastOut + 0.025 * white) / 1.025;
+                lastOut = data[i];
+                data[i] *= 2.4;
+              }
+              const src = ctx.createBufferSource();
+              src.buffer = buffer;
+              src.loop = true;
+
+              const filter = ctx.createBiquadFilter();
+              filter.type = 'lowpass';
+              filter.frequency.value = 540;
+
+              const gain = ctx.createGain();
+              gain.gain.value = 0.0001;
+
+              src.connect(filter);
+              filter.connect(gain);
+              gain.connect(ctx.destination);
+              src.start();
+
+              window.__violetFmCtx = ctx;
+              window.__violetFmGain = gain;
+            }
+            if (window.__violetFmCtx.state === 'suspended') {
+              window.__violetFmCtx.resume();
+            }
+            const now = window.__violetFmCtx.currentTime;
+            window.__violetFmGain.gain.cancelScheduledValues(now);
+            window.__violetFmGain.gain.linearRampToValueAtTime(0.06, now + 0.4);
+            window.__violetFmPlaying = true;
+            window.__violetToast?.('✦ VIOLET FM 窗边细雨氛围音已开启', 'violet');
+          }
+        } catch {
+          window.__violetFmPlaying = !window.__violetFmPlaying;
+        }
+        syncFmUI();
+      };
+
+      syncFmUI();
+      fmBtn.onclick = toggleAmbientRain;
     }
   }
 

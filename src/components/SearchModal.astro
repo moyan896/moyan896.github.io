@@ -1,14 +1,14 @@
 ---
-// 全局极速中文搜索命令面板（Ctrl+K / 点击搜索按钮唤起）
-// 生产环境优先使用 Pagefind 分片中文索引，本地 dev 自动平滑降级到 /search-index.json
+// 全局极速中文搜索与命令面板（Ctrl+K / 点击搜索按钮唤起）
+// 空搜索时提供全站快捷传送门与热门词；生产走 Pagefind 分片索引，dev 降级 /search-index.json
 ---
 
 <div
   id="search-modal"
   role="dialog"
   aria-modal="true"
-  aria-label="站内全文搜索"
-  class="pointer-events-none fixed inset-0 z-50 flex items-start justify-center bg-slate-950/35 px-4 pt-[11vh] opacity-0 backdrop-blur-md transition-opacity duration-250"
+  aria-label="站内全文搜索与快捷跳转"
+  class="pointer-events-none fixed inset-0 z-50 flex items-start justify-center bg-slate-950/38 px-4 pt-[9vh] opacity-0 backdrop-blur-md transition-opacity duration-250"
 >
   <div
     id="search-panel"
@@ -35,7 +35,7 @@
         id="search-input"
         type="search"
         autocomplete="off"
-        placeholder="搜索文章标题、标签或正文关键词..."
+        placeholder="搜索文章关键词，或直接跳转到专栏、游戏厅..."
         class="w-full bg-transparent text-base text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)]"
       />
       <button
@@ -47,12 +47,8 @@
       </button>
     </div>
 
-    <!-- 结果列表 -->
-    <div id="search-results" class="max-h-[56vh] overflow-y-auto p-3">
-      <div class="py-10 text-center text-sm text-[var(--text-muted)]">
-        输入任意中文或英文关键词，瞬间定位小站文章 ✦
-      </div>
-    </div>
+    <!-- 结果与快捷面板列表 -->
+    <div id="search-results" class="max-h-[58vh] overflow-y-auto p-3.5"></div>
 
     <!-- 底部提示栏 -->
     <div
@@ -60,10 +56,10 @@
     >
       <div class="flex items-center gap-3">
         <span><kbd class="font-mono font-semibold">↑↓</kbd> 选择</span>
-        <span><kbd class="font-mono font-semibold">Enter</kbd> 打开</span>
+        <span><kbd class="font-mono font-semibold">Enter</kbd> 直达</span>
         <span><kbd class="font-mono font-semibold">Esc</kbd> 关闭</span>
       </div>
-      <span id="search-engine-badge" class="font-mono text-[var(--violet-500)]">静态中文索引</span>
+      <span id="search-engine-badge" class="font-mono text-[var(--violet-500)]">快捷命令 · 静态索引</span>
     </div>
   </div>
 </div>
@@ -86,6 +82,42 @@
     date: string;
     content: string;
   }
+
+  const QUICK_ACTIONS: SearchResultItem[] = [
+    {
+      url: '/games/doudizhu',
+      title: '♠ 紫罗兰斗地主练习室（互动教学 + 模拟对打）',
+      excerpt: '含 14 牌型图鉴、5 关残局实战教学、高智商 AI 牌友、实时记牌器与 AI 教练提示。',
+      category: '游戏厅',
+      date: 'NEW',
+    },
+    {
+      url: '/games',
+      title: '✦ 星轨游乐室 · 游戏栏目主页',
+      excerpt: '查看本机牌技战绩、教学通关进度与趣味迷你游戏入口。',
+      category: '导航',
+    },
+    {
+      url: '/categories',
+      title: '✦ 专栏分类与标签检索',
+      excerpt: '按专栏或精选标签无刷新弹性筛选全站文章。',
+      category: '导航',
+    },
+    {
+      url: '/archive',
+      title: '✦ 紫罗兰时光轴归档',
+      excerpt: '沿时间线光轴回顾每一篇手账与技术沉淀。',
+      category: '导航',
+    },
+    {
+      url: '/about',
+      title: '✦ 站长角色档案与原画收藏墙',
+      excerpt: '了解墨言侠尘的设定卡，全屏放大欣赏专属二次元原画。',
+      category: '档案',
+    },
+  ];
+
+  const HOT_KEYWORDS = ['紫罗兰', '写作', '部署', '主题', '斗地主'];
 
   let pagefindApi: any = null;
   let pagefindAttempted = false;
@@ -147,32 +179,43 @@
     }
   }
 
+  function matchQuickActions(query: string): SearchResultItem[] {
+    const lower = query.trim().toLowerCase();
+    if (!lower) return QUICK_ACTIONS;
+    return QUICK_ACTIONS.filter((a) =>
+      `${a.title} ${a.excerpt} ${a.category || ''}`.toLowerCase().includes(lower)
+    );
+  }
+
   async function runSearch(query: string): Promise<SearchResultItem[]> {
     const q = query.trim();
     if (!q) return [];
 
     await ensureEngine();
+    const quickMatches = matchQuickActions(q);
 
     if (pagefindApi) {
       const search = await pagefindApi.search(q);
       const sliced = search.results.slice(0, 10);
       const dataList = await Promise.all(sliced.map((r: any) => r.data()));
-      return dataList.map((d: any) => ({
+      const postHits = dataList.map((d: any) => ({
         url: d.url,
         title: d.meta?.title || '未命名文章',
         excerpt: d.excerpt || '',
         category: d.meta?.category,
         date: d.meta?.date,
       }));
+      return [...quickMatches, ...postHits].slice(0, 10);
     }
 
-    if (!fallbackIndex) return [];
+    if (!fallbackIndex) return quickMatches;
     const lower = q.toLowerCase();
     const terms = lower.split(/\s+/).filter(Boolean);
 
     const scored: Array<{ score: number; item: SearchResultItem }> = [];
     for (const entry of fallbackIndex) {
-      const hay = `${entry.title} ${entry.category} ${entry.tags.join(' ')} ${entry.description} ${entry.content}`.toLowerCase();
+      const hay =
+        `${entry.title} ${entry.category} ${entry.tags.join(' ')} ${entry.description} ${entry.content}`.toLowerCase();
       if (!terms.every((t) => hay.includes(t))) continue;
 
       let score = 0;
@@ -206,31 +249,15 @@
       });
     }
 
-    return scored
+    const postHits = scored
       .sort((a, b) => b.score - a.score)
       .slice(0, 10)
       .map((x) => x.item);
+    return [...quickMatches, ...postHits].slice(0, 10);
   }
 
-  function renderResults(items: SearchResultItem[], query: string) {
-    const container = document.getElementById('search-results');
-    if (!container) return;
-
-    currentItems = items;
-    activeIndex = items.length > 0 ? 0 : -1;
-
-    if (!query.trim()) {
-      container.innerHTML =
-        '<div class="py-10 text-center text-sm text-[var(--text-muted)]">输入任意中文或英文关键词，瞬间定位小站文章 ✦</div>';
-      return;
-    }
-
-    if (items.length === 0) {
-      container.innerHTML = `<div class="py-10 text-center text-sm text-[var(--text-muted)]">没有找到与「<span class="font-semibold text-[var(--violet-500)]">${escapeHtml(query)}</span>」相关的文章，换个词试试吧～</div>`;
-      return;
-    }
-
-    container.innerHTML = items
+  function renderResultRows(items: SearchResultItem[]) {
+    return items
       .map(
         (item, idx) => `
         <a
@@ -257,6 +284,53 @@
       .join('');
   }
 
+  function renderQuickHome() {
+    const container = document.getElementById('search-results');
+    if (!container) return;
+
+    currentItems = QUICK_ACTIONS;
+    activeIndex = 0;
+
+    const hotPills = HOT_KEYWORDS.map(
+      (kw) =>
+        `<button type="button" data-quick-keyword="${escapeHtml(kw)}" class="cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3 py-1 text-xs font-medium text-[var(--mint-600)] transition-colors hover:border-[var(--violet-500)] hover:bg-[var(--violet-soft)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)] dark:hover:text-[var(--violet-300)]">${escapeHtml(kw)}</button>`
+    ).join('');
+
+    container.innerHTML = `
+      <div class="mb-3 px-1">
+        <div class="mb-2 flex items-center justify-between text-[11px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+          <span>✦ 试试一键搜索</span>
+          <span class="font-mono text-[10px]">HOT QUERIES</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">${hotPills}</div>
+      </div>
+      <div class="mb-1.5 px-1 text-[11px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+        ✦ 快捷传送门
+      </div>
+      ${renderResultRows(QUICK_ACTIONS)}
+    `;
+  }
+
+  function renderResults(items: SearchResultItem[], query: string) {
+    const container = document.getElementById('search-results');
+    if (!container) return;
+
+    if (!query.trim()) {
+      renderQuickHome();
+      return;
+    }
+
+    currentItems = items;
+    activeIndex = items.length > 0 ? 0 : -1;
+
+    if (items.length === 0) {
+      container.innerHTML = `<div class="py-10 text-center text-sm text-[var(--text-muted)]">没有找到与「<span class="font-semibold text-[var(--violet-500)]">${escapeHtml(query)}</span>」相关的内容，换个词或试试上方快捷入口吧～</div>`;
+      return;
+    }
+
+    container.innerHTML = renderResultRows(items);
+  }
+
   function updateActiveHighlight() {
     const nodes = document.querySelectorAll<HTMLAnchorElement>('.search-result-item');
     nodes.forEach((node, idx) => {
@@ -272,6 +346,9 @@
     const panel = document.getElementById('search-panel');
     const input = document.getElementById('search-input') as HTMLInputElement | null;
     if (!modal || !panel) return;
+    if (input && !input.value.trim()) {
+      renderQuickHome();
+    }
     modal.classList.remove('pointer-events-none', 'opacity-0');
     modal.classList.add('opacity-100');
     panel.classList.remove('translate-y-3', 'scale-[0.98]');
@@ -308,15 +385,18 @@
 
     if (!modal || !input) return;
 
+    renderQuickHome();
+
     let timer: number | undefined;
-    input.addEventListener('input', () => {
+    const triggerQuery = (val: string) => {
       window.clearTimeout(timer);
-      const val = input.value;
       timer = window.setTimeout(async () => {
         const results = await runSearch(val);
         renderResults(results, val);
-      }, 120);
-    });
+      }, 100);
+    };
+
+    input.addEventListener('input', () => triggerQuery(input.value));
 
     input.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown' && currentItems.length > 0) {
@@ -329,19 +409,37 @@
         updateActiveHighlight();
       } else if (e.key === 'Enter' && activeIndex >= 0 && currentItems[activeIndex]) {
         e.preventDefault();
-        const targetUrl = currentItems[activeIndex].url;
+        const activeLink = modal.querySelector<HTMLAnchorElement>(
+          `a.search-result-item[data-search-idx="${activeIndex}"]`
+        );
         closeSearchModal(true);
-        window.location.href = targetUrl;
+        if (activeLink) {
+          // 通过触发 <a> 点击保留 Astro ClientRouter 丝滑切页转场
+          activeLink.click();
+        } else {
+          window.location.href = currentItems[activeIndex].url;
+        }
       }
     });
 
     closeBtn?.addEventListener('click', () => closeSearchModal());
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeSearchModal();
-    });
+      const target = e.target as HTMLElement;
+      if (target === modal) {
+        closeSearchModal();
+        return;
+      }
 
-    modal.addEventListener('click', (e) => {
-      const link = (e.target as HTMLElement).closest('a.search-result-item');
+      const kwBtn = target.closest<HTMLElement>('[data-quick-keyword]');
+      if (kwBtn) {
+        const kw = kwBtn.dataset.quickKeyword || '';
+        input.value = kw;
+        input.focus();
+        triggerQuery(kw);
+        return;
+      }
+
+      const link = target.closest('a.search-result-item');
       if (link) closeSearchModal(true);
     });
   }
@@ -351,7 +449,8 @@
     document.addEventListener('keydown', (e) => {
       const target = e.target as HTMLElement | null;
       const inEditable =
-        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
