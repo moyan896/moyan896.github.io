@@ -298,10 +298,10 @@ html.dark .bg-watermark-text {
   will-change: transform;
 }
 
-/* 顶部悬浮玻璃药丸岛（支持滚动收拢变形 + 日夜切换光波横扫） */
+/* 顶部悬浮玻璃药丸岛（支持滚动收拢变形 + 日夜切换光波横扫 + 二级下拉菜单零裁切） */
 .floating-dock {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   max-width: 1640px;
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(22px) saturate(165%);
@@ -321,7 +321,7 @@ html.dark .bg-watermark-text {
 }
 
 .floating-dock.is-scrolled {
-  max-width: 1040px;
+  max-width: 1120px;
   background: rgba(255, 255, 255, 0.88);
   border-color: rgba(139, 92, 246, 0.34);
   box-shadow:
@@ -392,6 +392,99 @@ html.dark .floating-dock.is-scrolled {
     width 420ms cubic-bezier(0.34, 1.38, 0.64, 1),
     opacity 260ms ease,
     box-shadow 300ms ease;
+}
+
+/* 桌面端导航二级玻璃下拉菜单（带顶部过渡桥防鼠标移出抖动） */
+.nav-dropdown-wrap {
+  position: relative;
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding-top: 12px;
+  transform: translate(-50%, 6px) scale(0.97);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 220ms var(--ease-spring),
+    transform 260ms var(--ease-spring);
+  z-index: 60;
+}
+
+.nav-dropdown-wrap:hover .nav-dropdown-menu,
+.nav-dropdown-wrap:focus-within .nav-dropdown-menu,
+.nav-dropdown-wrap.is-open .nav-dropdown-menu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.nav-dropdown-wrap:hover .nav-dropdown-chevron,
+.nav-dropdown-wrap:focus-within .nav-dropdown-chevron,
+.nav-dropdown-wrap.is-open .nav-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-card {
+  width: 300px;
+  border-radius: 24px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(26px) saturate(168%);
+  -webkit-backdrop-filter: blur(26px) saturate(168%);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  box-shadow:
+    0 22px 48px -14px rgba(76, 29, 149, 0.24),
+    0 6px 18px -6px rgba(20, 184, 166, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+html.dark .nav-dropdown-card {
+  background: rgba(15, 25, 36, 0.94);
+  border-color: rgba(167, 139, 250, 0.36);
+  box-shadow:
+    0 24px 56px -14px rgba(0, 0, 0, 0.78),
+    0 0 28px -8px rgba(167, 139, 250, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 精装书籍 3D 书脊立体感卡片 */
+.book-cover-3d {
+  position: relative;
+  border-radius: 6px 18px 18px 6px;
+  box-shadow:
+    -6px 14px 30px -10px rgba(15, 23, 42, 0.38),
+    0 6px 18px -6px rgba(124, 58, 237, 0.22),
+    inset 4px 0 8px rgba(255, 255, 255, 0.25);
+  transition: transform 420ms var(--ease-spring), box-shadow 420ms var(--ease-spring);
+}
+
+.book-cover-3d::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 14px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(15, 23, 42, 0.22) 38%,
+    rgba(255, 255, 255, 0.16) 65%,
+    transparent 100%
+  );
+  z-index: 3;
+  pointer-events: none;
+}
+
+.group:hover .book-cover-3d,
+.book-cover-3d:hover {
+  transform: translateY(-4px) rotateY(-6deg);
+  box-shadow:
+    -12px 22px 42px -12px rgba(15, 23, 42, 0.45),
+    0 12px 26px -8px rgba(124, 58, 237, 0.3);
 }
 
 /* 多层级艺术字体工具类 */
@@ -876,6 +969,19 @@ html.reader-focus [data-reader-grid] {
 html.reader-focus #chibi-mascot {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* 小说阅读器「沉浸全屏 Zen 模式」：隐藏站点顶栏、页脚与挂件，整屏归还给纸墨文字 */
+html.novel-zen #site-navbar,
+html.novel-zen #pull-cord-root,
+html.novel-zen #chibi-mascot,
+html.novel-zen footer {
+  display: none !important;
+}
+
+html.novel-zen main {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
 }
 
 /* 全局 Toast 弹出与离场 */

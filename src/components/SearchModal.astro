@@ -85,17 +85,29 @@
 
   const QUICK_ACTIONS: SearchResultItem[] = [
     {
+      url: '/articles/read/chaosheng-summer',
+      title: '📖 《潮声错开的夏日》· 原创完结长篇（10.7万字）',
+      excerpt: '横滨高二生与骏河湾户田町的夏雾邂逅，支持纸感沉浸阅读、全书搜索、潮声伴读与原版 EPUB 下载。',
+      category: '自己写的小说',
+      date: 'NEW',
+    },
+    {
+      url: '/articles/original',
+      title: '✦ 文章 · 自己写的小说书架',
+      excerpt: '收录墨言侠尘原创小说精排书架与原版电子书下载。',
+      category: '文章',
+    },
+    {
+      url: '/articles/novels',
+      title: '✦ 文章 · 小说藏书架（支持本地 EPUB 即拖即读）',
+      excerpt: '私人小说阅览室，可拖入任意本地 EPUB 使用同款纸感沉浸阅读器畅读。',
+      category: '文章',
+    },
+    {
       url: '/games/doudizhu',
       title: '♠ 紫罗兰斗地主练习室（互动教学 + 模拟对打）',
       excerpt: '含 14 牌型图鉴、5 关残局实战教学、高智商 AI 牌友、实时记牌器与 AI 教练提示。',
       category: '游戏厅',
-      date: 'NEW',
-    },
-    {
-      url: '/games',
-      title: '✦ 星轨游乐室 · 游戏栏目主页',
-      excerpt: '查看本机牌技战绩、教学通关进度与趣味迷你游戏入口。',
-      category: '导航',
     },
     {
       url: '/categories',
@@ -109,15 +121,9 @@
       excerpt: '沿时间线光轴回顾每一篇手账与技术沉淀。',
       category: '导航',
     },
-    {
-      url: '/about',
-      title: '✦ 站长角色档案与原画收藏墙',
-      excerpt: '了解墨言侠尘的设定卡，全屏放大欣赏专属二次元原画。',
-      category: '档案',
-    },
   ];
 
-  const HOT_KEYWORDS = ['紫罗兰', '写作', '部署', '主题', '斗地主'];
+  const HOT_KEYWORDS = ['潮声错开的夏日', '小说', '斗地主', '紫罗兰', '写作'];
 
   let pagefindApi: any = null;
   let pagefindAttempted = false;

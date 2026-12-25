@@ -1,7 +1,16 @@
+export interface NavChildItem {
+  label: string;
+  href: string;
+  en: string;
+  desc: string;
+  badge?: string;
+}
+
 export interface NavItem {
   label: string;
   href: string;
   en: string;
+  children?: NavChildItem[];
 }
 
 export interface SocialLink {
@@ -110,6 +119,27 @@ export const siteConfig = {
   /** 导航栏 */
   nav: [
     { label: '首页', href: '/', en: 'HOME' },
+    {
+      label: '文章',
+      href: '/articles',
+      en: 'FICTION',
+      children: [
+        {
+          label: '自己写的小说',
+          href: '/articles/original',
+          en: 'ORIGINAL',
+          desc: '原创完结与连载精排作品，支持纸感沉浸阅读与原版 EPUB 下载',
+          badge: '1 部完结',
+        },
+        {
+          label: '小说',
+          href: '/articles/novels',
+          en: 'SHELF',
+          desc: '私人藏书架，支持拖入本地任意 EPUB 立即畅读',
+          badge: '支持导入',
+        },
+      ],
+    },
     { label: '专栏', href: '/categories', en: 'TOPICS' },
     { label: '时光轴', href: '/archive', en: 'ARCHIVE' },
     { label: '游戏', href: '/games', en: 'ARCADE' },

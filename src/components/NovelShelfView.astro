@@ -1,0 +1,579 @@
+---
+import {
+  NOVELS_CATALOG,
+  formatFileSize,
+  formatWordCountCN,
+  type NovelCatalogItem,
+  type NovelCategory,
+} from '../data/novels/catalog';
+
+interface Props {
+  activeSection: 'all' | NovelCategory;
+}
+
+const { activeSection } = Astro.props;
+
+const filteredBooks: NovelCatalogItem[] =
+  activeSection === 'all'
+    ? NOVELS_CATALOG
+    : NOVELS_CATALOG.filter((b) => b.category === activeSection);
+
+const sectionMeta = {
+  all: {
+    eyebrow: 'VIOLET LIBRARY // 文章与小说书库',
+    heading: '纸墨与海风的',
+    accent: '沉浸书架',
+    desc: '收录原创长篇小说与私人藏书。内置五套护眼纸感主题、滚读与仿真翻页双模式、全书瞬时检索、段落摘抄书签、潮声伴读，以及原版 EPUB 一键下载。',
+  },
+  original: {
+    eyebrow: 'ORIGINAL FICTION // 自己写的小说',
+    heading: '亲手写下的',
+    accent: '夏雾与星轨故事',
+    desc: '这里是墨言侠尘的原创小说精排书架。每部作品均提供全本纸感在线沉浸阅读与原版 EPUB 电子书下载，自动记忆你的阅读断点与书签摘抄。',
+  },
+  novels: {
+    eyebrow: 'READING SHELF // 小说藏书架',
+    heading: '私藏书架与',
+    accent: '本地 EPUB 阅览室',
+    desc: '用来收纳喜爱的小说与待读长篇。除了后续永久上架的藏书外，现在就可以直接拖入电脑或手机里的任意 .epub 文件，立即用同款高定纸感阅读器畅读。',
+  },
+}[activeSection];
+
+const originalCount = NOVELS_CATALOG.filter((b) => b.category === 'original').length;
+const shelfCount = NOVELS_CATALOG.filter((b) => b.category === 'novels').length;
+---
+
+<div class="space-y-9">
+  <!-- 顶部书库横幅 + 二级切换导航条 -->
+  <section class="glass-panel relative overflow-hidden rounded-[32px] px-6 py-8 sm:px-10 sm:py-10">
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 top-0 h-[3px]"
+      style="background: var(--flow-gradient);"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-24 -right-12 h-72 w-72 rounded-full opacity-35 blur-3xl"
+      style="background: radial-gradient(circle, rgba(45, 212, 191, 0.45), rgba(139, 92, 246, 0.3) 58%, transparent 75%);"
+    ></div>
+
+    <div class="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <div class="max-w-2xl space-y-3">
+        <div class="font-geo flex items-center gap-2.5 text-xs font-bold tracking-[0.24em] text-[var(--violet-500)] uppercase">
+          <span class="inline-block h-[2px] w-8 rounded-full" style="background: var(--flow-gradient);"></span>
+          <span>{sectionMeta.eyebrow}</span>
+        </div>
+        <h1 class="font-display text-3xl tracking-wide text-[var(--text-main)] sm:text-5xl">
+          {sectionMeta.heading}<span class="violet-text-gradient">{sectionMeta.accent}</span>
+        </h1>
+        <p class="font-hand text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+          {sectionMeta.desc}
+        </p>
+      </div>
+
+      <!-- 二级书架切换胶囊 -->
+      <div class="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--violet-border)] bg-[var(--bg-subtle)] p-1.5">
+        <a
+          href="/articles"
+          class:list={[
+            'font-hand rounded-full px-4 py-1.5 text-xs font-bold transition-all sm:text-[13px]',
+            activeSection === 'all'
+              ? 'bg-[var(--violet-500)] text-white shadow-sm'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+          ]}
+        >
+          全部书库 ({NOVELS_CATALOG.length})
+        </a>
+        <a
+          href="/articles/original"
+          class:list={[
+            'font-hand rounded-full px-4 py-1.5 text-xs font-bold transition-all sm:text-[13px]',
+            activeSection === 'original'
+              ? 'bg-[var(--violet-500)] text-white shadow-sm'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+          ]}
+        >
+          ✦ 自己写的小说 ({originalCount})
+        </a>
+        <a
+          href="/articles/novels"
+          class:list={[
+            'font-hand rounded-full px-4 py-1.5 text-xs font-bold transition-all sm:text-[13px]',
+            activeSection === 'novels'
+              ? 'bg-[var(--violet-500)] text-white shadow-sm'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+          ]}
+        >
+          ◈ 小说 ({shelfCount})
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 精装小说展示卡片列表 -->
+  {
+    filteredBooks.length > 0 && (
+      <section class="space-y-7">
+        {filteredBooks.map((book) => (
+          <article
+            data-novel-card={book.slug}
+            class="glass-panel reveal-up group relative overflow-hidden rounded-[34px] p-6 sm:p-8 lg:p-10"
+          >
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full opacity-25 blur-3xl"
+              style="background: radial-gradient(circle, rgba(251, 146, 60, 0.45), rgba(139, 92, 246, 0.3) 58%, transparent 75%);"
+            ></div>
+
+            <div class="relative z-10 grid items-start gap-8 lg:grid-cols-[270px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)]">
+              <!-- 左侧：3D 实体精装书立体封面 -->
+              <div class="mx-auto w-full max-w-[270px] space-y-3 lg:max-w-none">
+                <div class="relative" style="perspective: 1100px;">
+                  <div class="book-cover-3d relative aspect-[3/4] w-full overflow-hidden border border-[var(--violet-border)] bg-slate-900">
+                    <img
+                      src={book.cover}
+                      alt={`《${book.title}》封面`}
+                      data-lightbox-src={book.cover}
+                      data-lightbox-caption={`《${book.title}》· ${book.epigraph}`}
+                      class="h-full w-full cursor-zoom-in object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      style={`object-position: ${book.coverPosition || '50% 45%'};`}
+                    />
+
+                    <!-- 底部文学腰封压条 -->
+                    <div
+                      aria-hidden="true"
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/88 via-slate-950/42 to-transparent"
+                    ></div>
+
+                    <div class="pointer-events-none absolute top-3.5 left-4 flex flex-wrap gap-1.5">
+                      <span
+                        class="rounded-full px-3 py-0.5 text-[10.5px] font-bold text-white shadow-md"
+                        style="background: var(--flow-gradient);"
+                      >
+                        {book.status}
+                      </span>
+                      <span class="rounded-full border border-white/30 bg-black/38 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
+                        {book.edition}
+                      </span>
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-x-4 bottom-4 text-white">
+                      <div class="font-mono text-[9.5px] tracking-[0.22em] text-teal-200/90 uppercase">
+                        ORIGINAL NOVEL · EPUB
+                      </div>
+                      <div class="font-serif mt-1 text-2xl font-bold tracking-wider drop-shadow-sm">
+                        {book.title}
+                      </div>
+                      <div class="font-hand mt-0.5 text-[11.5px] text-white/85">
+                        著 / {book.author}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 封面下方的原文件校验小标 -->
+                <div class="flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2 text-[11px] text-[var(--text-muted)]">
+                  <span>原版格式：EPUB 精排</span>
+                  <span class="font-mono font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                    {formatFileSize(book.fileSizeBytes)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- 右侧：作品详情、题词、阅读进度与行动按钮 -->
+              <div class="flex flex-col justify-between space-y-5">
+                <div class="space-y-4">
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="rounded-full border border-[var(--violet-border)] bg-[var(--violet-soft)] px-3 py-1 font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                      {book.category === 'original' ? '✦ 自己写的小说' : '◈ 珍藏小说'}
+                    </span>
+                    <span class="rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3 py-1 font-mono font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                      {formatWordCountCN(book.totalWords)}
+                    </span>
+                    <span class="rounded-full bg-[var(--bg-elevated-strong)] px-3 py-1 font-mono text-[var(--text-secondary)]">
+                      共 {book.chapterCount} 章 · {book.readHours}
+                    </span>
+                    <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                      校订于 {book.updatedAt}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 class="font-serif text-3xl font-bold tracking-wide text-[var(--text-main)] sm:text-4xl">
+                      《{book.title}》
+                    </h2>
+                    <p class="font-hand mt-1 text-sm font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                      {book.subtitle}
+                    </p>
+                  </div>
+
+                  <!-- 书扉题词引用 -->
+                  <blockquote class="font-hand rounded-2xl border-l-4 border-[var(--violet-500)] bg-gradient-to-r from-[var(--violet-soft)] via-[var(--mint-soft)]/50 to-transparent px-4 py-3 text-sm text-[var(--text-main)] sm:text-[15px]">
+                    「{book.epigraph}」
+                  </blockquote>
+
+                  <!-- 简介正文 -->
+                  <div class="space-y-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {book.synopsis.map((line) => (
+                      <p>{line}</p>
+                    ))}
+                  </div>
+
+                  <!-- 风格标签 -->
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    {book.tags.map((tag) => (
+                      <span class="rounded-full bg-[var(--violet-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- 实时本地阅读进度条（JS 从 localStorage 填充） -->
+                <div
+                  data-progress-box={book.slug}
+                  class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-4 py-3"
+                >
+                  <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span data-progress-label class="font-hand font-semibold text-[var(--text-secondary)]">
+                      ✦ 尚未开卷 · 推荐进入纸感阅读器并开启「骏河湾潮声伴读」
+                    </span>
+                    <span data-progress-pct class="font-mono font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                      0%
+                    </span>
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                    <div
+                      data-progress-bar
+                      class="h-full w-0 rounded-full transition-all duration-500"
+                      style="background: var(--flow-gradient);"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- 核心操作按钮组：沉浸阅读 + 原版 EPUB 下载 + 目录展开 -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href={`/articles/read/${book.slug}`}
+                    data-read-cta={book.slug}
+                    data-magnetic
+                    class="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold text-white shadow-lg"
+                    style="background: var(--flow-gradient); box-shadow: 0 14px 32px -10px var(--violet-glow);"
+                  >
+                    <span data-read-cta-text>📖 开始沉浸阅读</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+
+                  <a
+                    href={book.downloadUrl}
+                    download={book.downloadFileName}
+                    data-download-epub={book.title}
+                    data-magnetic
+                    class="glass-panel inline-flex items-center gap-2 rounded-full border border-[var(--violet-border)] px-5.5 py-3.5 text-sm font-semibold text-[var(--violet-600)] transition-colors hover:bg-[var(--violet-soft)] dark:text-[var(--violet-300)]"
+                  >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>下载原版 EPUB ({formatFileSize(book.fileSizeBytes)})</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    data-toggle-toc={book.slug}
+                    aria-expanded="false"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4.5 py-3 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+                  >
+                    <span>☰ 全书目录 ({book.chapterCount} 章)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 展开式全书章节直达目录 -->
+            <div
+              data-toc-panel={book.slug}
+              class="relative z-10 mt-7 hidden border-t border-[var(--mint-soft)] pt-6"
+            >
+              <div class="mb-3 flex items-center justify-between text-xs text-[var(--text-muted)]">
+                <span class="font-mono font-bold tracking-widest text-[var(--violet-500)] uppercase">
+                  ✦ TABLE OF CONTENTS · 点击任意章节直达开读
+                </span>
+                <span>共 {formatWordCountCN(book.totalWords)}</span>
+              </div>
+              <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {book.chapters.map((ch, idx) => (
+                  <a
+                    href={`/articles/read/${book.slug}?ch=${idx + 1}`}
+                    data-ch-link={`${book.slug}:${idx}`}
+                    class="group/ch flex items-center justify-between gap-2 rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-3 text-xs transition-all hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:bg-[var(--violet-soft)]/50"
+                  >
+                    <div class="flex min-w-0 items-center gap-2.5">
+                      <span class="font-mono text-[11px] font-bold text-[var(--violet-500)]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span class="font-hand truncate text-[13.5px] font-bold text-[var(--text-main)] group-hover/ch:text-[var(--violet-600)] dark:group-hover/ch:text-[var(--violet-300)]">
+                        {ch.title}
+                      </span>
+                    </div>
+                    <span class="shrink-0 font-mono text-[10.5px] text-[var(--text-muted)]">
+                      {(ch.wordCount / 1000).toFixed(1)}k字
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+    )
+  }
+
+  <!-- 「小说」栏目 & 全部书库底部的「本地 EPUB 即拖即读私人藏书架」 -->
+  {
+    (activeSection === 'novels' || activeSection === 'all') && (
+      <section class="space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div class="font-mono text-[11px] font-bold tracking-widest text-[var(--violet-500)] uppercase">
+              ✦ PRIVATE EPUB SHELF · 本地即拖即读
+            </div>
+            <h2 class="font-display mt-1 text-2xl tracking-wide text-[var(--text-main)] sm:text-3xl">
+              {activeSection === 'novels' ? '我的小说藏书架' : '本地 EPUB 私人阅览室'}
+            </h2>
+          </div>
+          <span class="text-xs text-[var(--text-muted)]">
+            纯浏览器本地解析，零上传、零服务器存储，享受同款纸感沉浸阅读器
+          </span>
+        </div>
+
+        <!-- 拖放导入卡片 -->
+        <label
+          id="local-epub-dropzone"
+          class="glass-panel group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[30px] border-2 border-dashed border-[var(--violet-border)] px-6 py-10 text-center transition-all hover:border-[var(--violet-500)] hover:bg-[var(--violet-soft)]/35"
+        >
+          <input id="local-epub-input" type="file" accept=".epub" class="hidden" />
+          <div
+            class="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl text-white shadow-md transition-transform duration-300 group-hover:scale-108"
+            style="background: var(--flow-gradient);"
+          >
+            📚
+          </div>
+          <div class="space-y-1">
+            <div class="font-hand text-base font-bold text-[var(--text-main)] sm:text-lg">
+              把电脑或手机里的 <span class="text-[var(--violet-600)] dark:text-[var(--violet-300)]">.epub</span> 小说拖到这里，或点击选择文件
+            </div>
+            <p id="local-epub-status" class="text-xs text-[var(--text-secondary)]">
+              瞬间完成分章解析并存入本机书架，支持五套纸感主题、书签摘抄、全书搜索与仿真翻页 ✦
+            </p>
+          </div>
+        </label>
+
+        <!-- 本机已导入的本地小说列表（IndexedDB 动态渲染） -->
+        <div id="local-books-grid" class="grid gap-4 md:grid-cols-2"></div>
+      </section>
+    )
+  }
+
+  <!-- 阅读器体验亮点速览条 -->
+  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="glass-panel rounded-3xl p-5">
+      <div class="font-mono text-[10.5px] font-bold tracking-widest text-[var(--violet-500)]">01 · PAPER THEMES</div>
+      <h3 class="font-hand mt-1.5 text-base font-bold text-[var(--text-main)]">五套护眼纸感主题</h3>
+      <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+        海雾宣纸、旧书牛皮、薄荷晴空、晚霞暮紫与星夜深海一键切换，长篇久读不刺眼。
+      </p>
+    </div>
+    <div class="glass-panel rounded-3xl p-5">
+      <div class="font-mono text-[10.5px] font-bold tracking-widest text-[var(--mint-600)] dark:text-[var(--mint-300)]">02 · DUAL MODES</div>
+      <h3 class="font-hand mt-1.5 text-base font-bold text-[var(--text-main)]">连读与仿真翻页双模式</h3>
+      <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+        支持流畅滚动连读，也能切换仿真书页左右翻页，自动记录精确阅读位置断点续读。
+      </p>
+    </div>
+    <div class="glass-panel rounded-3xl p-5">
+      <div class="font-mono text-[10.5px] font-bold tracking-widest text-[var(--violet-500)]">03 · BOOKMARKS & SEARCH</div>
+      <h3 class="font-hand mt-1.5 text-base font-bold text-[var(--text-main)]">全书瞬搜与书摘金句</h3>
+      <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+        10 万字全书毫秒关键词定位；轻点任意段落可插紫罗兰书签或一键复制带出处书摘。
+      </p>
+    </div>
+    <div class="glass-panel rounded-3xl p-5">
+      <div class="font-mono text-[10.5px] font-bold tracking-widest text-[var(--mint-600)] dark:text-[var(--mint-300)]">04 · OCEAN AMBIENT</div>
+      <h3 class="font-hand mt-1.5 text-base font-bold text-[var(--text-main)]">骏河湾潮声伴读 & 下载</h3>
+      <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+        内置轻柔海潮白噪音伴读开关，同时支持随时一键下载原版 .epub 电子书离线收藏。
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { deleteLocalBook, listLocalBooks, parseLocalEpubFile } from '../lib/reader/epubClient';
+  import { loadReadingProgress } from '../lib/reader/types';
+
+  function initNovelShelf() {
+    // 1. 恢复每本托管小说的本机阅读进度
+    document.querySelectorAll<HTMLElement>('[data-novel-card]').forEach((card) => {
+      const slug = card.dataset.novelCard || '';
+      if (!slug) return;
+      const prog = loadReadingProgress(slug);
+      if (prog && (prog.overallPercent > 0 || prog.chapterIndex > 0)) {
+        const label = card.querySelector('[data-progress-label]');
+        const pct = card.querySelector('[data-progress-pct]');
+        const bar = card.querySelector<HTMLElement>('[data-progress-bar]');
+        const cta = card.querySelector<HTMLAnchorElement>(`[data-read-cta="${slug}"]`);
+        const ctaTxt = card.querySelector('[data-read-cta-text]');
+
+        if (label) {
+          label.textContent = `✦ 上次读到：${prog.chapterTitle || `第 ${prog.chapterIndex + 1} 章`}`;
+        }
+        if (pct) pct.textContent = `${Math.max(1, Math.round(prog.overallPercent))}%`;
+        if (bar) bar.style.width = `${Math.min(100, Math.max(2, prog.overallPercent))}%`;
+        if (ctaTxt) ctaTxt.textContent = '📖 继续上次阅读';
+        if (cta) cta.href = `/articles/read/${slug}?ch=${prog.chapterIndex + 1}&resume=1`;
+
+        // 在目录中标记已读章节
+        const readSet = new Set(prog.readChapters || []);
+        card.querySelectorAll<HTMLAnchorElement>('[data-ch-link]').forEach((a) => {
+          const idx = Number((a.dataset.chLink || '').split(':')[1]);
+          if (readSet.has(idx)) {
+            a.classList.add('border-[var(--violet-border)]');
+          }
+        });
+      }
+    });
+
+    // 2. 全书目录展开/收起
+    document.querySelectorAll<HTMLButtonElement>('[data-toggle-toc]').forEach((btn) => {
+      btn.onclick = () => {
+        const slug = btn.dataset.toggleToc || '';
+        const panel = document.querySelector<HTMLElement>(`[data-toc-panel="${slug}"]`);
+        if (!panel) return;
+        const hidden = panel.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!hidden));
+      };
+    });
+
+    // 3. 原文件下载轻提示
+    document.querySelectorAll<HTMLAnchorElement>('[data-download-epub]').forEach((a) => {
+      a.onclick = () => {
+        const title = a.dataset.downloadEpub || '电子书';
+        (window as any).__violetToast?.(`正在下载《${title}》原版 EPUB ✦`, 'mint');
+      };
+    });
+
+    // 4. 本地 EPUB 即拖即读与书架管理
+    const dropzone = document.getElementById('local-epub-dropzone');
+    const fileInput = document.getElementById('local-epub-input') as HTMLInputElement | null;
+    const statusEl = document.getElementById('local-epub-status');
+    const localGrid = document.getElementById('local-books-grid');
+
+    const renderLocalBooks = async () => {
+      if (!localGrid) return;
+      const books = await listLocalBooks();
+      if (books.length === 0) {
+        localGrid.innerHTML = '';
+        return;
+      }
+      localGrid.innerHTML = books
+        .sort((a, b) => b.slug.localeCompare(a.slug))
+        .map((b) => {
+          const prog = loadReadingProgress(b.slug);
+          const pct = prog ? Math.round(prog.overallPercent) : 0;
+          const wordsStr =
+            b.totalWords >= 10000
+              ? `${(b.totalWords / 10000).toFixed(1)} 万字`
+              : `${b.totalWords.toLocaleString('zh-CN')} 字`;
+          return `
+            <div class="glass-panel flex flex-col justify-between gap-4 rounded-3xl p-5">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="rounded-full bg-[var(--mint-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                      本地 EPUB · ${b.chapterCount} 章 · ${wordsStr}
+                    </span>
+                    <h3 class="font-display mt-1.5 text-xl text-[var(--text-main)]">《${b.title.replace(/</g, '&lt;')}》</h3>
+                  </div>
+                  <button
+                    type="button"
+                    data-del-local="${b.slug}"
+                    class="cursor-pointer rounded-full border border-[var(--mint-border)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] hover:border-rose-400 hover:text-rose-500"
+                  >
+                    移除
+                  </button>
+                </div>
+                <p class="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  ${(b.synopsis[0] || '').replace(/</g, '&lt;')}
+                </p>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-t border-[var(--mint-soft)] pt-3">
+                <span class="font-mono text-xs text-[var(--text-muted)]">
+                  ${prog ? `已读 ${pct}% · ${prog.chapterTitle}` : '尚未开始阅读'}
+                </span>
+                <a
+                  href="/articles/read/local?id=${encodeURIComponent(b.slug)}${prog ? `&ch=${prog.chapterIndex + 1}&resume=1` : ''}"
+                  class="shrink-0 rounded-full px-4 py-1.5 text-xs font-bold text-white"
+                  style="background: var(--flow-gradient);"
+                >
+                  ${prog ? '继续阅读 →' : '打开阅读 →'}
+                </a>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      localGrid.querySelectorAll<HTMLButtonElement>('[data-del-local]').forEach((btn) => {
+        btn.onclick = async () => {
+          const slug = btn.dataset.delLocal || '';
+          if (!slug) return;
+          await deleteLocalBook(slug);
+          (window as any).__violetToast?.('已从本机临时书架移除', 'mint');
+          renderLocalBooks();
+        };
+      });
+    };
+
+    const handleFile = async (file: File | undefined) => {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.epub')) {
+        (window as any).__violetToast?.('请选择 .epub 格式的电子书文件哦', 'amber');
+        return;
+      }
+      if (statusEl) statusEl.textContent = `正在解析《${file.name}》，请稍候…`;
+      try {
+        const book = await parseLocalEpubFile(file);
+        (window as any).__violetToast?.(`✦ 导入成功：《${book.title}》（${book.chapterCount} 章）`, 'violet');
+        window.location.href = `/articles/read/local?id=${encodeURIComponent(book.slug)}`;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '解析失败';
+        if (statusEl) statusEl.textContent = `导入失败：${msg}`;
+        (window as any).__violetToast?.(msg, 'rose');
+      }
+    };
+
+    if (fileInput) {
+      fileInput.onchange = () => handleFile(fileInput.files?.[0]);
+    }
+    if (dropzone) {
+      dropzone.ondragover = (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-[var(--violet-500)]', 'bg-[var(--violet-soft)]/50');
+      };
+      dropzone.ondragleave = () => {
+        dropzone.classList.remove('border-[var(--violet-500)]', 'bg-[var(--violet-soft)]/50');
+      };
+      dropzone.ondrop = (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-[var(--violet-500)]', 'bg-[var(--violet-soft)]/50');
+        handleFile(e.dataTransfer?.files?.[0]);
+      };
+    }
+
+    renderLocalBooks();
+  }
+
+  document.addEventListener('astro:page-load', initNovelShelf);
+</script>

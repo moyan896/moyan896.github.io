@@ -8,6 +8,10 @@ export const GET: APIRoute = async () => {
 
   const staticPaths = [
     { path: '/', priority: '1.0' },
+    { path: '/articles/', priority: '0.9' },
+    { path: '/articles/original/', priority: '0.9' },
+    { path: '/articles/novels/', priority: '0.8' },
+    { path: '/articles/read/chaosheng-summer/', priority: '0.95' },
     { path: '/categories/', priority: '0.8' },
     { path: '/archive/', priority: '0.8' },
     { path: '/games/', priority: '0.9' },

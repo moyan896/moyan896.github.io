@@ -123,21 +123,18 @@ const isActiveNav = (href: string) => {
     >
       <div
         id="floating-dock-bar"
-        class="floating-dock mx-auto flex h-14 items-center justify-between gap-3 rounded-full px-2.5 sm:h-15 sm:px-4"
+        class="floating-dock mx-auto flex h-14 items-center justify-between gap-2 rounded-full px-2.5 sm:h-15 sm:px-4"
       >
-        <!-- 切换日夜时的棱镜横扫光束 -->
-        <div id="dock-theme-beam" aria-hidden="true" class="dock-beam"></div>
-
-        <!-- 顶部极细滚动流光进度线 -->
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-x-6 top-0 h-[2px] overflow-hidden rounded-full"
-        >
-          <div
-            id="dock-scroll-line"
-            class="h-full w-0 rounded-full transition-[width] duration-100"
-            style="background: var(--flow-gradient); box-shadow: 0 0 10px var(--violet-glow);"
-          ></div>
+        <!-- 顶部内层裁切装饰层（棱镜横扫光束 + 滚动流光进度线，保持二级菜单可自由溢出浮现） -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+          <div id="dock-theme-beam" class="dock-beam"></div>
+          <div class="absolute inset-x-6 top-0 h-[2px] overflow-hidden rounded-full">
+            <div
+              id="dock-scroll-line"
+              class="h-full w-0 rounded-full transition-[width] duration-100"
+              style="background: var(--flow-gradient); box-shadow: 0 0 10px var(--violet-glow);"
+            ></div>
+          </div>
         </div>
 
         <!-- 左侧：蜡笔紫发猫耳 Q 版头像 + 手账站点名 -->
@@ -165,8 +162,8 @@ const isActiveNav = (href: string) => {
           </div>
         </a>
 
-        <!-- 中央：桌面端跨页飞移果冻紫罗兰胶囊导航 -->
-        <nav aria-label="主导航" class="relative z-10 hidden items-center gap-1 md:flex" id="desktop-nav">
+        <!-- 中央：桌面端跨页飞移果冻紫罗兰胶囊导航（支持「文章」二级下拉书架菜单） -->
+        <nav aria-label="主导航" class="relative z-20 hidden items-center gap-0.5 lg:gap-1 md:flex" id="desktop-nav">
           <span
             id="nav-violet-pill"
             aria-hidden="true"
@@ -176,6 +173,77 @@ const isActiveNav = (href: string) => {
           {
             siteConfig.nav.map((item) => {
               const active = isActiveNav(item.href);
+              if (item.children && item.children.length > 0) {
+                return (
+                  <div class="nav-dropdown-wrap" data-nav-dropdown>
+                    <a
+                      href={item.href}
+                      data-nav-item
+                      data-nav-href={item.href}
+                      data-active={active ? 'true' : 'false'}
+                      aria-haspopup="true"
+                      class:list={[
+                        'font-hand relative z-10 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[14.5px] font-bold whitespace-nowrap transition-colors duration-250 lg:px-4',
+                        active
+                          ? 'text-[var(--violet-600)] dark:text-[var(--violet-300)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                      ]}
+                    >
+                      <span
+                        data-nav-dot
+                        class:list={[
+                          'h-1.5 w-1.5 rounded-full bg-[var(--violet-500)] shadow-[0_0_8px_var(--violet-500)] transition-all duration-300',
+                          active ? 'scale-100 opacity-100' : 'w-0 scale-0 opacity-0',
+                        ]}
+                      ></span>
+                      <span>{item.label}</span>
+                      <svg
+                        class="nav-dropdown-chevron h-3.5 w-3.5 opacity-70 transition-transform duration-300"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="m6 9 6 6 6-6"></path>
+                      </svg>
+                    </a>
+
+                    <div class="nav-dropdown-menu" role="menu" aria-label={`${item.label}子菜单`}>
+                      <div class="nav-dropdown-card space-y-1.5">
+                        <div class="flex items-center justify-between px-3 pt-1.5 pb-1 text-[10px] font-bold tracking-[0.2em] text-[var(--violet-500)] uppercase">
+                          <span>✦ {item.label}书库</span>
+                          <span class="font-mono opacity-75">{item.en}</span>
+                        </div>
+                        {item.children.map((sub) => (
+                          <a
+                            href={sub.href}
+                            role="menuitem"
+                            data-nav-sub-item
+                            data-nav-href={sub.href}
+                            class="group/sub block rounded-2xl border border-transparent px-3.5 py-2.5 transition-all duration-200 hover:border-[var(--violet-border)] hover:bg-[var(--violet-soft)]"
+                          >
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-hand text-[14px] font-bold text-[var(--text-main)] transition-colors group-hover/sub:text-[var(--violet-600)] dark:group-hover/sub:text-[var(--violet-300)]">
+                                {sub.label}
+                              </span>
+                              {sub.badge && (
+                                <span class="rounded-full bg-[var(--mint-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--mint-600)] dark:text-[var(--mint-300)]">
+                                  {sub.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p class="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+                              {sub.desc}
+                            </p>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
               return (
                 <a
                   href={item.href}
@@ -183,7 +251,7 @@ const isActiveNav = (href: string) => {
                   data-nav-href={item.href}
                   data-active={active ? 'true' : 'false'}
                   class:list={[
-                    'font-hand relative z-10 flex items-center gap-1.5 rounded-full px-4.5 py-1.5 text-[14.5px] font-bold transition-colors duration-250',
+                    'font-hand relative z-10 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[14.5px] font-bold whitespace-nowrap transition-colors duration-250 lg:px-4',
                     active
                       ? 'text-[var(--violet-600)] dark:text-[var(--violet-300)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
@@ -301,26 +369,55 @@ const isActiveNav = (href: string) => {
         </div>
       </div>
 
-      <!-- 移动端悬浮毛玻璃导航抽屉 -->
+      <!-- 移动端悬浮毛玻璃导航抽屉（支持「文章」二级子书架直达） -->
       <div id="mobile-menu" class="floating-dock mt-2 hidden rounded-3xl p-3 md:hidden">
         <div class="grid grid-cols-2 gap-2">
           {
-            siteConfig.nav.map((item, idx) => (
-              <a
-                href={item.href}
-                data-mobile-nav-item
-                data-nav-href={item.href}
-                class:list={[
-                  'font-hand flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--text-secondary)] transition-all',
-                  siteConfig.nav.length % 2 === 1 && idx === siteConfig.nav.length - 1
-                    ? 'col-span-2'
-                    : '',
-                ]}
-              >
-                <span>{item.label}</span>
-                <span class="font-geo text-[10px] opacity-65">{item.en}</span>
-              </a>
-            ))
+            siteConfig.nav.map((item) => {
+              if (item.children && item.children.length > 0) {
+                return (
+                  <div class="col-span-2 rounded-2xl border border-[var(--violet-border)] bg-[var(--violet-soft)]/35 p-2.5">
+                    <a
+                      href={item.href}
+                      data-mobile-nav-item
+                      data-nav-href={item.href}
+                      class="font-hand flex items-center justify-between px-1.5 pb-2 text-sm font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
+                    >
+                      <span>✦ {item.label}书库</span>
+                      <span class="font-geo text-[10px] opacity-70">{item.en} ↗</span>
+                    </a>
+                    <div class="grid grid-cols-2 gap-2">
+                      {item.children.map((sub) => (
+                        <a
+                          href={sub.href}
+                          data-mobile-nav-item
+                          data-nav-href={sub.href}
+                          class="font-hand flex flex-col justify-between rounded-xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3 py-2 text-xs font-bold text-[var(--text-main)] transition-all"
+                        >
+                          <span>{sub.label}</span>
+                          {sub.badge && (
+                            <span class="mt-0.5 font-mono text-[10px] font-medium text-[var(--violet-500)]">
+                              {sub.badge}
+                            </span>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <a
+                  href={item.href}
+                  data-mobile-nav-item
+                  data-nav-href={item.href}
+                  class="font-hand flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--text-secondary)] transition-all"
+                >
+                  <span>{item.label}</span>
+                  <span class="font-geo text-[10px] opacity-65">{item.en}</span>
+                </a>
+              );
+            })
           }
         </div>
       </div>
@@ -364,6 +461,7 @@ const isActiveNav = (href: string) => {
           </div>
 
           <div class="font-hand flex flex-wrap items-center justify-center gap-4 text-[13px]">
+            <a href="/articles/original" class="transition-colors hover:text-[var(--violet-500)]">原创小说</a>
             <a href="/games" class="transition-colors hover:text-[var(--violet-500)]">游戏厅</a>
             <a href="/archive" class="transition-colors hover:text-[var(--violet-500)]">时光轴</a>
             <a href="/about" class="transition-colors hover:text-[var(--violet-500)]">角色档案</a>
@@ -507,6 +605,17 @@ const isActiveNav = (href: string) => {
           if (isAct) activeItem = item;
         });
 
+        // 同步桌面二级菜单高亮
+        document.querySelectorAll<HTMLAnchorElement>('[data-nav-sub-item]').forEach((sItem) => {
+          const href = sItem.dataset.navHref || '';
+          const isAct = href !== '' && path.startsWith(href);
+          sItem.classList.toggle('border-[var(--violet-border)]', isAct);
+          sItem.classList.toggle('bg-[var(--violet-soft)]', isAct);
+        });
+        document.querySelectorAll<HTMLElement>('[data-nav-dropdown]').forEach((dd) => {
+          dd.classList.remove('is-open');
+        });
+
         // 同步移动端菜单项高亮并自动收起抽屉
         document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-item]').forEach((mItem) => {
           const href = mItem.dataset.navHref || '/';
@@ -524,8 +633,11 @@ const isActiveNav = (href: string) => {
             pill.style.opacity = '0';
             return;
           }
-          pill.style.width = `${el.offsetWidth}px`;
-          pill.style.transform = `translateX(${el.offsetLeft}px)`;
+          // 兼容包裹在 .nav-dropdown-wrap 内的子元素，统一相对 #desktop-nav 计算位置
+          const navRect = nav.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+          pill.style.width = `${elRect.width}px`;
+          pill.style.transform = `translateX(${elRect.left - navRect.left}px)`;
           pill.style.opacity = '1';
         };
 
@@ -839,9 +951,10 @@ const isActiveNav = (href: string) => {
       function syncMascotVisibility() {
         const mascot = document.getElementById('chibi-mascot');
         if (!mascot) return;
-        const onGameTable = window.location.pathname.startsWith('/games/doudizhu');
-        mascot.classList.toggle('opacity-0', onGameTable);
-        mascot.classList.toggle('pointer-events-none', onGameTable);
+        const p = window.location.pathname;
+        const immersive = p.startsWith('/games/doudizhu') || p.startsWith('/articles/read');
+        mascot.classList.toggle('opacity-0', immersive);
+        mascot.classList.toggle('pointer-events-none', immersive);
         document.documentElement.classList.remove('reader-focus');
       }
 
