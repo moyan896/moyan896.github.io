@@ -46,8 +46,10 @@ const isActiveNav = (href: string) => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="author" content={siteConfig.author} />
-    <meta name="theme-color" content="#fafbf7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b1318" media="(prefers-color-scheme: dark)" />
+    <!-- 显式声明 color-scheme 并由脚本动态同步 only light / only dark，彻底禁止手机深色系统强制反色白昼卡片或压暗壁纸 -->
+    <meta name="color-scheme" id="meta-color-scheme" content="only light" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <meta name="theme-color" id="meta-theme-color" content="#fafbf7" />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={siteConfig.title} />
@@ -94,12 +96,22 @@ const isActiveNav = (href: string) => {
     <!-- 首屏零闪烁主题与动效状态恢复脚本 -->
     <script is:inline define:vars={{ defaultEffects: siteConfig.defaultEffectsEnabled }}>
       (() => {
+        const syncThemeMeta = (doc, isDark) => {
+          doc.documentElement.classList.toggle('dark', isDark);
+          doc.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+          doc.documentElement.style.colorScheme = isDark ? 'only dark' : 'only light';
+          const csMeta = doc.getElementById('meta-color-scheme');
+          if (csMeta) csMeta.setAttribute('content', isDark ? 'only dark' : 'only light');
+          const tcMeta = doc.getElementById('meta-theme-color');
+          if (tcMeta) tcMeta.setAttribute('content', isDark ? '#0b1318' : '#fafbf7');
+        };
+
         const applyPreferences = (doc = document) => {
           const savedTheme = localStorage.getItem('violet-theme');
           const prefersDark =
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           const useDark = savedTheme ? savedTheme === 'dark' : prefersDark;
-          doc.documentElement.classList.toggle('dark', useDark);
+          syncThemeMeta(doc, useDark);
 
           const savedFx = localStorage.getItem('violet-effects');
           const effectsOn = savedFx !== null ? savedFx === 'on' : defaultEffects;
@@ -578,9 +590,20 @@ const isActiveNav = (href: string) => {
 
         const apply = () => {
           document.documentElement.classList.toggle('dark', nextDark);
+          document.documentElement.dataset.theme = nextDark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = nextDark ? 'only dark' : 'only light';
+          const csMeta = document.getElementById('meta-color-scheme');
+          if (csMeta) csMeta.setAttribute('content', nextDark ? 'only dark' : 'only light');
+          const tcMeta = document.getElementById('meta-theme-color');
+          if (tcMeta) tcMeta.setAttribute('content', nextDark ? '#0b1318' : '#fafbf7');
           localStorage.setItem('violet-theme', nextDark ? 'dark' : 'light');
           sweepNavbarBeam();
           (window as any).__violetSyncCordVisual?.();
+          (window as any).__violetWallpaper?.ensureActiveLoaded?.();
+          (window as any).__violetToast?.(
+            nextDark ? '🌙 已切换至星夜静谧模式' : '☀ 已切换至白昼晴光模式',
+            nextDark ? 'violet' : 'mint'
+          );
         };
 
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1076,9 +1099,11 @@ const isActiveNav = (href: string) => {
 
       function syncMascotVisibility() {
         const mascot = document.getElementById('chibi-mascot');
-        if (!mascot) return;
         const p = window.location.pathname;
-        const immersive = p.startsWith('/games/doudizhu') || p.startsWith('/articles/read');
+        const isNovelReader = p.startsWith('/articles/read');
+        document.documentElement.classList.toggle('is-novel-reader', isNovelReader);
+        if (!mascot) return;
+        const immersive = p.startsWith('/games/doudizhu') || isNovelReader;
         mascot.classList.toggle('opacity-0', immersive);
         mascot.classList.toggle('pointer-events-none', immersive);
         document.documentElement.classList.remove('reader-focus');

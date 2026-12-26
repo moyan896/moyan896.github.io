@@ -1,7 +1,7 @@
 ---
-// 极速昼夜分端超清壁纸引擎（零 Canvas / 零模糊动画 / 0ms 柔彩占位 / 仅先加载当前模式单张壁纸）
+// 极速昼夜分端超清壁纸引擎（零 Canvas / 零模糊动画 / 0ms 柔彩占位 / 手机端锁定大视口防下滑露黑跳变）
 // - 桌面端按需加载 1920×1080 轻量锐化壁纸（~176KB），手机端加载 768px 视网膜竖图（~90KB）
-// - 首屏只抢占加载当前主题单张壁纸，另一套主题壁纸推迟至浏览器空闲时静默预热
+// - 首屏只抢占加载当前主题单张壁纸，另一套推迟至空闲期预热；显式同步 .is-dark 防止移动端重绘滞后
 import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks';
 ---
 
@@ -9,7 +9,7 @@ import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks'
   id="rich-backdrop"
   transition:persist="rich-backdrop"
   aria-hidden="true"
-  class="wp-backdrop-root pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+  class="wp-backdrop-root select-none"
 >
   <!-- 白昼晴光壁纸层（内置 250B 极微占位图，0ms 瞬显柔和氛围色） -->
   <div
@@ -63,6 +63,25 @@ import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks'
 
     const isPortraitViewport = () => window.innerWidth < 768 && window.innerHeight > window.innerWidth;
 
+    // 锁定移动端背景容器稳定大视口高度：地址栏收起/展开时高度纹丝不动，杜绝底部露黑与图片缩放跳变！
+    let lastLockedWidth = 0;
+    function lockStableBackdropHeight(force = false) {
+      const vw = window.innerWidth;
+      if (!force && vw === lastLockedWidth) return;
+      lastLockedWidth = vw;
+
+      const isMobileLike = vw < 768 || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      if (isMobileLike) {
+        const ih = window.innerHeight || 0;
+        const sh = window.screen && window.screen.height ? window.screen.height : ih;
+        // 覆盖地址栏收起后的最大视口高度（上限限制防止外接大屏误判），下滑全程严丝合缝不露黑
+        const stableH = Math.max(ih + 120, Math.min(sh, ih + 220));
+        document.documentElement.style.setProperty('--wp-stable-h', `${Math.ceil(stableH)}px`);
+      } else {
+        document.documentElement.style.removeProperty('--wp-stable-h');
+      }
+    }
+
     function loadEntry(mode) {
       const list = mode === 'dark' ? nightWallpapers : dayWallpapers;
       const key = mode === 'dark' ? STORAGE_NIGHT : STORAGE_DAY;
@@ -100,6 +119,7 @@ import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks'
       imgEl.style.objectPosition = targetPos;
       if (imgEl.dataset.loadedSrc === targetSrc) {
         imgEl.classList.remove('opacity-0');
+        imgEl.style.opacity = '1';
         return;
       }
 
@@ -140,8 +160,16 @@ import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks'
       pre.src = targetSrc;
     }
 
-    function ensureActiveLoaded(highPriority = true) {
+    function syncDarkLayerClass() {
       const dark = document.documentElement.classList.contains('dark');
+      if (rootEl) {
+        rootEl.classList.toggle('is-dark', dark);
+      }
+      return dark;
+    }
+
+    function ensureActiveLoaded(highPriority = true) {
+      const dark = syncDarkLayerClass();
       if (dark) {
         applyToImg(nightImg, currentNight, highPriority ? 'high' : 'auto', false);
         nightLoaded = true;
@@ -173,6 +201,7 @@ import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks'
       if (!rootEl) return;
       const p = window.location.pathname;
       rootEl.classList.toggle('wp-hidden', p.startsWith('/articles/read'));
+      syncDarkLayerClass();
     }
 
     window.__violetWallpaper = {
@@ -186,10 +215,10 @@ import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks'
         };
       },
       ensureActiveLoaded() {
-        ensureActiveLoaded(false);
+        ensureActiveLoaded(true);
       },
       cycleCurrent() {
-        const isDark = document.documentElement.classList.contains('dark');
+        const isDark = syncDarkLayerClass();
         const list = isDark ? nightWallpapers : dayWallpapers;
         const cur = isDark ? currentNight : currentDay;
         const curIdx = list.findIndex((item) => item.id === cur.id);
@@ -259,23 +288,35 @@ import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks'
       },
     };
 
-    // 监听日/夜切换时确保目标壁纸已立刻就绪
     const obs = new MutationObserver(() => ensureActiveLoaded(true));
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
+    // 仅在屏幕宽度真正变化（如横竖屏旋转、桌面拖窗口）时更新壁纸高度与分端图，彻底忽略手机地址栏上下滑导致的高度抖动！
     let resizeTimer = null;
     window.addEventListener(
       'resize',
       () => {
+        if (window.innerWidth === lastLockedWidth) return;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
+          lockStableBackdropHeight(true);
           ensureActiveLoaded(false);
-        }, 200);
+        }, 180);
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'orientationchange',
+      () => {
+        setTimeout(() => {
+          lockStableBackdropHeight(true);
+          ensureActiveLoaded(false);
+        }, 220);
       },
       { passive: true }
     );
 
-    // 首屏第一时间只拉取当前模式单张壁纸，随后在空闲时段静默预热另一套
+    lockStableBackdropHeight(true);
     ensureActiveLoaded(true);
     warmInactiveWhenIdle();
     syncVisibilityForRoute();

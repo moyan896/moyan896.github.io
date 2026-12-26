@@ -60,14 +60,14 @@ const pageDesc = book
       ></div>
     </div>
 
-    <!-- 顶置精巧阅读器控制栏（普通模式紧贴站点导航下方零遮挡，沉浸全屏模式自动吸顶 top:0） -->
+    <!-- 顶置精巧阅读器控制栏（手机端取消吸顶随正文滚出视野绝不遮字，桌面端保持吸顶便捷操作） -->
     <header
       id="nr-toolbar"
-      class="reader-toolbar sticky top-[4.5rem] z-30 border-y backdrop-blur-xl transition-all duration-300 sm:top-[4.85rem]"
+      class="reader-toolbar relative z-30 border-y transition-colors duration-300 md:sticky md:top-[4.85rem] md:backdrop-blur-xl"
     >
       <div
         id="nr-toolbar-inner"
-        class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 pr-18 sm:px-6 sm:pr-28 lg:pr-32"
+        class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 md:pr-28 lg:pr-32"
       >
         <!-- 左侧：返回 + 书名章节指示 -->
         <div class="flex min-w-0 items-center gap-2.5">
@@ -181,10 +181,34 @@ const pageDesc = book
 
     <!-- 排版设置悬浮气泡面板与功能抽屉（运行时传送至 body 顶层，彻底高于导航栏与物理拉绳） -->
     <div id="nr-overlay-portal" class="reader-shell" data-reader-theme="mist" data-no-fx style="background: transparent;">
+    <!-- 手机端左下角极小呼出胶囊（正文阅读零遮挡，随时一键唤出目录或排版） -->
+    <div
+      id="nr-mobile-fab"
+      class="reader-popover fixed bottom-4 left-3 z-[65] flex items-center gap-1 rounded-full p-1 shadow-lg md:hidden"
+    >
+      <button
+        type="button"
+        id="nr-fab-toc"
+        aria-label="打开章节目录"
+        class="reader-pill-btn inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold"
+      >
+        <span>☰</span>
+        <span>目录</span>
+      </button>
+      <button
+        type="button"
+        id="nr-fab-settings"
+        aria-label="打开纸感与排版设置"
+        class="reader-pill-btn inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 font-serif text-[11.5px] font-bold"
+      >
+        <span>Aa</span>
+      </button>
+    </div>
+
     <aside
       id="nr-settings-popover"
       aria-label="阅读排版设置"
-      class="reader-popover pointer-events-none fixed top-[8.5rem] right-4 z-[75] w-[min(92vw,340px)] translate-y-2 rounded-3xl p-5 opacity-0 shadow-2xl transition-all duration-250 sm:right-32"
+      class="reader-popover pointer-events-none fixed bottom-16 left-1/2 z-[75] w-[min(92vw,340px)] -translate-x-1/2 translate-y-2 rounded-3xl p-5 opacity-0 shadow-2xl transition-all duration-250 md:top-[8.5rem] md:right-32 md:bottom-auto md:left-auto md:translate-x-0"
     >
       <div class="mb-4 flex items-center justify-between">
         <span class="font-hand text-sm font-bold">✦ 纸感与排版设置</span>
@@ -612,9 +636,30 @@ const pageDesc = book
     color: var(--r-text);
   }
 
+  .reader-shell:not([data-reader-theme="night"]) {
+    color-scheme: only light;
+    forced-color-adjust: none;
+  }
+
+  .reader-shell[data-reader-theme="night"] {
+    color-scheme: only dark;
+  }
+
   html.novel-zen .reader-toolbar {
     top: 0 !important;
     border-top-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    html.novel-zen .reader-toolbar {
+      position: relative !important;
+    }
+    html.novel-zen #nr-settings-popover {
+      top: auto !important;
+      right: auto !important;
+      bottom: 4rem !important;
+      left: 50% !important;
+    }
   }
 
   .reader-paper {
@@ -1363,8 +1408,7 @@ const pageDesc = book
     function toggleZenMode() {
       const on = document.documentElement.classList.toggle('novel-zen');
       const inner = document.getElementById('nr-toolbar-inner');
-      inner?.classList.toggle('pr-18', !on);
-      inner?.classList.toggle('sm:pr-28', !on);
+      inner?.classList.toggle('md:pr-28', !on);
       inner?.classList.toggle('lg:pr-32', !on);
       const label = document.getElementById('nr-zen-label');
       if (label) label.textContent = on ? '退出沉浸' : '沉浸';
@@ -1378,6 +1422,8 @@ const pageDesc = book
     document.getElementById('nr-btn-search')!.onclick = () => openDrawer('search');
     document.getElementById('nr-btn-bookmarks')!.onclick = () => openDrawer('bookmarks');
     document.getElementById('nr-btn-settings')!.onclick = toggleSettings;
+    document.getElementById('nr-fab-toc')?.addEventListener('click', () => openDrawer('toc'));
+    document.getElementById('nr-fab-settings')?.addEventListener('click', toggleSettings);
     document.getElementById('nr-settings-close')!.onclick = closeSettings;
     document.getElementById('nr-drawer-close')!.onclick = closeDrawer;
     elDrawerBg.onclick = closeDrawer;
@@ -1588,7 +1634,7 @@ const pageDesc = book
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('keydown', onKeyDown);
-      document.documentElement.classList.remove('novel-zen');
+      document.documentElement.classList.remove('novel-zen', 'is-novel-reader');
       stopWaveSound();
       if (elOverlayPortal.parentElement === document.body) {
         elOverlayPortal.remove();

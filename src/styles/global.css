@@ -7,7 +7,8 @@
    薄荷青 × 奶油白 × 紫罗兰星轨动线
    ========================================================= */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
+  forced-color-adjust: none;
 
   /* 温润奶油纸白 × 清透薄荷雾（适配高清画作壁纸，兼顾透亮层次与阅读对比度） */
   --bg-page: #fafbf7;
@@ -65,7 +66,8 @@
 }
 
 html.dark {
-  color-scheme: dark;
+  color-scheme: only dark;
+  forced-color-adjust: none;
 
   /* 带有星夜紫调的深松夜空色（适配星夜高清画作壁纸，透出深蓝星光且字迹锐利） */
   --bg-page: #0b1318;
@@ -114,8 +116,19 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+html:not(.dark) {
+  background-color: #fafbf7;
+  color-scheme: only light;
+}
+
+html.dark {
+  background-color: #0b1318;
+  color-scheme: only dark;
+}
+
 body {
   min-height: 100vh;
+  min-height: 100svh;
   background-color: transparent;
   color: var(--text-main);
   overflow-x: clip;
@@ -123,11 +136,23 @@ body {
 }
 
 /* =========================================================
-   昼夜智能超清图片背景系统（零 Canvas 卡顿 · GPU 纯透明切换）
+   昼夜智能超清图片背景系统（零 Canvas 卡顿 · 锁定大视口防手机下滑露黑与缩放跳变）
    ========================================================= */
 .wp-backdrop-root {
-  contain: strict;
-  transition: opacity 420ms ease;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  height: var(--wp-stable-h, 100lvh);
+  min-height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color-scheme: only light;
+  forced-color-adjust: none;
+  transition: opacity 380ms ease;
 }
 
 .wp-backdrop-root.wp-hidden,
@@ -140,24 +165,31 @@ html.reader-focus .wp-backdrop-root {
 .wp-layer {
   position: absolute;
   inset: 0;
-  transition: opacity 620ms var(--ease-spring);
+  transition: opacity 480ms var(--ease-spring);
   will-change: opacity;
+  filter: none !important;
 }
 
 .wp-layer-day {
   opacity: 1;
+  visibility: visible;
 }
 
 .wp-layer-night {
   opacity: 0;
+  visibility: hidden;
 }
 
-html.dark .wp-layer-day {
+html.dark .wp-layer-day,
+.wp-backdrop-root.is-dark .wp-layer-day {
   opacity: 0;
+  visibility: hidden;
 }
 
-html.dark .wp-layer-night {
+html.dark .wp-layer-night,
+.wp-backdrop-root.is-dark .wp-layer-night {
   opacity: 1;
+  visibility: visible;
 }
 
 .wp-img {
@@ -165,36 +197,43 @@ html.dark .wp-layer-night {
   height: 100%;
   object-fit: cover;
   transform: translateZ(0);
-  transition: opacity 360ms ease;
+  filter: none !important;
+  transition: opacity 320ms ease;
 }
 
-/* 静态无模糊护眼通透幕布：边缘透亮赏画、主体柔和衬字 */
+/* 静态无模糊护眼通透幕布：白昼清透亮堂、星夜静谧护眼 */
 .wp-veil {
   position: absolute;
   inset: 0;
-  transition: opacity 540ms ease;
+  transition: opacity 420ms ease;
 }
 
 .wp-veil-day {
   opacity: 1;
+  visibility: visible;
   background:
-    radial-gradient(ellipse 88% 72% at 50% 34%, rgba(250, 251, 247, 0.56) 0%, rgba(246, 250, 248, 0.34) 68%, rgba(240, 248, 245, 0.24) 100%),
-    linear-gradient(180deg, rgba(250, 251, 247, 0.36) 0%, rgba(250, 251, 247, 0.48) 55%, rgba(244, 249, 247, 0.64) 100%);
+    radial-gradient(ellipse 88% 72% at 50% 34%, rgba(252, 253, 250, 0.44) 0%, rgba(248, 252, 250, 0.24) 68%, rgba(244, 250, 248, 0.14) 100%),
+    linear-gradient(180deg, rgba(252, 253, 250, 0.28) 0%, rgba(250, 252, 249, 0.36) 55%, rgba(246, 250, 248, 0.5) 100%);
 }
 
 .wp-veil-night {
   opacity: 0;
+  visibility: hidden;
   background:
     radial-gradient(ellipse 90% 74% at 50% 34%, rgba(9, 15, 24, 0.48) 0%, rgba(9, 14, 24, 0.34) 68%, rgba(7, 11, 19, 0.26) 100%),
     linear-gradient(180deg, rgba(8, 14, 24, 0.34) 0%, rgba(9, 15, 24, 0.48) 58%, rgba(8, 12, 20, 0.66) 100%);
 }
 
-html.dark .wp-veil-day {
+html.dark .wp-veil-day,
+.wp-backdrop-root.is-dark .wp-veil-day {
   opacity: 0;
+  visibility: hidden;
 }
 
-html.dark .wp-veil-night {
+html.dark .wp-veil-night,
+.wp-backdrop-root.is-dark .wp-veil-night {
   opacity: 1;
+  visibility: visible;
 }
 
 @keyframes marquee-scroll {
@@ -977,6 +1016,14 @@ html.novel-zen footer {
   display: none !important;
 }
 
+/* 手机端小说阅读页：取消顶部站点导航吸顶，下滑正文时 100% 屏幕归还阅读不遮字 */
+@media (max-width: 767px) {
+  html.is-novel-reader #site-navbar {
+    position: relative !important;
+    top: 0 !important;
+  }
+}
+
 html.novel-zen main {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
@@ -1339,16 +1386,21 @@ html.dark .prose-violet pre.astro-code span {
     -webkit-backdrop-filter: none !important;
   }
 
-  .floating-dock,
-  .glass-panel,
-  .violet-card {
-    background: rgba(255, 255, 255, 0.9);
+  html:not(.dark) .floating-dock,
+  html:not(.dark) .glass-panel,
+  html:not(.dark) .violet-card {
+    background: rgba(255, 255, 255, 0.92);
+    color: #1b2c29;
+    color-scheme: only light;
+    forced-color-adjust: none;
   }
 
   html.dark .floating-dock,
   html.dark .glass-panel,
   html.dark .violet-card {
     background: rgba(14, 22, 33, 0.88);
+    color: #eaf4f2;
+    color-scheme: only dark;
   }
 
   .marquee-track,
