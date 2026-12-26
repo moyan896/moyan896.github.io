@@ -6,6 +6,10 @@ import { siteConfig } from './src/site.config';
 export default defineConfig({
   site: siteConfig.siteUrl,
   output: 'static',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   integrations: [sitemap()],
   vite: {
     // Tailwind v4 Vite 插件与 Astro 内置 Vite 类型存在版本小差异

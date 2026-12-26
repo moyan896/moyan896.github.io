@@ -9,6 +9,8 @@ export type ArtworkMood = 'day' | 'warm' | 'night';
 export interface ArtworkItem {
   id: string;
   src: string;
+  /** 720px 视网膜级中尺寸展示图（用于首页3D卡片与文章封面，兼顾锐度与秒开） */
+  md: string;
   thumb: string;
   title: string;
   jp: string;
@@ -42,7 +44,7 @@ export const dayWallpapers: WallpaperPreset[] = [
     note: '澄澈薄荷晴空与漫天粉樱枝头',
     mode: 'day',
     desktopSrc: '/images/wallpapers/wp-day-1.webp',
-    mobileSrc: '/images/art/art-40.webp',
+    mobileSrc: '/images/wallpapers/wp-day-1-m.webp',
     mobilePosition: '50% 42%',
   },
   {
@@ -52,7 +54,7 @@ export const dayWallpapers: WallpaperPreset[] = [
     note: '银白晴空海浪与柔和海风薄雾',
     mode: 'day',
     desktopSrc: '/images/wallpapers/wp-day-2.webp',
-    mobileSrc: '/images/art/art-24.webp',
+    mobileSrc: '/images/wallpapers/wp-day-2-m.webp',
     mobilePosition: '60% 24%',
   },
   {
@@ -62,7 +64,7 @@ export const dayWallpapers: WallpaperPreset[] = [
     note: '阳光穿透碧蓝海水与白鲸共游',
     mode: 'day',
     desktopSrc: '/images/wallpapers/wp-day-3.webp',
-    mobileSrc: '/images/art/art-08.webp',
+    mobileSrc: '/images/wallpapers/wp-day-3-m.webp',
     mobilePosition: '48% 42%',
   },
   {
@@ -72,7 +74,7 @@ export const dayWallpapers: WallpaperPreset[] = [
     note: '漫山白雏菊与晴日草野微风',
     mode: 'day',
     desktopSrc: '/images/wallpapers/wp-day-4.webp',
-    mobileSrc: '/images/art/art-07.webp',
+    mobileSrc: '/images/wallpapers/wp-day-4-m.webp',
     mobilePosition: '46% 24%',
   },
 ];
@@ -86,7 +88,7 @@ export const nightWallpapers: WallpaperPreset[] = [
     note: '划破深蓝夜空与云海的星轨流光',
     mode: 'night',
     desktopSrc: '/images/wallpapers/wp-night-1.webp',
-    mobileSrc: '/images/art/art-26.webp',
+    mobileSrc: '/images/wallpapers/wp-night-1-m.webp',
     mobilePosition: '50% 28%',
   },
   {
@@ -96,7 +98,7 @@ export const nightWallpapers: WallpaperPreset[] = [
     note: '细雨石阶与微亮蓝紫绣球花海',
     mode: 'night',
     desktopSrc: '/images/wallpapers/wp-night-2.webp',
-    mobileSrc: '/images/art/art-36.webp',
+    mobileSrc: '/images/wallpapers/wp-night-2-m.webp',
     mobilePosition: '54% 30%',
   },
   {
@@ -106,7 +108,7 @@ export const nightWallpapers: WallpaperPreset[] = [
     note: '深蓝海渊里被微光鱼群温柔环绕',
     mode: 'night',
     desktopSrc: '/images/wallpapers/wp-night-3.webp',
-    mobileSrc: '/images/art/art-33.webp',
+    mobileSrc: '/images/wallpapers/wp-night-3-m.webp',
     mobilePosition: '52% 32%',
   },
   {
@@ -116,7 +118,7 @@ export const nightWallpapers: WallpaperPreset[] = [
     note: '幽暗密林间盛放的炽红彼岸花海',
     mode: 'night',
     desktopSrc: '/images/wallpapers/wp-night-4.webp',
-    mobileSrc: '/images/art/art-14.webp',
+    mobileSrc: '/images/wallpapers/wp-night-4-m.webp',
     mobilePosition: '52% 48%',
   },
 ];
@@ -126,6 +128,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-01',
     src: '/images/art/art-01.webp',
+    md: '/images/art/md/art-01.webp',
     thumb: '/images/art/thumbs/art-01.webp',
     title: '金花林间',
     jp: '黄金の花林',
@@ -138,6 +141,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-02',
     src: '/images/art/art-02.webp',
+    md: '/images/art/md/art-02.webp',
     thumb: '/images/art/thumbs/art-02.webp',
     title: '雪枝寒梅',
     jp: '雪枝と白梅',
@@ -150,6 +154,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-03',
     src: '/images/art/art-03.webp',
+    md: '/images/art/md/art-03.webp',
     thumb: '/images/art/thumbs/art-03.webp',
     title: '绿森光洞',
     jp: '木漏れ日の扉',
@@ -162,6 +167,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-04',
     src: '/images/art/art-04.webp',
+    md: '/images/art/md/art-04.webp',
     thumb: '/images/art/thumbs/art-04.webp',
     title: '玫瑰拱门',
     jp: '薔薇の回廊',
@@ -174,6 +180,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-05',
     src: '/images/art/art-05.webp',
+    md: '/images/art/md/art-05.webp',
     thumb: '/images/art/thumbs/art-05.webp',
     title: '晴草猫耳',
     jp: '陽だまりの猫耳',
@@ -186,6 +193,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-06',
     src: '/images/art/art-06.webp',
+    md: '/images/art/md/art-06.webp',
     thumb: '/images/art/thumbs/art-06.webp',
     title: '碧裙花径',
     jp: '翠衣の花小道',
@@ -198,6 +206,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-07',
     src: '/images/art/art-07.webp',
+    md: '/images/art/md/art-07.webp',
     thumb: '/images/art/thumbs/art-07.webp',
     title: '雏菊风原',
     jp: '白雛菊の風原',
@@ -210,6 +219,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-08',
     src: '/images/art/art-08.webp',
+    md: '/images/art/md/art-08.webp',
     thumb: '/images/art/thumbs/art-08.webp',
     title: '澄澈鲸海',
     jp: '碧海と白鯨',
@@ -222,6 +232,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-09',
     src: '/images/art/art-09.webp',
+    md: '/images/art/md/art-09.webp',
     thumb: '/images/art/thumbs/art-09.webp',
     title: '绿阶黑猫',
     jp: '緑階と黒猫',
@@ -234,6 +245,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-10',
     src: '/images/art/art-10.webp',
+    md: '/images/art/md/art-10.webp',
     thumb: '/images/art/thumbs/art-10.webp',
     title: '金穗跃风',
     jp: '金穂の跳躍',
@@ -246,6 +258,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-11',
     src: '/images/art/art-11.webp',
+    md: '/images/art/md/art-11.webp',
     thumb: '/images/art/thumbs/art-11.webp',
     title: '雾白蔷薇',
     jp: '白霧の薔薇道',
@@ -258,6 +271,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-12',
     src: '/images/art/art-12.webp',
+    md: '/images/art/md/art-12.webp',
     thumb: '/images/art/thumbs/art-12.webp',
     title: '红蔷薇架',
     jp: '紅薔薇の木陰',
@@ -270,6 +284,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-13',
     src: '/images/art/art-13.webp',
+    md: '/images/art/md/art-13.webp',
     thumb: '/images/art/thumbs/art-13.webp',
     title: '幽蓝水草',
     jp: '深水の水草森',
@@ -282,6 +297,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-14',
     src: '/images/art/art-14.webp',
+    md: '/images/art/md/art-14.webp',
     thumb: '/images/art/thumbs/art-14.webp',
     title: '暮夜彼岸',
     jp: '紅蓮の暮林',
@@ -294,6 +310,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-15',
     src: '/images/art/art-15.webp',
+    md: '/images/art/md/art-15.webp',
     thumb: '/images/art/thumbs/art-15.webp',
     title: '花野俯瞰',
     jp: '花原の仰望',
@@ -306,6 +323,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-16',
     src: '/images/art/art-16.webp',
+    md: '/images/art/md/art-16.webp',
     thumb: '/images/art/thumbs/art-16.webp',
     title: '霞光红花田',
     jp: '朝霞の花畑',
@@ -318,6 +336,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-17',
     src: '/images/art/art-17.webp',
+    md: '/images/art/md/art-17.webp',
     thumb: '/images/art/thumbs/art-17.webp',
     title: '夜林微光',
     jp: '月影の紅ドレス',
@@ -330,6 +349,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-18',
     src: '/images/art/art-18.webp',
+    md: '/images/art/md/art-18.webp',
     thumb: '/images/art/thumbs/art-18.webp',
     title: '灼金古树',
     jp: '琥珀の大樹',
@@ -342,6 +362,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-19',
     src: '/images/art/art-19.webp',
+    md: '/images/art/md/art-19.webp',
     thumb: '/images/art/thumbs/art-19.webp',
     title: '古枝白翼',
     jp: '古樹の白翼',
@@ -354,6 +375,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-20',
     src: '/images/art/art-20.webp',
+    md: '/images/art/md/art-20.webp',
     thumb: '/images/art/thumbs/art-20.webp',
     title: '晴空大树',
     jp: '夏空と大樹',
@@ -366,6 +388,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-21',
     src: '/images/art/art-21.webp',
+    md: '/images/art/md/art-21.webp',
     thumb: '/images/art/thumbs/art-21.webp',
     title: '密林光斑',
     jp: '深森の木漏れ日',
@@ -378,6 +401,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-22',
     src: '/images/art/art-22.webp',
+    md: '/images/art/md/art-22.webp',
     thumb: '/images/art/thumbs/art-22.webp',
     title: '暗夜蔷薇',
     jp: '宵闇の紅薔薇',
@@ -390,6 +414,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-23',
     src: '/images/art/art-23.webp',
+    md: '/images/art/md/art-23.webp',
     thumb: '/images/art/thumbs/art-23.webp',
     title: '暖阳花野',
     jp: '陽炎の白花野',
@@ -402,6 +427,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-24',
     src: '/images/art/art-24.webp',
+    md: '/images/art/md/art-24.webp',
     thumb: '/images/art/thumbs/art-24.webp',
     title: '踏浪白裙',
     jp: '白波と潮風',
@@ -414,6 +440,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-25',
     src: '/images/art/art-25.webp',
+    md: '/images/art/md/art-25.webp',
     thumb: '/images/art/thumbs/art-25.webp',
     title: '银枝雪翼',
     jp: '白銀の冬枝',
@@ -426,6 +453,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-26',
     src: '/images/art/art-26.webp',
+    md: '/images/art/md/art-26.webp',
     thumb: '/images/art/thumbs/art-26.webp',
     title: '星夜魔女',
     jp: '星夜の飛行魔女',
@@ -438,6 +466,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-27',
     src: '/images/art/art-27.webp',
+    md: '/images/art/md/art-27.webp',
     thumb: '/images/art/thumbs/art-27.webp',
     title: '树影羽翼',
     jp: '木陰の白翼',
@@ -450,6 +479,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-28',
     src: '/images/art/art-28.webp',
+    md: '/images/art/md/art-28.webp',
     thumb: '/images/art/thumbs/art-28.webp',
     title: '雪峰云巅',
     jp: '青峰と雲海',
@@ -462,6 +492,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-29',
     src: '/images/art/art-29.webp',
+    md: '/images/art/md/art-29.webp',
     thumb: '/images/art/thumbs/art-29.webp',
     title: '绿篱花径',
     jp: '花垣の散歩道',
@@ -474,6 +505,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-30',
     src: '/images/art/art-30.webp',
+    md: '/images/art/md/art-30.webp',
     thumb: '/images/art/thumbs/art-30.webp',
     title: '青草午眠',
     jp: '草原のうたた寝',
@@ -486,6 +518,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-31',
     src: '/images/art/art-31.webp',
+    md: '/images/art/md/art-31.webp',
     thumb: '/images/art/thumbs/art-31.webp',
     title: '浅滩浪花',
     jp: '白砂のさざ波',
@@ -498,6 +531,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-32',
     src: '/images/art/art-32.webp',
+    md: '/images/art/md/art-32.webp',
     thumb: '/images/art/thumbs/art-32.webp',
     title: '绯樱草帽',
     jp: '桜吹雪と麦わら',
@@ -510,6 +544,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-33',
     src: '/images/art/art-33.webp',
+    md: '/images/art/md/art-33.webp',
     thumb: '/images/art/thumbs/art-33.webp',
     title: '深海鱼旋',
     jp: '深海の魚群渦',
@@ -522,6 +557,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-34',
     src: '/images/art/art-34.webp',
+    md: '/images/art/md/art-34.webp',
     thumb: '/images/art/thumbs/art-34.webp',
     title: '白鸥海雾',
     jp: '海霧と白鴎',
@@ -534,6 +570,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-35',
     src: '/images/art/art-35.webp',
+    md: '/images/art/md/art-35.webp',
     thumb: '/images/art/thumbs/art-35.webp',
     title: '红枫斜阳',
     jp: '紅葉の夕影',
@@ -546,6 +583,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-36',
     src: '/images/art/art-36.webp',
+    md: '/images/art/md/art-36.webp',
     thumb: '/images/art/thumbs/art-36.webp',
     title: '雨夜绣球',
     jp: '雨夜の紫陽花',
@@ -558,6 +596,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-37',
     src: '/images/art/art-37.webp',
+    md: '/images/art/md/art-37.webp',
     thumb: '/images/art/thumbs/art-37.webp',
     title: '碧海飞浪',
     jp: '蒼海と飛沫',
@@ -570,6 +609,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-38',
     src: '/images/art/art-38.webp',
+    md: '/images/art/md/art-38.webp',
     thumb: '/images/art/thumbs/art-38.webp',
     title: '林阶黑猫耳',
     jp: '木漏れ日の黒猫耳',
@@ -582,6 +622,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-39',
     src: '/images/art/art-39.webp',
+    md: '/images/art/md/art-39.webp',
     thumb: '/images/art/thumbs/art-39.webp',
     title: '星屑夜舞',
     jp: '星屑と紅の舞',
@@ -594,6 +635,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-40',
     src: '/images/art/art-40.webp',
+    md: '/images/art/md/art-40.webp',
     thumb: '/images/art/thumbs/art-40.webp',
     title: '晴空樱海',
     jp: '青空と桜海',
@@ -606,6 +648,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-41',
     src: '/images/art/art-41.webp',
+    md: '/images/art/md/art-41.webp',
     thumb: '/images/art/thumbs/art-41.webp',
     title: '枝头赏樱',
     jp: '桜樹の特等席',
@@ -618,6 +661,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-42',
     src: '/images/art/art-42.webp',
+    md: '/images/art/md/art-42.webp',
     thumb: '/images/art/thumbs/art-42.webp',
     title: '绯樱花路',
     jp: '桜絨毯の小道',
@@ -630,6 +674,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-43',
     src: '/images/art/art-43.webp',
+    md: '/images/art/md/art-43.webp',
     thumb: '/images/art/thumbs/art-43.webp',
     title: '雏菊甜眠',
     jp: '花絨毯の夢',
@@ -642,6 +687,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-44',
     src: '/images/art/art-44.webp',
+    md: '/images/art/md/art-44.webp',
     thumb: '/images/art/thumbs/art-44.webp',
     title: '雨伞绣球',
     jp: '透明傘と紫陽花',
@@ -654,6 +700,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-45',
     src: '/images/art/art-45.webp',
+    md: '/images/art/md/art-45.webp',
     thumb: '/images/art/thumbs/art-45.webp',
     title: '蔷薇花墙',
     jp: '薔薇垣の午後',
@@ -666,6 +713,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-46',
     src: '/images/art/art-46.webp',
+    md: '/images/art/md/art-46.webp',
     thumb: '/images/art/thumbs/art-46.webp',
     title: '秘境书廊',
     jp: '緑藤の図書館',
@@ -678,6 +726,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-47',
     src: '/images/art/art-47.webp',
+    md: '/images/art/md/art-47.webp',
     thumb: '/images/art/thumbs/art-47.webp',
     title: '秋枝相依',
     jp: '金秋の木陰',
@@ -690,6 +739,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-48',
     src: '/images/art/art-48.webp',
+    md: '/images/art/md/art-48.webp',
     thumb: '/images/art/thumbs/art-48.webp',
     title: '海天长发',
     jp: '海風のロングヘア',
@@ -702,6 +752,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-49',
     src: '/images/art/art-49.webp',
+    md: '/images/art/md/art-49.webp',
     thumb: '/images/art/thumbs/art-49.webp',
     title: '繁花窗台',
     jp: '花窓のまなざし',
@@ -714,6 +765,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-50',
     src: '/images/art/art-50.webp',
+    md: '/images/art/md/art-50.webp',
     thumb: '/images/art/thumbs/art-50.webp',
     title: '琥珀秋林',
     jp: '琥珀森の狐影',
@@ -726,6 +778,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-51',
     src: '/images/art/art-51.webp',
+    md: '/images/art/md/art-51.webp',
     thumb: '/images/art/thumbs/art-51.webp',
     title: '红影幽廊',
     jp: '朱光の古回廊',
@@ -738,6 +791,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-52',
     src: '/images/art/art-52.webp',
+    md: '/images/art/md/art-52.webp',
     thumb: '/images/art/thumbs/art-52.webp',
     title: '樱下黑衣',
     jp: '夜桜の黒衣',
@@ -750,6 +804,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-53',
     src: '/images/art/art-53.webp',
+    md: '/images/art/md/art-53.webp',
     thumb: '/images/art/thumbs/art-53.webp',
     title: '白绣球花海',
     jp: '白紫陽花の海',
@@ -762,6 +817,7 @@ export const artworks: ArtworkItem[] = [
   {
     id: 'art-54',
     src: '/images/art/art-54.webp',
+    md: '/images/art/md/art-54.webp',
     thumb: '/images/art/thumbs/art-54.webp',
     title: '花荫小憩',
     jp: '紅花樹のうたた寝',
@@ -795,3 +851,9 @@ export const featuredShowcaseIds = [
   'art-05',
   'art-33',
 ] as const;
+
+/** 0ms 瞬显极微柔彩占位图（每张仅 ~250 字节，壁纸下载前即刻填充氛围底色防白屏） */
+export const wallpaperLqip = {
+  day: 'data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAADwBACdASocABAAPsFQoUqnpKMhsAgA8BgJbACdMoR8laAED2L/Uit+IxUdfBUJOgAA/tMX0ZwoMgVwfAq+hnlT+tZfdV2ymSBMDNdoj1p07mv3bj8nU5Up8Owf7PI6HREorhTHXv9xyU9UcyRNjlwSj/r4HQeRt4tYeviO2zb+gGUxdd+APLO4864Y1unnfxGxRT/byDnTuaeS/6SiExz1Mk1ZJf+/aS3QYAAA',
+  night: 'data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAADQBACdASocABAAPsFQoksnpKMhsAgA8BgJbACdMoR3Ac/5BqVln7I8+LogL3BKgAD+9cg2+OGjDA1Sh1DYnEsBlaeBenf+1aLQaTD+UtTOc2ndOfYfJoRz+9zkmjc2d28LbHudU9NMkLs97qw+L/751osdnTuk9ioM5TszvhUbp8o7Z6Fgvk4XETDQEAORpU4lp3tbyx/7hpvRqDQ/gD5EW0H1wGLqESzMHrBQXnnTvU0wAAA=',
+} as const;

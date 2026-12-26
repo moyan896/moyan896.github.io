@@ -8,7 +8,7 @@
 <div
   id="pull-cord-root"
   transition:persist="pull-cord-theme"
-  class="pointer-events-none fixed top-0 right-3 z-50 h-[320px] w-[148px] select-none sm:right-7 md:right-10"
+  class="pointer-events-none fixed top-0 right-3 z-[55] hidden h-[320px] w-[148px] select-none sm:right-7 sm:block md:right-10"
 >
   <svg
     id="pull-cord-svg"
@@ -264,6 +264,8 @@
     let calmFrames = 0;
 
     function wakePhysics() {
+      // 移动端窄屏隐藏物理绳时不运行物理帧循环，彻底零开销
+      if (window.innerWidth < 640) return;
       calmFrames = 0;
       if (rafId === null) {
         rafId = requestAnimationFrame(stepPhysics);

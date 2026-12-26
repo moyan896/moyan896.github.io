@@ -1,29 +1,16 @@
 ---
 import { siteConfig } from '../site.config';
-import { artworks, getArtworkById, heroDayArtIds, heroNightArtIds } from '../data/artworks';
+import { getArtworkById, heroDayArtIds, heroNightArtIds } from '../data/artworks';
 
 const daySlides = heroDayArtIds.map((id) => getArtworkById(id));
 const nightSlides = heroNightArtIds.map((id) => getArtworkById(id));
 const fortunes = siteConfig.fortunes;
 const taglines = siteConfig.taglines;
-
-// 精简传给客户端随机漫游的 54 幅元数据
-const allArtPool = artworks.map((a) => ({
-  id: a.id,
-  src: a.src,
-  thumb: a.thumb,
-  title: a.title,
-  jp: a.jp,
-  caption: a.caption,
-  moodTag: a.moodTag,
-  position: a.position,
-  wpPosition: a.wpPosition,
-}));
 ---
 
-<section class="relative mx-auto w-full max-w-[1720px] px-4 pt-2 pb-10 sm:px-8 lg:px-12 xl:px-16 xl:pt-6 xl:pb-14">
-  <div class="grid min-h-[calc(100vh-11rem)] items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(440px,0.98fr)] xl:gap-14">
-    <!-- 左侧：大胆宽幅日系编辑室主舞台 -->
+<section class="relative mx-auto w-full max-w-[1720px] px-4 pt-1 pb-8 sm:px-8 sm:pt-2 sm:pb-10 lg:px-12 xl:px-16 xl:pt-6 xl:pb-14">
+  <div class="grid items-center gap-7 sm:gap-10 lg:min-h-[calc(100vh-11rem)] lg:grid-cols-[minmax(0,1.02fr)_minmax(440px,0.98fr)] xl:gap-14">
+    <!-- 左侧：日系编辑室主舞台（手机端紧凑防堆砌，桌面端保持宽幅冲击力） -->
     <div class="relative flex gap-5 sm:gap-7">
       <!-- 贴边日系竖排诗标与坐标轨道 -->
       <div
@@ -41,15 +28,15 @@ const allArtPool = artworks.map((a) => ({
         <span class="text-sm text-[var(--violet-500)]">✦</span>
       </div>
 
-      <div class="flex-1 space-y-7">
-        <!-- 动态时段问候 + 物理拉绳互动提示胶囊 -->
-        <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex-1 space-y-4 sm:space-y-6 lg:space-y-7">
+        <!-- 动态时段问候 + 物理拉绳互动提示胶囊（手机端仅显示精简问候防堆砌） -->
+        <div class="flex flex-wrap items-center gap-2">
           <span
-            class="glass-panel inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
+            class="glass-panel inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--violet-600)] sm:px-4 dark:text-[var(--violet-300)]"
           >
             <span class="relative flex h-2 w-2">
               <span
-                class="absolute inline-flex h-full w-full rounded-full bg-[var(--violet-500)] opacity-75"
+                class="absolute hidden h-full w-full rounded-full bg-[var(--violet-500)] opacity-75 sm:inline-flex"
                 style="animation: violet-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;"
               ></span>
               <span class="relative inline-flex h-2 w-2 rounded-full bg-[var(--violet-500)]"></span>
@@ -58,48 +45,48 @@ const allArtPool = artworks.map((a) => ({
           </span>
 
           <span
-            class="glass-panel inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]"
+            class="glass-panel hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-[var(--mint-600)] sm:inline-flex dark:text-[var(--mint-300)]"
           >
             <span>↗</span>
             <span>下拉物理绳可联动切换昼夜与壁纸</span>
           </span>
         </div>
 
-        <!-- 大胆宽屏冲击力艺术主标题 -->
-        <div class="space-y-4">
-          <div class="font-geo flex items-center gap-3 text-xs font-bold tracking-[0.26em] text-[var(--text-muted)] uppercase">
-            <span class="inline-block h-[2px] w-9 rounded-full" style="background: var(--flow-gradient);"></span>
+        <!-- 宽屏艺术主标题 -->
+        <div class="space-y-2.5 sm:space-y-4">
+          <div class="font-geo flex items-center gap-2.5 text-[11px] font-bold tracking-[0.22em] text-[var(--text-muted)] uppercase sm:gap-3 sm:text-xs sm:tracking-[0.26em]">
+            <span class="inline-block h-[2px] w-7 rounded-full sm:w-9" style="background: var(--flow-gradient);"></span>
             <span>MOYAN · CYBER ATELIER // GALLERY 54</span>
           </div>
 
           <h1
-            class="font-display tracking-wide drop-shadow-[0_2px_12px_rgba(255,255,255,0.45)] dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]"
-            style="font-size: clamp(3rem, 5.6vw, 5.35rem); line-height: 1.12;"
+            class="font-display tracking-wide drop-shadow-[0_2px_10px_rgba(255,255,255,0.45)] dark:drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]"
+            style="font-size: clamp(2.45rem, 5.4vw, 5.25rem); line-height: 1.12;"
           >
             <span class="block text-[var(--text-main)]">{siteConfig.author}的</span>
-            <span class="violet-text-gradient mt-1.5 block">紫罗兰小站</span>
+            <span class="violet-text-gradient mt-1 block sm:mt-1.5">紫罗兰小站</span>
           </h1>
 
           <!-- 动态轮播温柔诗句 -->
           <p
             id="hero-rotating-tagline"
-            class="font-hand min-h-[3.4rem] max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)] transition-opacity duration-400 sm:text-[1.22rem]"
+            class="font-hand max-w-2xl text-[15.5px] leading-relaxed text-[var(--text-secondary)] transition-opacity duration-350 sm:min-h-[3.4rem] sm:text-[1.22rem]"
           >
             「{taglines[0]}」
           </p>
         </div>
 
-        <!-- 磁吸物理交互按钮组 -->
-        <div class="flex flex-wrap items-center gap-3 pt-1">
+        <!-- 按钮组：手机端整齐 2×2 触控网格，桌面端自由排布 -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           <a
             href="#latest-posts"
             data-magnetic
-            class="group inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold text-white shadow-lg"
-            style="background: var(--flow-gradient); box-shadow: 0 14px 32px -10px var(--violet-glow);"
+            class="group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-bold text-white shadow-md sm:px-7 sm:py-3.5 sm:text-sm"
+            style="background: var(--flow-gradient); box-shadow: 0 12px 26px -10px var(--violet-glow);"
           >
             <span>翻开手账文章</span>
             <svg
-              class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+              class="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -115,9 +102,9 @@ const allArtPool = artworks.map((a) => ({
           <a
             href="/gallery"
             data-magnetic
-            class="glass-panel group inline-flex items-center gap-2 rounded-full px-5.5 py-3.5 text-sm font-bold text-[var(--violet-600)] hover:border-[var(--violet-500)] dark:text-[var(--violet-300)]"
+            class="glass-panel group inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-bold text-[var(--violet-600)] hover:border-[var(--violet-500)] sm:gap-2 sm:px-5.5 sm:py-3.5 sm:text-sm dark:text-[var(--violet-300)]"
           >
-            <span>✦ 星尘插画馆</span>
+            <span>✦ 插画馆</span>
             <span class="rounded-full bg-[var(--violet-soft)] px-2 py-0.5 font-mono text-[11px]">54</span>
           </a>
 
@@ -125,16 +112,16 @@ const allArtPool = artworks.map((a) => ({
             type="button"
             id="fortune-draw-btn"
             data-magnetic
-            class="glass-panel group inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-[var(--text-main)] hover:border-[var(--violet-500)]"
+            class="glass-panel group inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-main)] hover:border-[var(--violet-500)] sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm"
           >
-            <span class="text-[var(--violet-500)] transition-transform duration-500 group-hover:rotate-90">✦</span>
-            <span>抽一枚紫罗兰签</span>
+            <span class="text-[var(--violet-500)] transition-transform duration-400 group-hover:rotate-90">✦</span>
+            <span>抽紫罗兰签</span>
           </button>
 
           <a
             href="/games"
             data-magnetic
-            class="glass-panel inline-flex items-center gap-1.5 rounded-full px-4.5 py-3 text-sm font-semibold text-[var(--mint-600)] hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)] dark:hover:text-[var(--violet-300)]"
+            class="glass-panel inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold text-[var(--mint-600)] hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] sm:px-4.5 sm:py-3 sm:text-sm dark:text-[var(--mint-300)] dark:hover:text-[var(--violet-300)]"
           >
             <span>♠ 游戏厅</span>
             <span aria-hidden="true">↗</span>
@@ -144,7 +131,7 @@ const allArtPool = artworks.map((a) => ({
         <!-- 每日紫罗兰签运卡片 -->
         <div
           id="fortune-result-card"
-          class="glass-panel hidden max-w-xl rounded-2xl border-[var(--violet-border)] px-5 py-4 text-sm"
+          class="glass-panel hidden max-w-xl rounded-2xl border-[var(--violet-border)] px-4 py-3.5 text-sm sm:px-5 sm:py-4"
         >
           <div class="flex items-center justify-between gap-2">
             <span
@@ -158,9 +145,9 @@ const allArtPool = artworks.map((a) => ({
           <p id="fortune-text" class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13.5px]"></p>
         </div>
 
-        <!-- 画作切换说明微栏（随白昼/星夜自动呼应，亦可点击随机漫游 54 幅原画） -->
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <span class="mr-1 font-mono text-[10.5px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
+        <!-- 画作切换说明微栏（手机端紧凑单行横向排布，桌面端保持原样） -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-0.5 sm:gap-2 sm:pt-1">
+          <span class="mr-0.5 hidden font-mono text-[10.5px] font-bold tracking-widest text-[var(--text-muted)] uppercase sm:inline">
             STAGE VIEW ·
           </span>
           {
@@ -169,7 +156,7 @@ const allArtPool = artworks.map((a) => ({
                 type="button"
                 data-gallery-idx={idx}
                 class:list={[
-                  'gallery-thumb-btn flex cursor-pointer items-center gap-2 rounded-full border px-2 py-1 pr-3 text-xs font-semibold transition-all duration-350',
+                  'gallery-thumb-btn flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 pr-2.5 text-xs font-semibold transition-colors duration-250 sm:gap-2 sm:pr-3',
                   idx === 0
                     ? 'border-[var(--violet-500)] bg-[var(--violet-soft)] text-[var(--violet-600)] shadow-xs dark:text-[var(--violet-300)]'
                     : 'border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--violet-400)]',
@@ -179,7 +166,10 @@ const allArtPool = artworks.map((a) => ({
                   data-thumb-img
                   src={slide.thumb}
                   alt={slide.title}
-                  class="h-6 w-6 rounded-full object-cover"
+                  width="24"
+                  height="24"
+                  decoding="async"
+                  class="h-5.5 w-5.5 rounded-full object-cover sm:h-6 sm:w-6"
                   style={`object-position: ${slide.position};`}
                 />
                 <span data-thumb-title>{slide.title}</span>
@@ -191,7 +181,7 @@ const allArtPool = artworks.map((a) => ({
             type="button"
             id="hero-shuffle-btn"
             title="从 54 幅原画馆中随机换一组展示"
-            class="glass-panel inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--violet-600)] transition-all hover:border-[var(--violet-500)] active:scale-95 dark:text-[var(--violet-300)]"
+            class="glass-panel inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--violet-600)] transition-colors hover:border-[var(--violet-500)] active:scale-95 dark:text-[var(--violet-300)]"
           >
             <span>↻ 漫游换图</span>
           </button>
@@ -199,62 +189,82 @@ const allArtPool = artworks.map((a) => ({
       </div>
     </div>
 
-    <!-- 右侧：大胆宽屏 3D 立体三画廊轮转舞台（自动呼应白昼/星夜，支持设为网页背景） -->
-    <div class="relative mx-auto flex w-full max-w-[680px] flex-col items-center justify-center py-4 lg:max-w-none">
-      <!-- 3D 叠层三张真实原画舞台 -->
+    <!-- 右侧：纯 GPU 合成 60fps 三画廊轮转舞台（移除卡片内实时模糊与 filter 重绘；手机端单焦流畅可滑可点） -->
+    <div class="relative mx-auto flex w-full max-w-[680px] flex-col items-center justify-center py-2 sm:py-4 lg:max-w-none">
       <div
         id="hero-3d-stage"
-        class="relative flex h-[470px] w-full items-center justify-center sm:h-[530px] xl:h-[590px]"
-        style="perspective: 1400px;"
+        class="relative flex h-[430px] w-full items-center justify-center overflow-hidden sm:h-[530px] sm:overflow-visible xl:h-[590px]"
       >
+        <!-- 手机端左右清晰切换触控按钮（避免窄屏侧卡裁切点不到） -->
+        <button
+          type="button"
+          id="hero-stage-prev"
+          aria-label="上一张画作"
+          class="absolute top-1/2 left-1 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-slate-950/65 text-white shadow-md active:scale-92 sm:hidden"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="hero-stage-next"
+          aria-label="下一张画作"
+          class="absolute top-1/2 right-1 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-slate-950/65 text-white shadow-md active:scale-92 sm:hidden"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
         {
           daySlides.map((slide, idx) => (
             <div
               data-stage-card={idx}
-              class="stage-card art-frame group absolute top-1/2 left-1/2 w-[285px] cursor-pointer overflow-visible sm:w-[345px] xl:w-[390px]"
-              style="transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease, filter 520ms ease;"
+              class="stage-card art-frame group absolute top-1/2 left-1/2 w-[276px] cursor-pointer sm:w-[345px] xl:w-[390px]"
             >
-              <div class="relative h-[420px] w-full overflow-hidden rounded-[22px] sm:h-[480px] xl:h-[536px]">
+              <div class="relative h-[396px] w-full overflow-hidden rounded-[22px] sm:h-[480px] xl:h-[536px]">
                 <img
                   data-card-img
-                  src={slide.src}
+                  src={slide.md}
                   alt={slide.title}
-                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  decoding="async"
+                  fetchpriority={idx === 0 ? 'high' : 'low'}
+                  class="h-full w-full object-cover transition-transform duration-500 sm:group-hover:scale-[1.03]"
                   style={`object-position: ${slide.position};`}
                 />
 
-                <!-- 切换瞬间触发的紫罗兰棱镜流光扫过层 -->
+                <!-- 后排卡片轻柔压暗遮罩（纯 opacity 替代卡顿的 filter: brightness） -->
                 <div
-                  data-prism-layer
+                  data-card-dim
                   aria-hidden="true"
-                  class="pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-0"
-                  style="background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), rgba(167,139,250,0.4), transparent);"
+                  class="pointer-events-none absolute inset-0 bg-slate-950/22 opacity-0 transition-opacity duration-350"
                 ></div>
 
                 <!-- 底部柔光渐变 -->
                 <div
                   aria-hidden="true"
-                  class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-slate-950/78 via-slate-950/28 to-transparent"
+                  class="pointer-events-none absolute inset-x-0 bottom-0 h-38 bg-gradient-to-t from-slate-950/82 via-slate-950/32 to-transparent"
                 ></div>
 
-                <!-- 左上角氛围贴纸 -->
-                <div class="pointer-events-none absolute top-3.5 left-3.5 flex items-center gap-2">
+                <!-- 左上角氛围贴纸（无 backdrop-blur，零动画重绘卡顿） -->
+                <div class="pointer-events-none absolute top-3 left-3 flex items-center gap-2 sm:top-3.5 sm:left-3.5">
                   <span
                     data-card-mood
-                    class="rounded-full border border-white/30 bg-black/32 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
+                    class="rounded-full border border-white/25 bg-slate-950/62 px-3 py-1 text-[11px] font-semibold text-white"
                   >
                     ✦ {slide.moodTag}
                   </span>
                 </div>
 
-                <!-- 右上角操作：设为当前壁纸 + 全屏灯箱 -->
-                <div class="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
+                <!-- 右上角操作：设为当前壁纸 + 全屏灯箱（无嵌套 backdrop-blur，保证60fps切换） -->
+                <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 sm:top-3.5 sm:right-3.5">
                   <button
                     type="button"
                     data-stage-setwp={idx}
                     title="将这幅画设为当前模式网页背景"
                     aria-label={`将 ${slide.title} 设为当前网页背景`}
-                    class="flex h-8.5 cursor-pointer items-center gap-1 rounded-full border border-white/35 bg-black/35 px-2.5 text-[11px] font-semibold text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-black/60"
+                    class="flex h-8.5 cursor-pointer items-center gap-1 rounded-full border border-white/28 bg-slate-950/66 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-slate-900/85 active:scale-95"
                   >
                     <span>设为壁纸</span>
                   </button>
@@ -268,7 +278,7 @@ const allArtPool = artworks.map((a) => ({
                     data-lightbox-wp-pos={slide.wpPosition}
                     aria-label={`放大欣赏 ${slide.title}`}
                     title="全屏赏原画"
-                    class="flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-md transition-transform hover:scale-110 hover:bg-black/60"
+                    class="flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-white/28 bg-slate-950/66 text-white transition-colors hover:bg-slate-900/85 active:scale-95"
                   >
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                       <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
@@ -296,8 +306,9 @@ const allArtPool = artworks.map((a) => ({
         }
       </div>
 
-      <p class="glass-panel mt-2 inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-4 py-1.5 text-xs text-[var(--text-secondary)]">
-        <span>✦ 点击叠层画作可 3D 轮转，白昼与星夜自动匹配精选原画</span>
+      <p class="glass-panel mt-2 inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-4 py-1.5 text-center text-xs text-[var(--text-secondary)]">
+        <span class="hidden sm:inline">✦ 点击叠层画作可 3D 轮转，白昼与星夜自动匹配精选原画</span>
+        <span class="sm:hidden">✦ 左右滑动或轻点箭头切换画作</span>
         <a href="/gallery" class="font-bold text-[var(--violet-600)] hover:underline dark:text-[var(--violet-300)]">
           查看全部 54 幅 →
         </a>
@@ -306,7 +317,7 @@ const allArtPool = artworks.map((a) => ({
   </div>
 </section>
 
-<script is:inline define:vars={{ daySlides, nightSlides, allArtPool, fortunes, taglines }}>
+<script is:inline define:vars={{ daySlides, nightSlides, fortunes, taglines }}>
   function initFullBleedHero() {
     // 1. 动态时段问候
     const greetEl = document.getElementById('time-greeting-text');
@@ -322,11 +333,14 @@ const allArtPool = artworks.map((a) => ({
       greetEl.textContent = msg;
     }
 
-    // 2. 诗意语录平滑轮播
+    // 2. 诗意语录平滑轮播（手机端保持静态防多余定时器唤醒）
     const taglineEl = document.getElementById('hero-rotating-tagline');
-    if (taglineEl && taglines.length > 1) {
+    if (window.__violetTaglineTimer) {
+      clearInterval(window.__violetTaglineTimer);
+      window.__violetTaglineTimer = null;
+    }
+    if (taglineEl && taglines.length > 1 && window.innerWidth >= 640) {
       let tIdx = 0;
-      if (window.__violetTaglineTimer) clearInterval(window.__violetTaglineTimer);
       window.__violetTaglineTimer = setInterval(() => {
         if (document.hidden || !document.getElementById('hero-rotating-tagline')) return;
         tIdx = (tIdx + 1) % taglines.length;
@@ -334,14 +348,17 @@ const allArtPool = artworks.map((a) => ({
         setTimeout(() => {
           taglineEl.textContent = `「${taglines[tIdx]}」`;
           taglineEl.style.opacity = '1';
-        }, 280);
-      }, 6200);
+        }, 240);
+      }, 6500);
     }
 
-    // 3. 3D 叠层三画廊（随昼夜自动切换默认精选组 + 支持从 54 幅原画中漫游换图）
+    // 3. 纯 GPU 60fps 三画廊轮转舞台（仅使用 transform + opacity，无 filter / 无嵌套 blur / 无同步回流）
+    const stageEl = document.getElementById('hero-3d-stage');
     const cards = Array.from(document.querySelectorAll('[data-stage-card]'));
     const thumbBtns = Array.from(document.querySelectorAll('.gallery-thumb-btn'));
     const shuffleBtn = document.getElementById('hero-shuffle-btn');
+    const prevBtn = document.getElementById('hero-stage-prev');
+    const nextBtn = document.getElementById('hero-stage-next');
     let activeIdx = 0;
     let manualShuffled = false;
     let currentSlides = document.documentElement.classList.contains('dark')
@@ -355,7 +372,8 @@ const allArtPool = artworks.map((a) => ({
         if (!s) return;
         const img = card.querySelector('[data-card-img]');
         if (img instanceof HTMLImageElement) {
-          img.src = s.src;
+          const target = s.md || s.src;
+          if (img.getAttribute('src') !== target) img.src = target;
           img.alt = s.title;
           img.style.objectPosition = s.position;
         }
@@ -388,7 +406,8 @@ const allArtPool = artworks.map((a) => ({
         if (!s) return;
         const tImg = btn.querySelector('[data-thumb-img]');
         if (tImg instanceof HTMLImageElement) {
-          tImg.src = s.thumb || s.src;
+          const tSrc = s.thumb || s.md || s.src;
+          if (tImg.getAttribute('src') !== tSrc) tImg.src = tSrc;
           tImg.alt = s.title;
           tImg.style.objectPosition = s.position;
         }
@@ -397,44 +416,44 @@ const allArtPool = artworks.map((a) => ({
       });
     }
 
-    function layoutStage(index, triggerFlash = false) {
-      activeIdx = index;
+    function layoutStage(index) {
+      activeIdx = ((index % cards.length) + cards.length) % cards.length;
       const total = cards.length;
       if (!total) return;
 
-      const isCompact = window.innerWidth < 640;
-      const offsetX = isCompact ? 76 : window.innerWidth < 1280 ? 128 : 158;
+      const w = window.innerWidth;
+      const isMobile = w < 640;
+      const offsetX = isMobile ? 22 : w < 1280 ? 124 : 154;
 
       cards.forEach((card, i) => {
         const diff = (i - activeIdx + total) % total;
         const zoomBtn = card.querySelector('[data-stage-zoom]');
         const setWpBtn = card.querySelector('[data-stage-setwp]');
-        const prism = card.querySelector('[data-prism-layer]');
+        const dimLayer = card.querySelector('[data-card-dim]');
 
         if (diff === 0) {
           card.style.zIndex = '30';
           card.style.opacity = '1';
-          card.style.filter = 'brightness(1)';
-          card.style.transform = 'translate3d(-50%, -50%, 60px) rotate(0deg) scale(1)';
+          card.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale(1)';
+          if (dimLayer) dimLayer.style.opacity = '0';
           if (zoomBtn) zoomBtn.style.pointerEvents = 'auto';
           if (setWpBtn) setWpBtn.style.pointerEvents = 'auto';
-          if (triggerFlash && prism) {
-            prism.classList.remove('prism-flash');
-            void prism.offsetWidth;
-            prism.classList.add('prism-flash');
-          }
         } else if (diff === 1) {
           card.style.zIndex = '18';
-          card.style.opacity = '0.86';
-          card.style.filter = 'brightness(0.93)';
-          card.style.transform = `translate3d(calc(-50% + ${offsetX}px), calc(-50% + 18px), -70px) rotate(8.5deg) scale(0.84)`;
+          card.style.opacity = isMobile ? '0.45' : '0.88';
+          card.style.transform = isMobile
+            ? `translate3d(calc(-50% + ${offsetX}px), calc(-50% + 10px), 0) rotate(3deg) scale(0.92)`
+            : `translate3d(calc(-50% + ${offsetX}px), calc(-50% + 16px), 0) rotate(7.5deg) scale(0.84)`;
+          if (dimLayer) dimLayer.style.opacity = '1';
           if (zoomBtn) zoomBtn.style.pointerEvents = 'none';
           if (setWpBtn) setWpBtn.style.pointerEvents = 'none';
         } else {
           card.style.zIndex = '16';
-          card.style.opacity = '0.86';
-          card.style.filter = 'brightness(0.93)';
-          card.style.transform = `translate3d(calc(-50% - ${offsetX}px), calc(-50% + 22px), -70px) rotate(-8.5deg) scale(0.84)`;
+          card.style.opacity = isMobile ? '0.45' : '0.88';
+          card.style.transform = isMobile
+            ? `translate3d(calc(-50% - ${offsetX}px), calc(-50% + 10px), 0) rotate(-3deg) scale(0.92)`
+            : `translate3d(calc(-50% - ${offsetX}px), calc(-50% + 20px), 0) rotate(-7.5deg) scale(0.84)`;
+          if (dimLayer) dimLayer.style.opacity = '1';
           if (zoomBtn) zoomBtn.style.pointerEvents = 'none';
           if (setWpBtn) setWpBtn.style.pointerEvents = 'none';
         }
@@ -453,14 +472,14 @@ const allArtPool = artworks.map((a) => ({
 
     if (cards.length) {
       applySlideData(currentSlides);
-      layoutStage(0, false);
+      layoutStage(0);
 
       cards.forEach((card, i) => {
         card.addEventListener('click', (e) => {
           const target = e.target;
           if (target instanceof HTMLElement && target.closest('[data-stage-zoom], [data-stage-setwp]')) return;
           if (i !== activeIdx) {
-            layoutStage(i, true);
+            layoutStage(i);
           } else {
             const zoom = card.querySelector('[data-stage-zoom]');
             zoom?.click();
@@ -477,38 +496,86 @@ const allArtPool = artworks.map((a) => ({
             artId: s.id,
             title: s.title,
             src: s.src,
+            md: s.md,
             position: s.position,
             wpPosition: s.wpPosition,
           });
         });
       });
 
+      prevBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        layoutStage(activeIdx - 1);
+      });
+      nextBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        layoutStage(activeIdx + 1);
+      });
+
+      // 移动端横滑切卡手势支持
+      if (stageEl) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        stageEl.addEventListener(
+          'touchstart',
+          (e) => {
+            if (!e.touches.length) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          },
+          { passive: true }
+        );
+        stageEl.addEventListener(
+          'touchend',
+          (e) => {
+            if (!e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              layoutStage(dx < 0 ? activeIdx + 1 : activeIdx - 1);
+            }
+          },
+          { passive: true }
+        );
+      }
+
       thumbBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-gallery-idx') || 0);
-          layoutStage(idx, true);
+          layoutStage(idx);
         });
       });
 
       if (shuffleBtn) {
-        shuffleBtn.onclick = () => {
+        shuffleBtn.onclick = async () => {
           manualShuffled = true;
-          const picked = [];
+          let pool = window.__violetArtPoolCache;
+          if (!pool) {
+            try {
+              const res = await fetch('/art-pool.json');
+              if (res.ok) {
+                pool = await res.json();
+                window.__violetArtPoolCache = pool;
+              }
+            } catch {}
+          }
+          if (!Array.isArray(pool) || pool.length < 3) {
+            pool = [...daySlides, ...nightSlides];
+          }
           const used = new Set(currentSlides.map((s) => s.id));
-          const pool = allArtPool.filter((a) => !used.has(a.id));
-          const source = pool.length >= 3 ? pool : allArtPool;
-          const copy = source.slice();
-          for (let k = 0; k < 3 && copy.length > 0; k++) {
-            const r = Math.floor(Math.random() * copy.length);
-            picked.push(copy.splice(r, 1)[0]);
+          const filtered = pool.filter((a) => !used.has(a.id));
+          const source = (filtered.length >= 3 ? filtered : pool).slice();
+          const picked = [];
+          for (let k = 0; k < 3 && source.length > 0; k++) {
+            const r = Math.floor(Math.random() * source.length);
+            picked.push(source.splice(r, 1)[0]);
           }
           applySlideData(picked);
-          layoutStage(0, true);
+          layoutStage(0);
           window.__violetToast?.(`✦ 已从 54 幅画廊随机换上：${picked.map((p) => p.title).join(' / ')}`, 'violet');
         };
       }
 
-      // 监听日/夜切换：未手动漫游时自动联动切换昼/夜精选三联画
       let lastDark = document.documentElement.classList.contains('dark');
       const themeObs = new MutationObserver(() => {
         const nowDark = document.documentElement.classList.contains('dark');
@@ -516,13 +583,17 @@ const allArtPool = artworks.map((a) => ({
           lastDark = nowDark;
           if (!manualShuffled) {
             applySlideData(nowDark ? nightSlides : daySlides);
-            layoutStage(0, true);
+            layoutStage(0);
           }
         }
       });
       themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-      const onResize = () => layoutStage(activeIdx, false);
+      let resizeTimer = null;
+      const onResize = () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => layoutStage(activeIdx), 120);
+      };
       window.addEventListener('resize', onResize, { passive: true });
       document.addEventListener(
         'astro:before-swap',

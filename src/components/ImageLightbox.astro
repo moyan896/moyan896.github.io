@@ -7,34 +7,35 @@
   role="dialog"
   aria-modal="true"
   aria-label="原画欣赏"
-  class="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/78 p-4 opacity-0 backdrop-blur-lg transition-opacity duration-300 sm:p-8"
+  class="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/88 p-3 opacity-0 transition-opacity duration-250 sm:bg-slate-950/80 sm:p-8 sm:backdrop-blur-md"
 >
-  <!-- 顶部控制条：页码 + 放大切换 + 关闭 -->
-  <div class="absolute top-5 right-5 left-5 z-20 flex items-center justify-between">
+  <!-- 顶部控制条：页码 + 设为背景 + 放大切换 + 关闭（手机端防拥挤，增大热区） -->
+  <div class="absolute top-3.5 right-3.5 left-3.5 z-20 flex items-center justify-between gap-2 sm:top-5 sm:right-5 sm:left-5">
     <span
       id="lightbox-counter"
-      class="hidden rounded-full border border-white/20 bg-white/10 px-3.5 py-1 font-mono text-xs font-semibold text-white/90 backdrop-blur-md"
+      class="hidden rounded-full border border-white/20 bg-white/12 px-3 py-1 font-mono text-xs font-semibold text-white/95"
     >
       1 / 1
     </span>
 
-    <div class="ml-auto flex items-center gap-2">
+    <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         id="lightbox-setwp-btn"
         aria-label="设为当前网页壁纸"
         title="将此原画设为当前白昼/星夜网页背景"
-        class="hidden h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-white/24"
+        class="hidden h-10 cursor-pointer items-center gap-1 rounded-full border border-white/28 bg-white/14 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/24 sm:px-3.5"
       >
-        <span>✦ 设为当前背景</span>
+        <span class="sm:hidden">设为壁纸</span>
+        <span class="hidden sm:inline">✦ 设为当前背景</span>
       </button>
 
       <button
         type="button"
         id="lightbox-zoom-btn"
         aria-label="放大或还原图片"
-        title="切换细节放大 (1x / 1.75x)"
-        class="flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20"
+        title="切换细节放大 (1x / 1.65x)"
+        class="flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/22 sm:px-3.5"
       >
         <span id="lightbox-zoom-label">1.0×</span>
       </button>
@@ -43,7 +44,7 @@
         type="button"
         id="lightbox-close"
         aria-label="关闭大图预览"
-        class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition-all hover:rotate-90 hover:bg-white/20"
+        class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/28 bg-white/14 text-white transition-all hover:rotate-90 hover:bg-white/25"
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"></path>

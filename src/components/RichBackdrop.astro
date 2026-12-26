@@ -1,12 +1,8 @@
 ---
-// 轻量化昼夜智能切换超清壁纸引擎（零 Canvas 循环 / 零巨幅模糊动画，丝滑 60fps）
-// - 白昼模式自动匹配高明度治愈画作，星夜模式自动匹配深邃暗调画作
-// - 桌面端加载 1920×1080 边缘锐化特调版，移动端自动切换原生高分竖屏画作，双端清晰不模糊
-// - 支持通过顶栏一键轮换内置昼/夜壁纸，或在「星尘插画馆」任选 54 幅作品设为当前背景
-import { dayWallpapers, nightWallpapers } from '../data/artworks';
-
-const defaultDay = dayWallpapers[0];
-const defaultNight = nightWallpapers[0];
+// 极速昼夜分端超清壁纸引擎（零 Canvas / 零模糊动画 / 0ms 柔彩占位 / 仅先加载当前模式单张壁纸）
+// - 桌面端按需加载 1920×1080 轻量锐化壁纸（~176KB），手机端加载 768px 视网膜竖图（~90KB）
+// - 首屏只抢占加载当前主题单张壁纸，另一套主题壁纸推迟至浏览器空闲时静默预热
+import { dayWallpapers, nightWallpapers, wallpaperLqip } from '../data/artworks';
 ---
 
 <div
@@ -15,32 +11,39 @@ const defaultNight = nightWallpapers[0];
   aria-hidden="true"
   class="wp-backdrop-root pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
 >
-  <!-- 白昼晴光超清壁纸层 -->
-  <div id="wp-layer-day" class="wp-layer wp-layer-day">
+  <!-- 白昼晴光壁纸层（内置 250B 极微占位图，0ms 瞬显柔和氛围色） -->
+  <div
+    id="wp-layer-day"
+    class="wp-layer wp-layer-day"
+    style={`background-image: url('${wallpaperLqip.day}'); background-size: cover; background-position: center;`}
+  >
     <img
       id="wp-img-day"
-      src={defaultDay.desktopSrc}
+      src=""
       alt=""
       decoding="async"
-      fetchpriority="high"
-      class="wp-img"
+      class="wp-img opacity-0"
       style="object-position: 50% 50%;"
     />
   </div>
 
-  <!-- 星夜暮色超清壁纸层 -->
-  <div id="wp-layer-night" class="wp-layer wp-layer-night">
+  <!-- 星夜暮色壁纸层（内置 250B 极微占位图） -->
+  <div
+    id="wp-layer-night"
+    class="wp-layer wp-layer-night"
+    style={`background-image: url('${wallpaperLqip.night}'); background-size: cover; background-position: center;`}
+  >
     <img
       id="wp-img-night"
-      src={defaultNight.desktopSrc}
+      src=""
       alt=""
       decoding="async"
-      class="wp-img"
+      class="wp-img opacity-0"
       style="object-position: 50% 50%;"
     />
   </div>
 
-  <!-- 极轻静态通透护眼幕布（无 blur 计算、无动画，兼顾画面清晰度与正文高对比度） -->
+  <!-- 静态通透护眼幕布（零 blur / 零动画） -->
   <div class="wp-veil wp-veil-day"></div>
   <div class="wp-veil wp-veil-night"></div>
 </div>
@@ -50,8 +53,8 @@ const defaultNight = nightWallpapers[0];
     if (window.__violetWallpaperInit) return;
     window.__violetWallpaperInit = true;
 
-    const STORAGE_DAY = 'violet-wp-day-v1';
-    const STORAGE_NIGHT = 'violet-wp-night-v1';
+    const STORAGE_DAY = 'violet-wp-day-v2';
+    const STORAGE_NIGHT = 'violet-wp-night-v2';
 
     const dayImg = document.getElementById('wp-img-day');
     const nightImg = document.getElementById('wp-img-night');
@@ -67,11 +70,11 @@ const defaultNight = nightWallpapers[0];
         const raw = localStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.desktopSrc && parsed.mobileSrc) return parsed;
           if (parsed && parsed.id) {
             const hit = list.find((item) => item.id === parsed.id);
             if (hit) return hit;
           }
+          if (parsed && parsed.desktopSrc && parsed.mobileSrc) return parsed;
         }
       } catch {}
       return list[0];
@@ -86,27 +89,45 @@ const defaultNight = nightWallpapers[0];
 
     let currentDay = loadEntry('light');
     let currentNight = loadEntry('dark');
+    let dayLoaded = false;
+    let nightLoaded = false;
 
-    function applyToImg(imgEl, entry, animate = false) {
+    function applyToImg(imgEl, entry, priority = 'auto', smooth = false) {
       const portrait = isPortraitViewport();
       const targetSrc = portrait ? entry.mobileSrc : entry.desktopSrc;
       const targetPos = portrait ? entry.mobilePosition || '50% 35%' : entry.desktopPosition || '50% 50%';
 
       imgEl.style.objectPosition = targetPos;
-      if (imgEl.getAttribute('src') === targetSrc) return;
-
-      if (!animate) {
-        imgEl.src = targetSrc;
+      if (imgEl.dataset.loadedSrc === targetSrc) {
+        imgEl.classList.remove('opacity-0');
         return;
       }
 
-      // 先预加载，就绪后丝滑淡入，杜绝切图白屏或闪烁
+      if (priority === 'high') {
+        imgEl.setAttribute('fetchpriority', 'high');
+      }
+
+      const reveal = () => {
+        imgEl.dataset.loadedSrc = targetSrc;
+        imgEl.classList.remove('opacity-0');
+        imgEl.style.opacity = '1';
+      };
+
+      if (!smooth || !imgEl.dataset.loadedSrc) {
+        imgEl.onload = reveal;
+        imgEl.onerror = reveal;
+        imgEl.src = targetSrc;
+        if (imgEl.complete && imgEl.naturalWidth > 0) reveal();
+        return;
+      }
+
       const pre = new Image();
       pre.decoding = 'async';
       pre.onload = () => {
         imgEl.style.opacity = '0.35';
         requestAnimationFrame(() => {
           imgEl.src = targetSrc;
+          imgEl.dataset.loadedSrc = targetSrc;
           requestAnimationFrame(() => {
             imgEl.style.opacity = '1';
           });
@@ -114,20 +135,44 @@ const defaultNight = nightWallpapers[0];
       };
       pre.onerror = () => {
         imgEl.src = targetSrc;
+        reveal();
       };
       pre.src = targetSrc;
+    }
+
+    function ensureActiveLoaded(highPriority = true) {
+      const dark = document.documentElement.classList.contains('dark');
+      if (dark) {
+        applyToImg(nightImg, currentNight, highPriority ? 'high' : 'auto', false);
+        nightLoaded = true;
+      } else {
+        applyToImg(dayImg, currentDay, highPriority ? 'high' : 'auto', false);
+        dayLoaded = true;
+      }
+    }
+
+    function warmInactiveWhenIdle() {
+      const run = () => {
+        const dark = document.documentElement.classList.contains('dark');
+        if (dark && !dayLoaded) {
+          applyToImg(dayImg, currentDay, 'low', false);
+          dayLoaded = true;
+        } else if (!dark && !nightLoaded) {
+          applyToImg(nightImg, currentNight, 'low', false);
+          nightLoaded = true;
+        }
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(run, { timeout: 2800 });
+      } else {
+        setTimeout(run, 1800);
+      }
     }
 
     function syncVisibilityForRoute() {
       if (!rootEl) return;
       const p = window.location.pathname;
-      const hideForPaperReader = p.startsWith('/articles/read');
-      rootEl.classList.toggle('wp-hidden', hideForPaperReader);
-    }
-
-    function syncResponsiveSources() {
-      applyToImg(dayImg, currentDay, false);
-      applyToImg(nightImg, currentNight, false);
+      rootEl.classList.toggle('wp-hidden', p.startsWith('/articles/read'));
     }
 
     window.__violetWallpaper = {
@@ -140,6 +185,9 @@ const defaultNight = nightWallpapers[0];
           active: isDark ? currentNight : currentDay,
         };
       },
+      ensureActiveLoaded() {
+        ensureActiveLoaded(false);
+      },
       cycleCurrent() {
         const isDark = document.documentElement.classList.contains('dark');
         const list = isDark ? nightWallpapers : dayWallpapers;
@@ -148,21 +196,22 @@ const defaultNight = nightWallpapers[0];
         const next = list[(curIdx + 1) % list.length];
         if (isDark) {
           currentNight = next;
+          nightLoaded = true;
           saveEntry('dark', next);
-          applyToImg(nightImg, next, true);
-          window.__violetToast?.(`🌙 已切换星夜壁纸：${next.title}（${(curIdx + 1) % list.length + 1}/${list.length}）`, 'violet');
+          applyToImg(nightImg, next, 'high', true);
+          window.__violetToast?.(`🌙 已切换星夜壁纸：${next.title}（${((curIdx + 1) % list.length) + 1}/${list.length}）`, 'violet');
         } else {
           currentDay = next;
+          dayLoaded = true;
           saveEntry('light', next);
-          applyToImg(dayImg, next, true);
-          window.__violetToast?.(`☀ 已切换白昼壁纸：${next.title}（${(curIdx + 1) % list.length + 1}/${list.length}）`, 'mint');
+          applyToImg(dayImg, next, 'high', true);
+          window.__violetToast?.(`☀ 已切换白昼壁纸：${next.title}（${((curIdx + 1) % list.length) + 1}/${list.length}）`, 'mint');
         }
         window.dispatchEvent(new CustomEvent('violet:wallpaper-change', { detail: this.getState() }));
         return next;
       },
       setCustom(mode, payload) {
         const targetMode = mode === 'dark' ? 'dark' : 'light';
-        // 若恰好命中预设 1080p 特调壁纸，优先使用超清 1080p 版本！
         const allPresets = [...dayWallpapers, ...nightWallpapers];
         const presetMatch = payload.artId ? allPresets.find((p) => p.artId === payload.artId) : null;
         const entry = presetMatch
@@ -177,20 +226,22 @@ const defaultNight = nightWallpapers[0];
               note: payload.note || '',
               mode: targetMode === 'dark' ? 'night' : 'day',
               desktopSrc: payload.desktopSrc || payload.src,
-              mobileSrc: payload.mobileSrc || payload.src,
+              mobileSrc: payload.mobileSrc || payload.md || payload.src,
               desktopPosition: payload.wpPosition || '50% 35%',
               mobilePosition: payload.position || '50% 35%',
             };
 
         if (targetMode === 'dark') {
           currentNight = entry;
+          nightLoaded = true;
           saveEntry('dark', entry);
-          applyToImg(nightImg, entry, true);
+          applyToImg(nightImg, entry, 'high', true);
           window.__violetToast?.(`🌙 已将「${entry.title}」设为星夜网页背景`, 'violet');
         } else {
           currentDay = entry;
+          dayLoaded = true;
           saveEntry('light', entry);
-          applyToImg(dayImg, entry, true);
+          applyToImg(dayImg, entry, 'high', true);
           window.__violetToast?.(`☀ 已将「${entry.title}」设为白昼网页背景`, 'mint');
         }
         window.dispatchEvent(new CustomEvent('violet:wallpaper-change', { detail: this.getState() }));
@@ -198,25 +249,35 @@ const defaultNight = nightWallpapers[0];
       resetDefault() {
         currentDay = dayWallpapers[0];
         currentNight = nightWallpapers[0];
+        dayLoaded = true;
+        nightLoaded = true;
         saveEntry('light', currentDay);
         saveEntry('dark', currentNight);
-        applyToImg(dayImg, currentDay, true);
-        applyToImg(nightImg, currentNight, true);
+        applyToImg(dayImg, currentDay, 'high', true);
+        applyToImg(nightImg, currentNight, 'high', true);
         window.__violetToast?.('✦ 已恢复默认昼夜超清壁纸', 'violet');
       },
     };
+
+    // 监听日/夜切换时确保目标壁纸已立刻就绪
+    const obs = new MutationObserver(() => ensureActiveLoaded(true));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     let resizeTimer = null;
     window.addEventListener(
       'resize',
       () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(syncResponsiveSources, 160);
+        resizeTimer = setTimeout(() => {
+          ensureActiveLoaded(false);
+        }, 200);
       },
       { passive: true }
     );
 
-    syncResponsiveSources();
+    // 首屏第一时间只拉取当前模式单张壁纸，随后在空闲时段静默预热另一套
+    ensureActiveLoaded(true);
+    warmInactiveWhenIdle();
     syncVisibilityForRoute();
     document.addEventListener('astro:page-load', syncVisibilityForRoute);
   })();

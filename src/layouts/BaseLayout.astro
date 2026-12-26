@@ -62,16 +62,31 @@ const isActiveNav = (href: string) => {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
 
-    <!-- 国内极速多字体加载（站酷小薇展示体 + 霞鹜文楷手账体 + Outfit 几何体 + JetBrains Mono） -->
+    <!-- 异步非阻塞字体加载（首屏与切页零等待，字体下载完无闪烁自动升级） -->
     <link rel="preconnect" href="https://fonts.loli.net" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.loli.net/css2?family=Outfit:wght@500;700;900&family=JetBrains+Mono:wght@500;700&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@600;900&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.loli.net/css2?family=Outfit:wght@500;700;900&family=JetBrains+Mono:wght@500;700&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@600;900&display=swap"
+      />
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"
+      />
+    </noscript>
 
     <title>{pageTitle}</title>
     <ClientRouter />
@@ -107,20 +122,22 @@ const isActiveNav = (href: string) => {
   </head>
 
   <body class="flex min-h-screen flex-col selection:bg-[var(--violet-soft)]">
+    <!-- 顶部路由切换即时紫罗兰进度条 -->
+    <div id="route-progress-bar" transition:persist="route-progress-bar" aria-hidden="true"></div>
     <!-- 昼夜明暗智能切换超清壁纸背景（零星空 Canvas 卡顿） -->
     <RichBackdrop />
-    <!-- 右上角上灯座下拉坠真实物理绳索开关 -->
+    <!-- 右上角上灯座下拉坠真实物理绳索开关（桌面/平板端显示，手机端隐藏避免遮挡菜单点击） -->
     <PullCordTheme />
 
-    <!-- 跨页持久化悬浮玻璃药丸导航岛（切页时液态紫罗兰胶囊丝滑飞移 + 滚动收拢变形 + 切主题光波扫过） -->
+    <!-- 跨页持久化悬浮玻璃药丸导航岛（移动端占满全宽释放点击热区，桌面端右侧预留物理拉绳净空） -->
     <header
       id="site-navbar"
       transition:persist="site-navbar"
-      class="sticky top-3 z-40 w-full px-4 pr-22 sm:top-4 sm:px-8 sm:pr-28 lg:px-12 lg:pr-36"
+      class="pointer-events-none sticky top-2.5 z-50 w-full px-3 sm:top-4 sm:px-8 sm:pr-28 lg:px-12 lg:pr-36"
     >
       <div
         id="floating-dock-bar"
-        class="floating-dock mx-auto flex h-14 items-center justify-between gap-2 rounded-full px-2.5 sm:h-15 sm:px-4"
+        class="floating-dock pointer-events-auto mx-auto flex h-14 items-center justify-between gap-2 rounded-full px-2.5 sm:h-15 sm:px-4"
       >
         <!-- 顶部内层裁切装饰层（棱镜横扫光束 + 滚动流光进度线，保持二级菜单可自由溢出浮现） -->
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
@@ -298,14 +315,14 @@ const isActiveNav = (href: string) => {
             </kbd>
           </button>
 
-          <!-- 一键切换当前白昼/星夜超清网页壁纸 -->
+          <!-- 一键切换当前白昼/星夜超清网页壁纸（手机与桌面均可直接点按） -->
           <button
             type="button"
             data-wallpaper-cycle
             data-magnetic
             aria-label="切换当前昼/夜网页壁纸"
             title="点击轮换当前白昼/星夜超清壁纸"
-            class="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] hover:border-[var(--violet-500)] sm:inline-flex"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] text-[var(--violet-500)] hover:border-[var(--violet-500)] active:scale-92"
           >
             <svg
               class="h-4 w-4"
@@ -349,8 +366,8 @@ const isActiveNav = (href: string) => {
         </div>
       </div>
 
-      <!-- 移动端悬浮毛玻璃导航抽屉（支持「文章」二级子书架直达） -->
-      <div id="mobile-menu" class="floating-dock mt-2 hidden rounded-3xl p-3 md:hidden">
+      <!-- 移动端悬浮导航抽屉（z-50 无遮挡，增大触控面积，支持「文章」二级书架与插画馆直达） -->
+      <div id="mobile-menu" class="floating-dock pointer-events-auto relative z-50 mt-2 hidden rounded-3xl p-3 shadow-xl md:hidden">
         <div class="grid grid-cols-2 gap-2">
           {
             siteConfig.nav.map((item) => {
@@ -361,7 +378,7 @@ const isActiveNav = (href: string) => {
                       href={item.href}
                       data-mobile-nav-item
                       data-nav-href={item.href}
-                      class="font-hand flex items-center justify-between px-1.5 pb-2 text-sm font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
+                      class="font-hand flex min-h-[38px] items-center justify-between px-1.5 pb-1.5 text-sm font-bold text-[var(--violet-600)] dark:text-[var(--violet-300)]"
                     >
                       <span>✦ {item.label}书库</span>
                       <span class="font-geo text-[10px] opacity-70">{item.en} ↗</span>
@@ -372,7 +389,7 @@ const isActiveNav = (href: string) => {
                           href={sub.href}
                           data-mobile-nav-item
                           data-nav-href={sub.href}
-                          class="font-hand flex flex-col justify-between rounded-xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3 py-2 text-xs font-bold text-[var(--text-main)] transition-all"
+                          class="font-hand flex min-h-[52px] flex-col justify-between rounded-xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3 py-2 text-xs font-bold text-[var(--text-main)] active:scale-97"
                         >
                           <span>{sub.label}</span>
                           {sub.badge && (
@@ -391,7 +408,7 @@ const isActiveNav = (href: string) => {
                   href={item.href}
                   data-mobile-nav-item
                   data-nav-href={item.href}
-                  class="font-hand flex items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--text-secondary)] transition-all"
+                  class="font-hand flex min-h-[46px] items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--text-secondary)] active:scale-97"
                 >
                   <span>{item.label}</span>
                   <span class="font-geo text-[10px] opacity-65">{item.en}</span>
@@ -403,7 +420,7 @@ const isActiveNav = (href: string) => {
             href="/gallery"
             data-mobile-nav-item
             data-nav-href="/gallery"
-            class="font-hand flex items-center justify-between rounded-2xl border border-[var(--violet-border)] bg-[var(--violet-soft)]/50 px-4 py-2.5 text-sm font-bold text-[var(--violet-600)] transition-all dark:text-[var(--violet-300)]"
+            class="font-hand flex min-h-[46px] items-center justify-between rounded-2xl border border-[var(--violet-border)] bg-[var(--violet-soft)]/50 px-4 py-2.5 text-sm font-bold text-[var(--violet-600)] active:scale-97 dark:text-[var(--violet-300)]"
           >
             <span>✦ 插画馆</span>
             <span class="font-mono text-[10px] opacity-80">54</span>
@@ -411,7 +428,7 @@ const isActiveNav = (href: string) => {
           <button
             type="button"
             data-wallpaper-cycle
-            class="font-hand flex cursor-pointer items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--mint-600)] transition-all dark:text-[var(--mint-300)]"
+            class="font-hand flex min-h-[46px] cursor-pointer items-center justify-between rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-bold text-[var(--mint-600)] active:scale-97 dark:text-[var(--mint-300)]"
           >
             <span>🖼 换壁纸</span>
             <span class="font-geo text-[10px] opacity-75">NEXT</span>
@@ -478,6 +495,54 @@ const isActiveNav = (href: string) => {
 
     <!-- 全局微交互、物理引擎与跨页持久化导航栏控制器 -->
     <script>
+      import { prefetch } from 'astro:prefetch';
+
+      // 首屏壁纸与首屏图文加载完成后，在浏览器空闲期错峰预热主导航页面（绝不抢占首屏带宽，同时保证点导航秒开）
+      function scheduleIdleNavPrefetch() {
+        if ((window as any).__violetIdlePrefetchDone) return;
+        (window as any).__violetIdlePrefetchDone = true;
+
+        const conn = (navigator as any).connection;
+        if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+
+        const routes = [
+          '/',
+          '/articles/original',
+          '/articles/novels',
+          '/categories',
+          '/archive',
+          '/games',
+          '/about',
+          '/gallery',
+        ].filter((r) => r !== window.location.pathname);
+
+        const warm = () => {
+          let i = 0;
+          const step = () => {
+            if (i >= routes.length) return;
+            try {
+              prefetch(routes[i]);
+            } catch {}
+            i += 1;
+            setTimeout(step, 220);
+          };
+          step();
+        };
+
+        const launch = () => {
+          if ('requestIdleCallback' in window) {
+            (window as any).requestIdleCallback(warm, { timeout: 2400 });
+          } else {
+            setTimeout(warm, 900);
+          }
+        };
+
+        if (document.readyState === 'complete') launch();
+        else window.addEventListener('load', launch, { once: true });
+      }
+
+      scheduleIdleNavPrefetch();
+
       function updateUptimeDays() {
         const foundedStr = document.documentElement.dataset.founded || '2026-12-15';
         const founded = new Date(`${foundedStr}T00:00:00`);
@@ -519,9 +584,11 @@ const isActiveNav = (href: string) => {
         };
 
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isMobile = window.innerWidth < 768;
         const startVT = (document as any).startViewTransition;
 
-        if (!startVT || prefersReduced || themeSwitching) {
+        // 移动端直接丝滑渐变切换，跳过全屏 ViewTransition 快照重绘避免卡顿
+        if (!startVT || prefersReduced || isMobile || themeSwitching) {
           apply();
           return;
         }
@@ -654,15 +721,21 @@ const isActiveNav = (href: string) => {
         }
       }
 
-      // 顶部导航栏滚动收拢变形 + 顶部紫罗兰流光进度线
+      // 顶部导航栏滚动收拢变形 + 顶部紫罗兰流光进度线（rAF 节流合并，杜绝滚屏掉帧）
       function initDockScrollMorph() {
         const dock = document.getElementById('floating-dock-bar');
         const line = document.getElementById('dock-scroll-line');
         if (!dock) return;
 
-        const onScroll = () => {
+        let ticking = false;
+        const update = () => {
+          ticking = false;
           const y = window.scrollY;
-          dock.classList.toggle('is-scrolled', y > 68);
+          if (window.innerWidth >= 768) {
+            dock.classList.toggle('is-scrolled', y > 68);
+          } else {
+            dock.classList.remove('is-scrolled');
+          }
           if (line) {
             const max = document.documentElement.scrollHeight - window.innerHeight;
             const pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
@@ -670,8 +743,15 @@ const isActiveNav = (href: string) => {
           }
         };
 
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        };
+
         window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
+        update();
 
         document.addEventListener(
           'astro:before-swap',
@@ -791,8 +871,10 @@ const isActiveNav = (href: string) => {
         if (!btn || !ring) return;
 
         const circumference = 131.95;
+        let ticking = false;
 
-        const onScroll = () => {
+        const update = () => {
+          ticking = false;
           const y = window.scrollY;
           const max = document.documentElement.scrollHeight - window.innerHeight;
           const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
@@ -806,9 +888,16 @@ const isActiveNav = (href: string) => {
           btn.classList.toggle('translate-y-0', show);
         };
 
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        };
+
         btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
         window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
+        update();
 
         document.addEventListener(
           'astro:before-swap',
@@ -821,9 +910,10 @@ const isActiveNav = (href: string) => {
         const btn = document.getElementById('mobile-menu-btn');
         const menu = document.getElementById('mobile-menu');
         if (!btn || !menu) return;
-        btn.onclick = () => {
-          const open = menu.classList.toggle('hidden');
-          btn.setAttribute('aria-expanded', String(!open));
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const closed = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!closed));
         };
       }
 
@@ -872,9 +962,41 @@ const isActiveNav = (href: string) => {
       if (!(window as any).__violetGlobalEventsBound) {
         (window as any).__violetGlobalEventsBound = true;
 
+        // 路由切换顶部即时紫罗兰进度条（点击导航 0ms 视觉反馈，不再漫长干等）
+        document.addEventListener('astro:before-preparation', () => {
+          const bar = document.getElementById('route-progress-bar');
+          if (bar) {
+            bar.classList.remove('is-done');
+            bar.classList.add('is-loading');
+          }
+          document.getElementById('mobile-menu')?.classList.add('hidden');
+          document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('astro:page-load', () => {
+          const bar = document.getElementById('route-progress-bar');
+          if (bar && bar.classList.contains('is-loading')) {
+            bar.classList.remove('is-loading');
+            bar.classList.add('is-done');
+            setTimeout(() => bar.classList.remove('is-done'), 380);
+          }
+        });
+
+        const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
         document.addEventListener('click', (e) => {
           const target = e.target as HTMLElement | null;
           if (!target) return;
+
+          // 点击移动端导航外部时自动收起抽屉，避免挡住页面元素
+          const mobileMenu = document.getElementById('mobile-menu');
+          if (
+            mobileMenu &&
+            !mobileMenu.classList.contains('hidden') &&
+            !target.closest('#site-navbar')
+          ) {
+            mobileMenu.classList.add('hidden');
+            document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+          }
 
           const themeBtn = target.closest<HTMLElement>('[data-theme-toggle]');
           if (themeBtn) {
@@ -899,6 +1021,7 @@ const isActiveNav = (href: string) => {
           }
 
           if (
+            isFinePointer &&
             !document.documentElement.classList.contains('effects-off') &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
             !target.closest(

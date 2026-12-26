@@ -1,33 +1,33 @@
 ---
-// 边缘到边缘全屏通栏斜切动态星轨丝带（Kinetic Ribbon Marquee）
+// 边缘到边缘全屏通栏斜切动态星轨丝带（移除实时 backdrop-blur 提升帧率；移动端采用静态轻盈横幅防卡顿）
 const items = [
   'MOYAN VIOLET STATION',
   '薄荷と菫の物語',
-  'STARDUST ARCHIVE',
+  'STARDUST GALLERY · 54 WORKS',
   'VIOLET ARCADE · 斗地主练习室',
-  '拉动右上角绳索切换星夜',
-  '01 雪窗紫罗兰',
-  '02 晴空与水泡',
-  '03 金秋枫语',
+  '01 晴空樱海',
+  '02 星夜魔女',
+  '03 澄澈鲸海',
+  '04 雨夜绣球',
   'CYBER ANIME ATELIER',
 ];
 ---
 
 <div
   aria-hidden="true"
-  class="relative my-8 w-full overflow-hidden py-4 select-none sm:my-10"
+  class="relative my-5 w-full overflow-hidden py-3 select-none sm:my-10 sm:py-4"
 >
   <div
-    class="-mx-4 -rotate-[0.9deg] border-y border-[var(--violet-border)] py-3 shadow-sm backdrop-blur-md"
-    style="background: linear-gradient(90deg, rgba(45, 212, 191, 0.14), rgba(139, 92, 246, 0.16), rgba(192, 132, 252, 0.14), rgba(45, 212, 191, 0.14));"
+    class="-mx-4 -rotate-[0.8deg] border-y border-[var(--violet-border)] bg-[var(--bg-elevated-strong)]/85 py-2.5 shadow-xs sm:py-3"
+    style="background-image: linear-gradient(90deg, rgba(45, 212, 191, 0.12), rgba(139, 92, 246, 0.14), rgba(192, 132, 252, 0.12), rgba(45, 212, 191, 0.12));"
   >
-    <div class="marquee-track items-center gap-8">
+    <div class="marquee-track items-center gap-6 sm:gap-8">
       {
         [...items, ...items].map((text, idx) => (
-          <div class="flex shrink-0 items-center gap-8">
+          <div class="flex shrink-0 items-center gap-6 sm:gap-8">
             <span
               class:list={[
-                'font-geo text-xs font-bold tracking-[0.24em] uppercase sm:text-[13px]',
+                'font-geo text-[11px] font-bold tracking-[0.22em] uppercase sm:text-[13px]',
                 idx % 2 === 0
                   ? 'text-[var(--violet-600)] dark:text-[var(--violet-300)]'
                   : 'text-[var(--mint-600)] dark:text-[var(--mint-300)]',
@@ -35,7 +35,7 @@ const items = [
             >
               {text}
             </span>
-            <span class="text-sm text-[var(--violet-500)]">✦</span>
+            <span class="text-xs text-[var(--violet-500)] sm:text-sm">✦</span>
           </div>
         ))
       }

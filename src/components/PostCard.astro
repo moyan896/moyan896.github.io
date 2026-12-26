@@ -12,6 +12,10 @@ const { title, description, pubDate, category, tags, cover, coverPosition, pinne
 const { minutes } = getReadingStats(post.body);
 const postUrl = `/posts/${post.id}/`;
 const focusPos = coverPosition || '50% 22%';
+// 卡片列表自动使用 720px 视网膜级中尺寸图（体积缩小约 75%，加载与解码更快）
+const cardCover = cover?.startsWith('/images/art/art-')
+  ? cover.replace('/images/art/art-', '/images/art/md/art-')
+  : cover;
 
 const paletteKey =
   accent ?? (['mint-violet', 'soda-lavender', 'cream-amethyst'] as const)[index % 3];
@@ -36,11 +40,13 @@ const coverStyles = {
       <a href={postUrl} class="relative z-10 grid md:grid-cols-[0.95fr_1.05fr]">
         {/* 左侧大幅插画区 */}
         <div class="relative h-72 overflow-hidden sm:h-84 md:h-full md:min-h-[340px]">
-          {cover ? (
+          {cardCover ? (
             <img
-              src={cover}
+              src={cardCover}
               alt={title}
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover transition-transform duration-600 group-hover:scale-104"
               style={`object-position: ${focusPos};`}
             />
           ) : (
@@ -60,7 +66,7 @@ const coverStyles = {
                 ✦ 封面置顶
               </span>
             )}
-            <span class="rounded-full border border-white/35 bg-black/30 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+            <span class="rounded-full border border-white/30 bg-slate-950/60 px-3 py-1 text-[11px] font-semibold text-white">
               {category}
             </span>
           </div>
@@ -113,13 +119,14 @@ const coverStyles = {
     >
       <a href={postUrl} class="relative z-10 flex h-full flex-col">
         <div class="relative h-56 w-full overflow-hidden border-b border-[var(--mint-border)] sm:h-62">
-          {cover ? (
+          {cardCover ? (
             <>
               <img
-                src={cover}
+                src={cardCover}
                 alt={title}
                 loading="lazy"
-                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-106"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-600 group-hover:scale-104"
                 style={`object-position: ${focusPos};`}
               />
               <div
@@ -172,7 +179,7 @@ const coverStyles = {
                 ✦ 置顶
               </span>
             )}
-            <span class="rounded-full border border-white/30 bg-black/32 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
+            <span class="rounded-full border border-white/28 bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-white">
               {category}
             </span>
           </div>

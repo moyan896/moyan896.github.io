@@ -228,9 +228,48 @@ html.dark .wp-veil-night {
   animation: spin-slow 56s linear infinite reverse;
 }
 
+/* 顶部路由切换即时加载进度条（点击导航 0ms 反馈） */
+#route-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--flow-gradient);
+  box-shadow: 0 0 12px var(--violet-glow);
+  transition: transform 280ms var(--ease-spring), opacity 220ms ease;
+}
+
+#route-progress-bar.is-loading {
+  opacity: 1;
+  transform: scaleX(0.76);
+  transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms ease;
+}
+
+#route-progress-bar.is-done {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 180ms ease-out, opacity 260ms ease 120ms;
+}
+
+/* 首页 3D 轮转画框：纯 GPU transform/opacity 合成，丝滑 60fps 零重绘 */
+.stage-card {
+  will-change: transform, opacity;
+  contain: layout style paint;
+  transition:
+    transform 420ms var(--ease-spring),
+    opacity 320ms ease;
+}
+
 .marquee-track {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marquee-scroll 30s linear infinite;
 }
 
@@ -733,17 +772,15 @@ html.dark .art-frame {
 .violet-card {
   position: relative;
   background: var(--bg-elevated);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
   border: 1px solid var(--mint-border);
   box-shadow: var(--card-shadow);
   transition:
-    transform 380ms var(--ease-spring),
-    box-shadow 380ms var(--ease-spring),
-    border-color 320ms ease,
-    background-color 320ms ease;
-  transform-style: preserve-3d;
-  will-change: transform;
+    transform 320ms var(--ease-spring),
+    box-shadow 320ms var(--ease-spring),
+    border-color 280ms ease;
+  contain: layout style paint;
   overflow: hidden;
 }
 
@@ -772,10 +809,9 @@ html.dark .art-frame {
   padding: 1.5px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 340ms var(--ease-spring);
+  transition: opacity 300ms var(--ease-spring);
   background: linear-gradient(125deg, var(--mint-400), var(--violet-500), #e879f9, var(--mint-400));
   background-size: 240% 240%;
-  animation: shimmer-flow 5s ease infinite;
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -792,6 +828,18 @@ html.dark .art-frame {
 .violet-card:hover::before,
 .violet-card:hover::after {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .violet-card:hover::after {
+    animation: shimmer-flow 5s ease infinite;
+  }
+}
+
+/* 长画廊卡片屏幕外延迟绘制，显著降低大列表渲染负担 */
+.gallery-art-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 260px 410px;
 }
 
 /* 手账邮戳虚线印章 */
@@ -1277,6 +1325,52 @@ html.dark .prose-violet pre.astro-code span {
   margin: 2.2rem 0;
   background: linear-gradient(90deg, transparent, var(--mint-400), var(--violet-500), transparent);
   opacity: 0.55;
+}
+
+/* =========================================================
+   移动端性能优先分级策略（取消高耗能模糊与持续装饰动画，保障 60fps 顺滑与精准点击）
+   ========================================================= */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .floating-dock,
+  .glass-panel,
+  .violet-card,
+  .nav-dropdown-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .floating-dock,
+  .glass-panel,
+  .violet-card {
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  html.dark .floating-dock,
+  html.dark .glass-panel,
+  html.dark .violet-card {
+    background: rgba(14, 22, 33, 0.88);
+  }
+
+  .marquee-track,
+  .violet-text-gradient,
+  .animate-chibi-bob,
+  .animate-float-gentle,
+  .animate-spin-slow,
+  .violet-stream-path,
+  .violet-stream-path-slow {
+    animation: none !important;
+  }
+
+  .reveal-up {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .violet-card::before,
+  .violet-card::after {
+    display: none !important;
+  }
 }
 
 /* =========================================================
