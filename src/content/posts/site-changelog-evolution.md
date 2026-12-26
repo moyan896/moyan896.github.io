@@ -4,8 +4,8 @@ description: "记录墨言侠尘的紫罗兰小站历次重要版本迭代：二
 pubDate: 2026-12-25
 category: "更新日志"
 tags: ["更新日志", "版本迭代", "功能升级", "折腾笔记"]
-cover: "/images/hero-violet-cat.webp"
-coverPosition: "52% 20%"
+cover: "/images/art/art-26.webp"
+coverPosition: "52% 28%"
 accent: "mint-violet"
 pinned: false
 ---

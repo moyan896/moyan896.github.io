@@ -4,8 +4,8 @@ description: "无论是电脑本地双击脚本写作，还是出门在外打开
 pubDate: 2026-12-14
 category: "指南"
 tags: ["写作工作流", "Markdown", "GitHub Pages"]
-cover: "/images/art-autumn-maple.webp"
-coverPosition: "48% 24%"
+cover: "/images/art/art-46.webp"
+coverPosition: "52% 42%"
 accent: "soda-lavender"
 ---
 

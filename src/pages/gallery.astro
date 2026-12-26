@@ -1,0 +1,343 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { artworks, dayWallpapers, nightWallpapers } from '../data/artworks';
+
+const dayCount = artworks.filter((a) => a.mood === 'day').length;
+const warmCount = artworks.filter((a) => a.mood === 'warm').length;
+const nightCount = artworks.filter((a) => a.mood === 'night').length;
+---
+
+<BaseLayout
+  title="星尘插画馆 · 54 幅原画收藏"
+  description="收录墨言侠尘的紫罗兰小站全部 54 幅高清插画原画，支持按白昼晴光、森野暖阳、星夜暮色筛选，一键设为白昼或星夜网页背景。"
+  image="/images/art/art-40.webp"
+>
+  <div class="space-y-8">
+    <!-- 顶栏艺术策展横幅 + 当前昼夜壁纸管理 -->
+    <section class="glass-panel relative overflow-hidden rounded-[32px] p-6 sm:p-8 lg:p-10">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-2xl space-y-3">
+          <div class="flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.24em] text-[var(--violet-500)] uppercase">
+            <span class="inline-block h-[2px] w-7 rounded-full" style="background: var(--flow-gradient);"></span>
+            STARLIGHT ART GALLERY · {artworks.length} WORKS
+          </div>
+          <h1 class="font-display text-3xl tracking-wide text-[var(--text-main)] sm:text-4xl">
+            星尘插画馆 <span class="violet-text-gradient">· 全部 {artworks.length} 幅珍藏</span>
+          </h1>
+          <p class="font-hand text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15.5px]">
+            全部原画均按明暗光影归类，缩略图按需秒开、点开可赏原生高分细节；悬停任意一幅都能一键设为全站的<strong>白昼壁纸</strong>或<strong>星夜壁纸</strong>，拉下右上角物理绳即可丝滑切换。
+          </p>
+        </div>
+
+        <!-- 当前生效的昼夜壁纸快捷状态栏 -->
+        <div class="flex flex-col gap-2.5 sm:min-w-[320px]">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2.5">
+              <div class="font-mono text-[10px] font-bold tracking-wider text-amber-600 dark:text-amber-300">
+                ☀ 当前白昼背景
+              </div>
+              <div id="gal-cur-day" class="mt-0.5 truncate text-xs font-bold text-[var(--text-main)]">
+                {dayWallpapers[0].title}
+              </div>
+            </div>
+            <div class="rounded-2xl border border-[var(--violet-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2.5">
+              <div class="font-mono text-[10px] font-bold tracking-wider text-[var(--violet-600)] dark:text-[var(--violet-300)]">
+                🌙 当前星夜背景
+              </div>
+              <div id="gal-cur-night" class="mt-0.5 truncate text-xs font-bold text-[var(--text-main)]">
+                {nightWallpapers[0].title}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="gal-cycle-wp"
+              class="flex-1 cursor-pointer rounded-full px-4 py-2 text-xs font-bold text-white shadow-sm transition-transform hover:-translate-y-0.5 active:scale-97"
+              style="background: var(--flow-gradient);"
+            >
+              ✦ 轮换内置超清壁纸
+            </button>
+            <button
+              type="button"
+              id="gal-reset-wp"
+              class="cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:hover:text-[var(--violet-300)]"
+            >
+              恢复默认
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 内置 8 套 1080p 精修桌面壁纸速选条 -->
+      <div class="mt-6 border-t border-[var(--mint-soft)] pt-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-[11px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
+            ✦ 1080P 边缘精修特调壁纸推荐（白昼 4 套 · 星夜 4 套）
+          </span>
+          <span class="text-[11px] text-[var(--text-muted)]">点击直接应用到对应的日/夜模式背景</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
+          {
+            [...dayWallpapers, ...nightWallpapers].map((wp) => (
+              <button
+                type="button"
+                data-preset-wp-id={wp.id}
+                data-preset-mode={wp.mode === 'night' ? 'dark' : 'light'}
+                data-preset-art-id={wp.artId}
+                data-preset-title={wp.title}
+                title={`${wp.mode === 'night' ? '设为星夜背景' : '设为白昼背景'}：${wp.title}`}
+                class="group relative cursor-pointer overflow-hidden rounded-2xl border border-[var(--mint-border)] bg-[var(--bg-elevated-strong)] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--violet-500)] hover:shadow-md"
+              >
+                <div class="relative aspect-video w-full overflow-hidden">
+                  <img
+                    src={wp.desktopSrc}
+                    alt={wp.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-108"
+                  />
+                  <span
+                    class:list={[
+                      'absolute top-1.5 left-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-md',
+                      wp.mode === 'night' ? 'bg-indigo-950/75' : 'bg-teal-600/75',
+                    ]}
+                  >
+                    {wp.mode === 'night' ? '🌙 夜' : '☀ 昼'}
+                  </span>
+                </div>
+                <div class="truncate px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--text-main)]">
+                  {wp.title}
+                </div>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 明暗光影氛围筛选条 -->
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="按明暗氛围筛选画作">
+        <button
+          type="button"
+          data-mood-filter="all"
+          class="gal-filter-btn cursor-pointer rounded-full border border-[var(--violet-500)] bg-[var(--violet-soft)] px-4 py-1.5 text-xs font-bold text-[var(--violet-600)] transition-all dark:text-[var(--violet-300)]"
+        >
+          ✦ 全部原画 <span class="ml-1 font-mono opacity-80">{artworks.length}</span>
+        </button>
+        <button
+          type="button"
+          data-mood-filter="day"
+          class="gal-filter-btn cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-all hover:border-[var(--violet-500)]"
+        >
+          ☀ 白昼晴光 <span class="ml-1 font-mono opacity-75">{dayCount}</span>
+        </button>
+        <button
+          type="button"
+          data-mood-filter="warm"
+          class="gal-filter-btn cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-all hover:border-[var(--violet-500)]"
+        >
+          🌿 森野暖阳 <span class="ml-1 font-mono opacity-75">{warmCount}</span>
+        </button>
+        <button
+          type="button"
+          data-mood-filter="night"
+          class="gal-filter-btn cursor-pointer rounded-full border border-[var(--mint-border)] bg-[var(--bg-elevated)] px-4 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-all hover:border-[var(--violet-500)]"
+        >
+          🌙 星夜暮色 <span class="ml-1 font-mono opacity-75">{nightCount}</span>
+        </button>
+      </div>
+
+      <span id="gal-showing-count" class="glass-panel rounded-full px-3.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+        当前展示 {artworks.length} / {artworks.length} 幅 · 点击图片全屏欣赏
+      </span>
+    </section>
+
+    <!-- 54 幅全集海报网格（延迟加载极速缩略图，点开加载全分辨率原图） -->
+    <section
+      id="gallery-masonry-grid"
+      class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5"
+    >
+      {
+        artworks.map((art, idx) => (
+          <article
+            data-art-card
+            data-art-mood={art.mood}
+            class="violet-card group flex flex-col overflow-hidden rounded-[24px]"
+          >
+            <div class="relative aspect-[5/7] w-full overflow-hidden bg-slate-900/10">
+              <button
+                type="button"
+                data-lightbox-src={art.src}
+                data-lightbox-caption={`${art.title}（${art.jp}） · ${art.caption}`}
+                data-lightbox-art-id={art.id}
+                data-lightbox-art-title={art.title}
+                data-lightbox-wp-pos={art.wpPosition}
+                aria-label={`全屏欣赏 ${art.title}`}
+                class="block h-full w-full cursor-zoom-in"
+              >
+                <img
+                  src={art.thumb}
+                  alt={art.title}
+                  loading={idx < 10 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-600 group-hover:scale-106"
+                  style={`object-position: ${art.position};`}
+                />
+              </button>
+
+              <!-- 顶部编号与明暗氛围标签 -->
+              <div class="pointer-events-none absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-1">
+                <span class="rounded-full border border-white/25 bg-black/38 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                  {art.mood === 'day' ? '☀' : art.mood === 'night' ? '🌙' : '🌿'} {art.moodTag}
+                </span>
+                <span class="rounded-full bg-black/35 px-2 py-0.5 font-mono text-[9.5px] text-white/90 backdrop-blur-md">
+                  #{String(idx + 1).padStart(2, '0')}
+                </span>
+              </div>
+
+              <!-- 底部悬停快捷设为昼/夜壁纸 -->
+              <div class="absolute inset-x-2 bottom-2 z-10 flex items-center justify-center gap-1.5 opacity-100 transition-opacity duration-250 sm:opacity-0 sm:group-hover:opacity-100">
+                <button
+                  type="button"
+                  data-set-wp-mode="light"
+                  data-set-wp-id={art.id}
+                  data-set-wp-title={art.title}
+                  data-set-wp-src={art.src}
+                  data-set-wp-pos={art.position}
+                  data-set-wp-wppos={art.wpPosition}
+                  class="cursor-pointer rounded-full border border-white/35 bg-white/88 px-2.5 py-1 text-[10.5px] font-bold text-slate-800 shadow-sm backdrop-blur-md transition-transform hover:scale-105"
+                >
+                  ☀ 昼壁纸
+                </button>
+                <button
+                  type="button"
+                  data-set-wp-mode="dark"
+                  data-set-wp-id={art.id}
+                  data-set-wp-title={art.title}
+                  data-set-wp-src={art.src}
+                  data-set-wp-pos={art.position}
+                  data-set-wp-wppos={art.wpPosition}
+                  class="cursor-pointer rounded-full border border-violet-300/40 bg-slate-900/86 px-2.5 py-1 text-[10.5px] font-bold text-violet-200 shadow-sm backdrop-blur-md transition-transform hover:scale-105"
+                >
+                  🌙 夜壁纸
+                </button>
+              </div>
+            </div>
+
+            <div class="relative z-10 flex flex-1 flex-col p-3.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <h2 class="truncate text-sm font-extrabold text-[var(--text-main)]">{art.title}</h2>
+                <span class="font-hand shrink-0 text-[10px] text-[var(--violet-500)]">{art.jp}</span>
+              </div>
+              <p class="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                {art.caption}
+              </p>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  function initGalleryPage() {
+    const grid = document.getElementById('gallery-masonry-grid');
+    if (!grid) return;
+
+    const filterBtns = Array.from(document.querySelectorAll('[data-mood-filter]'));
+    const cards = Array.from(grid.querySelectorAll('[data-art-card]'));
+    const countEl = document.getElementById('gal-showing-count');
+    const curDayEl = document.getElementById('gal-cur-day');
+    const curNightEl = document.getElementById('gal-cur-night');
+
+    function syncWallpaperLabels() {
+      const state = window.__violetWallpaper?.getState?.();
+      if (!state) return;
+      if (curDayEl && state.day) curDayEl.textContent = state.day.title;
+      if (curNightEl && state.night) curNightEl.textContent = state.night.title;
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mood = btn.getAttribute('data-mood-filter') || 'all';
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const match = mood === 'all' || card.getAttribute('data-art-mood') === mood;
+          card.classList.toggle('hidden', !match);
+          if (match) visible += 1;
+        });
+
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('border-[var(--violet-500)]', active);
+          b.classList.toggle('bg-[var(--violet-soft)]', active);
+          b.classList.toggle('text-[var(--violet-600)]', active);
+          b.classList.toggle('dark:text-[var(--violet-300)]', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('border-[var(--mint-border)]', !active);
+          b.classList.toggle('bg-[var(--bg-elevated)]', !active);
+          b.classList.toggle('text-[var(--text-secondary)]', !active);
+        });
+
+        if (countEl) {
+          countEl.textContent = `当前展示 ${visible} / ${cards.length} 幅 · 点击图片全屏欣赏`;
+        }
+      });
+    });
+
+    // 1080p 预设壁纸速选条点击
+    document.querySelectorAll('[data-preset-wp-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-preset-mode') || 'light';
+        const artId = btn.getAttribute('data-preset-art-id') || '';
+        const title = btn.getAttribute('data-preset-title') || '';
+        window.__violetWallpaper?.setCustom?.(mode, { artId, title });
+        syncWallpaperLabels();
+      });
+    });
+
+    // 卡片内「设为昼/夜壁纸」按钮
+    grid.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      const btn = target.closest('[data-set-wp-mode]');
+      if (!btn) return;
+      e.stopPropagation();
+      const mode = btn.getAttribute('data-set-wp-mode') || 'light';
+      window.__violetWallpaper?.setCustom?.(mode, {
+        artId: btn.getAttribute('data-set-wp-id') || '',
+        title: btn.getAttribute('data-set-wp-title') || '',
+        src: btn.getAttribute('data-set-wp-src') || '',
+        position: btn.getAttribute('data-set-wp-pos') || '50% 35%',
+        wpPosition: btn.getAttribute('data-set-wp-wppos') || '50% 35%',
+      });
+      syncWallpaperLabels();
+    });
+
+    const cycleBtn = document.getElementById('gal-cycle-wp');
+    if (cycleBtn) {
+      cycleBtn.onclick = () => {
+        window.__violetWallpaper?.cycleCurrent?.();
+        syncWallpaperLabels();
+      };
+    }
+
+    const resetBtn = document.getElementById('gal-reset-wp');
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        window.__violetWallpaper?.resetDefault?.();
+        syncWallpaperLabels();
+      };
+    }
+
+    window.addEventListener('violet:wallpaper-change', syncWallpaperLabels);
+    syncWallpaperLabels();
+  }
+
+  document.addEventListener('astro:page-load', initGalleryPage);
+</script>

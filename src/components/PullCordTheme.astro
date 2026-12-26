@@ -260,7 +260,15 @@
     let prevArmed = false;
     let hovered = false;
     let lastClientX = 0;
-    let windPhase = 0;
+    let rafId = null;
+    let calmFrames = 0;
+
+    function wakePhysics() {
+      calmFrames = 0;
+      if (rafId === null) {
+        rafId = requestAnimationFrame(stepPhysics);
+      }
+    }
 
     function isDark() {
       return document.documentElement.classList.contains('dark');
@@ -313,6 +321,7 @@
       last.ox -= vx;
       last.oy -= vy;
       syncThemeVisual();
+      wakePhysics();
     };
 
     function performThemeSwitch(screenX, screenY) {
@@ -340,6 +349,7 @@
       last.y += 32;
       last.oy = last.y - 14;
       last.ox = last.x + (Math.random() > 0.5 ? 8 : -8);
+      wakePhysics();
       playSwitchClick(!isDark());
       triggerFromPoint(ANCHOR_X, 30);
     });
@@ -347,6 +357,7 @@
     handle.addEventListener('pointerenter', () => {
       hovered = true;
       syncThemeVisual();
+      wakePhysics();
       tip.classList.remove('opacity-0');
       tip.classList.add('opacity-100');
     });
@@ -369,6 +380,7 @@
       armed = false;
       prevArmed = false;
       handle.setPointerCapture?.(e.pointerId);
+      wakePhysics();
       tip.classList.remove('opacity-0');
       tip.classList.add('opacity-100');
       e.preventDefault();
@@ -424,6 +436,7 @@
         if (dist < 46 && lastClientX) {
           const vx = Math.max(-9, Math.min(9, (e.clientX - lastClientX) * 0.25));
           last.ox -= vx * 0.45;
+          wakePhysics();
         }
         lastClientX = e.clientX;
       },
@@ -469,6 +482,7 @@
         last.oy = last.y + 8;
       }
 
+      wakePhysics();
       armed = false;
       prevArmed = false;
       if (!hovered) {
@@ -481,18 +495,17 @@
     window.addEventListener('pointercancel', releaseDrag);
 
     function stepPhysics() {
-      windPhase += 0.024;
-      const effectsOff = document.documentElement.classList.contains('effects-off');
-      const wind = effectsOff ? 0 : Math.sin(windPhase) * 0.055 + Math.cos(windPhase * 0.63) * 0.03;
+      let totalEnergy = 0;
 
       for (let i = 1; i <= SEGMENTS; i++) {
         const n = nodes[i];
-        const vx = (n.x - n.ox) * 0.945;
-        const vy = (n.y - n.oy) * 0.935;
+        const vx = (n.x - n.ox) * 0.935;
+        const vy = (n.y - n.oy) * 0.925;
         n.ox = n.x;
         n.oy = n.y;
-        n.x += vx + wind * (i / SEGMENTS);
+        n.x += vx;
         n.y += vy + 0.72;
+        totalEnergy += Math.abs(vx) + Math.abs(vy);
       }
 
       if (dragging) {
@@ -572,7 +585,19 @@
       handle.style.transform = `translate3d(${end.x.toFixed(1)}px, ${(end.y + 14).toFixed(1)}px, 0) translate(-50%, -50%)`;
       tip.style.transform = `translate3d(${(end.x - 24).toFixed(1)}px, ${(end.y + 10).toFixed(1)}px, 0) translate(-100%, -50%)`;
 
-      requestAnimationFrame(stepPhysics);
+      // 静止回稳后自动休眠停止 rAF，浏览页面时零 CPU/GPU 占用；交互即刻唤醒
+      const offRest = Math.abs(end.x - ANCHOR_X) + Math.abs(end.y - REST_Y);
+      if (!dragging && totalEnergy < 0.08 && offRest < 0.8) {
+        calmFrames += 1;
+        if (calmFrames > 24) {
+          rafId = null;
+          return;
+        }
+      } else {
+        calmFrames = 0;
+      }
+
+      rafId = requestAnimationFrame(stepPhysics);
     }
 
     // 监听 html class 变化，无论从拉绳还是按钮切换主题，灯座立刻同步
@@ -581,6 +606,8 @@
 
     syncThemeVisual();
     document.addEventListener('astro:page-load', syncThemeVisual);
-    requestAnimationFrame(stepPhysics);
+    // 首次入场轻轻摆动后自然静止休眠
+    nodes[SEGMENTS].ox -= 2.4;
+    wakePhysics();
   })();
 </script>

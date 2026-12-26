@@ -1,10 +1,24 @@
 ---
 import { siteConfig } from '../site.config';
+import { artworks, getArtworkById, heroDayArtIds, heroNightArtIds } from '../data/artworks';
 
-const slides = siteConfig.gallery;
+const daySlides = heroDayArtIds.map((id) => getArtworkById(id));
+const nightSlides = heroNightArtIds.map((id) => getArtworkById(id));
 const fortunes = siteConfig.fortunes;
 const taglines = siteConfig.taglines;
-const moodMap = ['violet', 'summer', 'autumn'];
+
+// 精简传给客户端随机漫游的 54 幅元数据
+const allArtPool = artworks.map((a) => ({
+  id: a.id,
+  src: a.src,
+  thumb: a.thumb,
+  title: a.title,
+  jp: a.jp,
+  caption: a.caption,
+  moodTag: a.moodTag,
+  position: a.position,
+  wpPosition: a.wpPosition,
+}));
 ---
 
 <section class="relative mx-auto w-full max-w-[1720px] px-4 pt-2 pb-10 sm:px-8 lg:px-12 xl:px-16 xl:pt-6 xl:pb-14">
@@ -20,7 +34,7 @@ const moodMap = ['violet', 'summer', 'autumn'];
           01
         </span>
         <span class="my-2 h-14 w-[1.5px] rounded-full" style="background: var(--flow-gradient);"></span>
-        <span class="writing-vertical text-[11.5px] font-medium text-[var(--violet-500)]/80 dark:text-[var(--violet-300)]/80">
+        <span class="writing-vertical text-[11.5px] font-medium text-[var(--violet-500)]/85 dark:text-[var(--violet-300)]/85">
           {siteConfig.jpSubtitle}
         </span>
         <span class="my-2 h-14 w-[1.5px] rounded-full bg-[var(--mint-border)]"></span>
@@ -44,29 +58,29 @@ const moodMap = ['violet', 'summer', 'autumn'];
           </span>
 
           <span
-            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-3.5 py-1.5 text-[11px] font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]"
+            class="glass-panel inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-[var(--mint-600)] dark:text-[var(--mint-300)]"
           >
             <span>↗</span>
-            <span>拉一拉右上角物理绳索切换日夜</span>
+            <span>下拉物理绳可联动切换昼夜与壁纸</span>
           </span>
         </div>
 
-        <!-- 大胆宽屏冲击力艺术主标题（站酷小薇展示体 + 霞鹜文楷手账体混排） -->
+        <!-- 大胆宽屏冲击力艺术主标题 -->
         <div class="space-y-4">
           <div class="font-geo flex items-center gap-3 text-xs font-bold tracking-[0.26em] text-[var(--text-muted)] uppercase">
             <span class="inline-block h-[2px] w-9 rounded-full" style="background: var(--flow-gradient);"></span>
-            <span>MOYAN · CYBER ATELIER // ISSUE 03</span>
+            <span>MOYAN · CYBER ATELIER // GALLERY 54</span>
           </div>
 
           <h1
-            class="font-display tracking-wide"
+            class="font-display tracking-wide drop-shadow-[0_2px_12px_rgba(255,255,255,0.45)] dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]"
             style="font-size: clamp(3rem, 5.6vw, 5.35rem); line-height: 1.12;"
           >
             <span class="block text-[var(--text-main)]">{siteConfig.author}的</span>
             <span class="violet-text-gradient mt-1.5 block">紫罗兰小站</span>
           </h1>
 
-          <!-- 动态轮播温柔诗句（霞鹜文楷屏幕阅读版） -->
+          <!-- 动态轮播温柔诗句 -->
           <p
             id="hero-rotating-tagline"
             class="font-hand min-h-[3.4rem] max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)] transition-opacity duration-400 sm:text-[1.22rem]"
@@ -76,7 +90,7 @@ const moodMap = ['violet', 'summer', 'autumn'];
         </div>
 
         <!-- 磁吸物理交互按钮组 -->
-        <div class="flex flex-wrap items-center gap-3.5 pt-1">
+        <div class="flex flex-wrap items-center gap-3 pt-1">
           <a
             href="#latest-posts"
             data-magnetic
@@ -98,31 +112,31 @@ const moodMap = ['violet', 'summer', 'autumn'];
             </svg>
           </a>
 
+          <a
+            href="/gallery"
+            data-magnetic
+            class="glass-panel group inline-flex items-center gap-2 rounded-full px-5.5 py-3.5 text-sm font-bold text-[var(--violet-600)] hover:border-[var(--violet-500)] dark:text-[var(--violet-300)]"
+          >
+            <span>✦ 星尘插画馆</span>
+            <span class="rounded-full bg-[var(--violet-soft)] px-2 py-0.5 font-mono text-[11px]">54</span>
+          </a>
+
           <button
             type="button"
             id="fortune-draw-btn"
             data-magnetic
-            class="glass-panel group inline-flex cursor-pointer items-center gap-2 rounded-full px-5.5 py-3.5 text-sm font-semibold text-[var(--violet-600)] hover:border-[var(--violet-500)] dark:text-[var(--violet-300)]"
+            class="glass-panel group inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-[var(--text-main)] hover:border-[var(--violet-500)]"
           >
-            <span class="transition-transform duration-500 group-hover:rotate-90">✦</span>
+            <span class="text-[var(--violet-500)] transition-transform duration-500 group-hover:rotate-90">✦</span>
             <span>抽一枚紫罗兰签</span>
           </button>
 
           <a
             href="/games"
             data-magnetic
-            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-border)] bg-[var(--mint-soft)] px-4.5 py-3 text-sm font-semibold text-[var(--mint-600)] hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)] dark:hover:text-[var(--violet-300)]"
+            class="glass-panel inline-flex items-center gap-1.5 rounded-full px-4.5 py-3 text-sm font-semibold text-[var(--mint-600)] hover:border-[var(--violet-500)] hover:text-[var(--violet-600)] dark:text-[var(--mint-300)] dark:hover:text-[var(--violet-300)]"
           >
-            <span>♠ 紫罗兰游戏厅</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-
-          <a
-            href="/about"
-            data-magnetic
-            class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-4 py-3 text-sm font-semibold text-[var(--text-secondary)] hover:border-[var(--mint-border)] hover:bg-[var(--bg-elevated)] hover:text-[var(--mint-600)] dark:hover:text-[var(--mint-300)]"
-          >
-            <span>角色档案</span>
+            <span>♠ 游戏厅</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
@@ -144,13 +158,13 @@ const moodMap = ['violet', 'summer', 'autumn'];
           <p id="fortune-text" class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13.5px]"></p>
         </div>
 
-        <!-- 画作切换说明微栏（与右侧 3D 轮盘同步） -->
-        <div class="flex flex-wrap items-center gap-2 pt-2">
+        <!-- 画作切换说明微栏（随白昼/星夜自动呼应，亦可点击随机漫游 54 幅原画） -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
           <span class="mr-1 font-mono text-[10.5px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
             STAGE VIEW ·
           </span>
           {
-            slides.map((slide, idx) => (
+            daySlides.map((slide, idx) => (
               <button
                 type="button"
                 data-gallery-idx={idx}
@@ -162,28 +176,31 @@ const moodMap = ['violet', 'summer', 'autumn'];
                 ]}
               >
                 <img
-                  src={slide.src}
+                  data-thumb-img
+                  src={slide.thumb}
                   alt={slide.title}
                   class="h-6 w-6 rounded-full object-cover"
                   style={`object-position: ${slide.position};`}
                 />
-                <span>{slide.title}</span>
+                <span data-thumb-title>{slide.title}</span>
               </button>
             ))
           }
+
+          <button
+            type="button"
+            id="hero-shuffle-btn"
+            title="从 54 幅原画馆中随机换一组展示"
+            class="glass-panel inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--violet-600)] transition-all hover:border-[var(--violet-500)] active:scale-95 dark:text-[var(--violet-300)]"
+          >
+            <span>↻ 漫游换图</span>
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- 右侧：大胆宽屏 3D 立体三画廊轮转舞台（点击侧卡平滑轮转 + 棱镜扫光 + 联动全页极光色） -->
+    <!-- 右侧：大胆宽屏 3D 立体三画廊轮转舞台（自动呼应白昼/星夜，支持设为网页背景） -->
     <div class="relative mx-auto flex w-full max-w-[680px] flex-col items-center justify-center py-4 lg:max-w-none">
-      <!-- 背后旋转薄荷紫罗兰光环装饰 -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute top-1/2 left-1/2 -z-1 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl transition-all duration-700 xl:h-[520px] xl:w-[520px]"
-        style="background: radial-gradient(circle, rgba(139, 92, 246, 0.42), rgba(45, 212, 191, 0.25) 55%, transparent 74%);"
-      ></div>
-
       <!-- 3D 叠层三张真实原画舞台 -->
       <div
         id="hero-3d-stage"
@@ -191,15 +208,15 @@ const moodMap = ['violet', 'summer', 'autumn'];
         style="perspective: 1400px;"
       >
         {
-          slides.map((slide, idx) => (
+          daySlides.map((slide, idx) => (
             <div
               data-stage-card={idx}
-              data-mood={moodMap[idx] ?? 'violet'}
               class="stage-card art-frame group absolute top-1/2 left-1/2 w-[285px] cursor-pointer overflow-visible sm:w-[345px] xl:w-[390px]"
               style="transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease, filter 520ms ease;"
             >
               <div class="relative h-[420px] w-full overflow-hidden rounded-[22px] sm:h-[480px] xl:h-[536px]">
                 <img
+                  data-card-img
                   src={slide.src}
                   alt={slide.title}
                   class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
@@ -222,37 +239,54 @@ const moodMap = ['violet', 'summer', 'autumn'];
 
                 <!-- 左上角氛围贴纸 -->
                 <div class="pointer-events-none absolute top-3.5 left-3.5 flex items-center gap-2">
-                  <span class="rounded-full border border-white/30 bg-black/32 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                  <span
+                    data-card-mood
+                    class="rounded-full border border-white/30 bg-black/32 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
+                  >
                     ✦ {slide.moodTag}
                   </span>
                 </div>
 
-                <!-- 右上角放大灯箱按钮（仅当前主卡点击放大） -->
-                <button
-                  type="button"
-                  data-stage-zoom={idx}
-                  data-lightbox-src={slide.src}
-                  data-lightbox-caption={`${slide.title} · ${slide.caption}`}
-                  aria-label={`放大欣赏 ${slide.title}`}
-                  title="全屏赏原画"
-                  class="absolute top-3.5 right-3.5 z-20 flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/32 text-white backdrop-blur-md transition-transform hover:scale-110 hover:bg-black/55"
-                >
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
+                <!-- 右上角操作：设为当前壁纸 + 全屏灯箱 -->
+                <div class="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-stage-setwp={idx}
+                    title="将这幅画设为当前模式网页背景"
+                    aria-label={`将 ${slide.title} 设为当前网页背景`}
+                    class="flex h-8.5 cursor-pointer items-center gap-1 rounded-full border border-white/35 bg-black/35 px-2.5 text-[11px] font-semibold text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-black/60"
+                  >
+                    <span>设为壁纸</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-stage-zoom={idx}
+                    data-lightbox-src={slide.src}
+                    data-lightbox-caption={`${slide.title} · ${slide.caption}`}
+                    data-lightbox-art-id={slide.id}
+                    data-lightbox-art-title={slide.title}
+                    data-lightbox-wp-pos={slide.wpPosition}
+                    aria-label={`放大欣赏 ${slide.title}`}
+                    title="全屏赏原画"
+                    class="flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-md transition-transform hover:scale-110 hover:bg-black/60"
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
 
                 <!-- 底部日系画集铭牌 -->
                 <div class="pointer-events-none absolute inset-x-4 bottom-4 text-white">
                   <div class="flex items-baseline justify-between gap-2">
-                    <h2 class="font-display text-lg tracking-wider drop-shadow-xs sm:text-xl">
+                    <h2 data-card-title class="font-display text-lg tracking-wider drop-shadow-xs sm:text-xl">
                       {slide.title}
                     </h2>
-                    <span class="font-hand text-xs tracking-widest text-white/85">
+                    <span data-card-jp class="font-hand text-xs tracking-widest text-white/85">
                       {slide.jp}
                     </span>
                   </div>
-                  <p class="font-hand mt-1 line-clamp-2 text-xs leading-relaxed text-white/90">
+                  <p data-card-caption class="font-hand mt-1 line-clamp-2 text-xs leading-relaxed text-white/90">
                     {slide.caption}
                   </p>
                 </div>
@@ -262,14 +296,17 @@ const moodMap = ['violet', 'summer', 'autumn'];
         }
       </div>
 
-      <p class="mt-1 text-xs text-[var(--text-muted)]">
-        ✦ 点击左右侧半露的叠层画作可 3D 轮转切换，整页氛围光也会随之变幻
+      <p class="glass-panel mt-2 inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-4 py-1.5 text-xs text-[var(--text-secondary)]">
+        <span>✦ 点击叠层画作可 3D 轮转，白昼与星夜自动匹配精选原画</span>
+        <a href="/gallery" class="font-bold text-[var(--violet-600)] hover:underline dark:text-[var(--violet-300)]">
+          查看全部 54 幅 →
+        </a>
       </p>
     </div>
   </div>
 </section>
 
-<script is:inline define:vars={{ slides, fortunes, taglines, moodMap }}>
+<script is:inline define:vars={{ daySlides, nightSlides, allArtPool, fortunes, taglines }}>
   function initFullBleedHero() {
     // 1. 动态时段问候
     const greetEl = document.getElementById('time-greeting-text');
@@ -301,10 +338,64 @@ const moodMap = ['violet', 'summer', 'autumn'];
       }, 6200);
     }
 
-    // 3. 3D 叠层三画廊物理轮转舞台 + 全页氛围色联动
+    // 3. 3D 叠层三画廊（随昼夜自动切换默认精选组 + 支持从 54 幅原画中漫游换图）
     const cards = Array.from(document.querySelectorAll('[data-stage-card]'));
     const thumbBtns = Array.from(document.querySelectorAll('.gallery-thumb-btn'));
+    const shuffleBtn = document.getElementById('hero-shuffle-btn');
     let activeIdx = 0;
+    let manualShuffled = false;
+    let currentSlides = document.documentElement.classList.contains('dark')
+      ? nightSlides.slice()
+      : daySlides.slice();
+
+    function applySlideData(list) {
+      currentSlides = list.slice(0, 3);
+      cards.forEach((card, i) => {
+        const s = currentSlides[i];
+        if (!s) return;
+        const img = card.querySelector('[data-card-img]');
+        if (img instanceof HTMLImageElement) {
+          img.src = s.src;
+          img.alt = s.title;
+          img.style.objectPosition = s.position;
+        }
+        const mood = card.querySelector('[data-card-mood]');
+        if (mood) mood.textContent = `✦ ${s.moodTag}`;
+        const title = card.querySelector('[data-card-title]');
+        if (title) title.textContent = s.title;
+        const jp = card.querySelector('[data-card-jp]');
+        if (jp) jp.textContent = s.jp;
+        const cap = card.querySelector('[data-card-caption]');
+        if (cap) cap.textContent = s.caption;
+
+        const zoom = card.querySelector('[data-stage-zoom]');
+        if (zoom instanceof HTMLElement) {
+          zoom.setAttribute('data-lightbox-src', s.src);
+          zoom.setAttribute('data-lightbox-caption', `${s.title} · ${s.caption}`);
+          zoom.setAttribute('data-lightbox-art-id', s.id);
+          zoom.setAttribute('data-lightbox-art-title', s.title);
+          zoom.setAttribute('data-lightbox-wp-pos', s.wpPosition || '50% 35%');
+          zoom.setAttribute('aria-label', `放大欣赏 ${s.title}`);
+        }
+        const setWp = card.querySelector('[data-stage-setwp]');
+        if (setWp instanceof HTMLElement) {
+          setWp.setAttribute('aria-label', `将 ${s.title} 设为当前网页背景`);
+        }
+      });
+
+      thumbBtns.forEach((btn, i) => {
+        const s = currentSlides[i];
+        if (!s) return;
+        const tImg = btn.querySelector('[data-thumb-img]');
+        if (tImg instanceof HTMLImageElement) {
+          tImg.src = s.thumb || s.src;
+          tImg.alt = s.title;
+          tImg.style.objectPosition = s.position;
+        }
+        const tTitle = btn.querySelector('[data-thumb-title]');
+        if (tTitle) tTitle.textContent = s.title;
+      });
+    }
 
     function layoutStage(index, triggerFlash = false) {
       activeIdx = index;
@@ -317,38 +408,38 @@ const moodMap = ['violet', 'summer', 'autumn'];
       cards.forEach((card, i) => {
         const diff = (i - activeIdx + total) % total;
         const zoomBtn = card.querySelector('[data-stage-zoom]');
+        const setWpBtn = card.querySelector('[data-stage-setwp]');
         const prism = card.querySelector('[data-prism-layer]');
 
         if (diff === 0) {
-          // 正前排主角
           card.style.zIndex = '30';
           card.style.opacity = '1';
           card.style.filter = 'brightness(1)';
           card.style.transform = 'translate3d(-50%, -50%, 60px) rotate(0deg) scale(1)';
           if (zoomBtn) zoomBtn.style.pointerEvents = 'auto';
+          if (setWpBtn) setWpBtn.style.pointerEvents = 'auto';
           if (triggerFlash && prism) {
             prism.classList.remove('prism-flash');
             void prism.offsetWidth;
             prism.classList.add('prism-flash');
           }
         } else if (diff === 1) {
-          // 右侧后排叠层
           card.style.zIndex = '18';
           card.style.opacity = '0.86';
           card.style.filter = 'brightness(0.93)';
           card.style.transform = `translate3d(calc(-50% + ${offsetX}px), calc(-50% + 18px), -70px) rotate(8.5deg) scale(0.84)`;
           if (zoomBtn) zoomBtn.style.pointerEvents = 'none';
+          if (setWpBtn) setWpBtn.style.pointerEvents = 'none';
         } else {
-          // 左侧后排叠层
           card.style.zIndex = '16';
           card.style.opacity = '0.86';
           card.style.filter = 'brightness(0.93)';
           card.style.transform = `translate3d(calc(-50% - ${offsetX}px), calc(-50% + 22px), -70px) rotate(-8.5deg) scale(0.84)`;
           if (zoomBtn) zoomBtn.style.pointerEvents = 'none';
+          if (setWpBtn) setWpBtn.style.pointerEvents = 'none';
         }
       });
 
-      // 同步按钮胶囊状态
       thumbBtns.forEach((btn, bi) => {
         const active = bi === activeIdx;
         btn.classList.toggle('border-[var(--violet-500)]', active);
@@ -358,25 +449,37 @@ const moodMap = ['violet', 'summer', 'autumn'];
         btn.classList.toggle('border-[var(--mint-border)]', !active);
         btn.classList.toggle('bg-[var(--bg-elevated)]', !active);
       });
-
-      // 同步整页水彩极光氛围色
-      document.documentElement.setAttribute('data-mood', moodMap[activeIdx] || 'violet');
     }
 
     if (cards.length) {
+      applySlideData(currentSlides);
       layoutStage(0, false);
 
       cards.forEach((card, i) => {
         card.addEventListener('click', (e) => {
           const target = e.target;
-          if (target instanceof HTMLElement && target.closest('[data-stage-zoom]')) return;
+          if (target instanceof HTMLElement && target.closest('[data-stage-zoom], [data-stage-setwp]')) return;
           if (i !== activeIdx) {
             layoutStage(i, true);
           } else {
-            // 点击当前主卡直接打开大图灯箱
             const zoom = card.querySelector('[data-stage-zoom]');
             zoom?.click();
           }
+        });
+
+        const setWpBtn = card.querySelector('[data-stage-setwp]');
+        setWpBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const s = currentSlides[i];
+          if (!s) return;
+          const mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+          window.__violetWallpaper?.setCustom?.(mode, {
+            artId: s.id,
+            title: s.title,
+            src: s.src,
+            position: s.position,
+            wpPosition: s.wpPosition,
+          });
         });
       });
 
@@ -387,11 +490,46 @@ const moodMap = ['violet', 'summer', 'autumn'];
         });
       });
 
+      if (shuffleBtn) {
+        shuffleBtn.onclick = () => {
+          manualShuffled = true;
+          const picked = [];
+          const used = new Set(currentSlides.map((s) => s.id));
+          const pool = allArtPool.filter((a) => !used.has(a.id));
+          const source = pool.length >= 3 ? pool : allArtPool;
+          const copy = source.slice();
+          for (let k = 0; k < 3 && copy.length > 0; k++) {
+            const r = Math.floor(Math.random() * copy.length);
+            picked.push(copy.splice(r, 1)[0]);
+          }
+          applySlideData(picked);
+          layoutStage(0, true);
+          window.__violetToast?.(`✦ 已从 54 幅画廊随机换上：${picked.map((p) => p.title).join(' / ')}`, 'violet');
+        };
+      }
+
+      // 监听日/夜切换：未手动漫游时自动联动切换昼/夜精选三联画
+      let lastDark = document.documentElement.classList.contains('dark');
+      const themeObs = new MutationObserver(() => {
+        const nowDark = document.documentElement.classList.contains('dark');
+        if (nowDark !== lastDark) {
+          lastDark = nowDark;
+          if (!manualShuffled) {
+            applySlideData(nowDark ? nightSlides : daySlides);
+            layoutStage(0, true);
+          }
+        }
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
       const onResize = () => layoutStage(activeIdx, false);
       window.addEventListener('resize', onResize, { passive: true });
       document.addEventListener(
         'astro:before-swap',
-        () => window.removeEventListener('resize', onResize),
+        () => {
+          window.removeEventListener('resize', onResize);
+          themeObs.disconnect();
+        },
         { once: true }
       );
     }

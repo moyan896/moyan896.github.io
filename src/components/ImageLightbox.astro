@@ -21,6 +21,16 @@
     <div class="ml-auto flex items-center gap-2">
       <button
         type="button"
+        id="lightbox-setwp-btn"
+        aria-label="设为当前网页壁纸"
+        title="将此原画设为当前白昼/星夜网页背景"
+        class="hidden h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-white/24"
+      >
+        <span>✦ 设为当前背景</span>
+      </button>
+
+      <button
+        type="button"
         id="lightbox-zoom-btn"
         aria-label="放大或还原图片"
         title="切换细节放大 (1x / 1.75x)"
@@ -88,6 +98,9 @@
   interface GalleryEntry {
     src: string;
     caption: string;
+    artId?: string;
+    artTitle?: string;
+    wpPos?: string;
   }
 
   let galleryList: GalleryEntry[] = [];
@@ -111,6 +124,7 @@
     const counter = document.getElementById('lightbox-counter');
     const prevBtn = document.getElementById('lightbox-prev');
     const nextBtn = document.getElementById('lightbox-next');
+    const setWpBtn = document.getElementById('lightbox-setwp-btn');
     if (!entry || !img || !cap) return;
 
     zoomed = false;
@@ -119,6 +133,10 @@
     img.alt = entry.caption || '原画预览';
     cap.textContent = entry.caption;
     cap.classList.toggle('hidden', !entry.caption);
+
+    const canSetWp = Boolean(entry.artId);
+    setWpBtn?.classList.toggle('hidden', !canSetWp);
+    setWpBtn?.classList.toggle('flex', canSetWp);
 
     const multi = galleryList.length > 1;
     if (counter) {
@@ -136,10 +154,17 @@
     const list: GalleryEntry[] = [];
 
     document.querySelectorAll<HTMLElement>('[data-lightbox-src]').forEach((el) => {
+      if (el.closest('.hidden')) return;
       const src = el.dataset.lightboxSrc || '';
       if (!src || seen.has(src)) return;
       seen.add(src);
-      list.push({ src, caption: el.dataset.lightboxCaption || '' });
+      list.push({
+        src,
+        caption: el.dataset.lightboxCaption || '',
+        artId: el.dataset.lightboxArtId || '',
+        artTitle: el.dataset.lightboxArtTitle || '',
+        wpPos: el.dataset.lightboxWpPos || '50% 35%',
+      });
     });
 
     document.querySelectorAll<HTMLImageElement>('.prose-violet img').forEach((img) => {
@@ -214,6 +239,20 @@
 
       if (target.closest('#lightbox-next')) {
         stepGallery(1);
+        return;
+      }
+
+      if (target.closest('#lightbox-setwp-btn')) {
+        const entry = galleryList[galleryIndex];
+        if (entry && entry.artId) {
+          const mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+          (window as any).__violetWallpaper?.setCustom?.(mode, {
+            artId: entry.artId,
+            title: entry.artTitle || '精选原画',
+            src: entry.src,
+            wpPosition: entry.wpPos || '50% 35%',
+          });
+        }
         return;
       }
 

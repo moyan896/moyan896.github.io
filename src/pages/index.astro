@@ -55,7 +55,7 @@ const [featuredPost, ...otherPosts] = posts;
 
           <a
             href="/archive"
-            class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--mint-600)] transition-colors hover:text-[var(--violet-500)] dark:text-[var(--mint-300)]"
+            class="glass-panel inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--mint-600)] transition-colors hover:border-[var(--violet-500)] hover:text-[var(--violet-500)] dark:text-[var(--mint-300)]"
           >
             沿紫罗兰时光轴回顾 →
           </a>
@@ -75,7 +75,9 @@ const [featuredPost, ...otherPosts] = posts;
             最近的手账记录
           </h2>
         </div>
-        <span class="hidden text-xs text-[var(--text-muted)] sm:inline">每一篇都可以点开沉浸阅读 ✦</span>
+        <span class="glass-panel hidden rounded-full px-3.5 py-1 text-xs font-medium text-[var(--text-secondary)] sm:inline-flex">
+          每一篇都可以点开沉浸阅读 ✦
+        </span>
       </div>
 
       {

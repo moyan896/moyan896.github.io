@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '../site.config';
+import { getArtworkById } from '../data/artworks';
 
 interface Props {
   postCount: number;
@@ -12,7 +13,7 @@ const formattedWords =
   totalWords >= 10000
     ? `${(totalWords / 10000).toFixed(1)}w`
     : `${totalWords.toLocaleString('zh-CN')}`;
-const postcards = siteConfig.gallery.slice(1, 3);
+const postcards = [getArtworkById('art-05'), getArtworkById('art-36')];
 ---
 
 <section aria-label="小站趣味走廊" class="mb-14 grid gap-5 md:grid-cols-12">
@@ -133,6 +134,13 @@ const postcards = siteConfig.gallery.slice(1, 3);
           文字足迹：<strong class="font-mono text-sm text-[var(--mint-600)] dark:text-[var(--mint-300)]">{formattedWords}</strong> 字
         </div>
       </div>
+      <a
+        href="/gallery"
+        class="inline-flex items-center gap-1 pt-0.5 text-xs font-semibold text-[var(--violet-600)] hover:underline dark:text-[var(--violet-300)]"
+      >
+        <span>✦ 逛 54 幅星尘插画馆</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
 
     <div class="relative z-10 flex shrink-0 items-center -space-x-4 pr-1">
@@ -142,6 +150,9 @@ const postcards = siteConfig.gallery.slice(1, 3);
             type="button"
             data-lightbox-src={pic.src}
             data-lightbox-caption={`${pic.title} · ${pic.caption}`}
+            data-lightbox-art-id={pic.id}
+            data-lightbox-art-title={pic.title}
+            data-lightbox-wp-pos={pic.wpPosition}
             title={`点开欣赏明信片：${pic.title}`}
             class:list={[
               'h-26 w-20 cursor-zoom-in overflow-hidden rounded-2xl border-2 border-white/90 bg-white shadow-md transition-all duration-400 hover:z-20 hover:scale-112 hover:rotate-0 dark:border-slate-700',
@@ -149,7 +160,7 @@ const postcards = siteConfig.gallery.slice(1, 3);
             ]}
           >
             <img
-              src={pic.src}
+              src={pic.thumb}
               alt={pic.title}
               class="h-full w-full object-cover"
               style={`object-position: ${pic.position};`}

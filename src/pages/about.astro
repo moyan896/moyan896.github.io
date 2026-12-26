@@ -1,64 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../site.config';
+import { artworks, featuredShowcaseIds, getArtworkById } from '../data/artworks';
 import { getPublishedPosts } from '../utils/posts';
 
 const posts = await getPublishedPosts();
+const profilePortrait = getArtworkById('art-44');
 
 const artworkWall = [
-  ...siteConfig.gallery,
+  ...featuredShowcaseIds.slice(0, 7).map((id) => getArtworkById(id)),
   {
     id: 'chibi-avatar',
     src: siteConfig.avatar,
+    thumb: siteConfig.avatar,
     title: '紫罗兰猫耳 · 蜡笔 Q 版',
     jp: 'ちびキャラ',
     caption: '小站常驻吉祥物头像，点一点右下角挂件还会跟你悄悄说话哦。',
+    mood: 'warm' as const,
     position: '50% 50%',
+    wpPosition: '50% 50%',
     moodTag: '手绘 · 可爱',
   },
 ];
 ---
 
-<BaseLayout title={`角色档案 · ${siteConfig.author}`} description={siteConfig.bio}>
+<BaseLayout title={`角色档案 · ${siteConfig.author}`} description={siteConfig.bio} image={profilePortrait.src}>
   <div class="space-y-10">
-    <!-- 动漫官网风角色设定主卡（左全身立绘 × 右档案设定） -->
+    <!-- 动漫官网风角色设定主卡（左精选立绘 × 右档案设定） -->
     <section class="glass-panel relative overflow-hidden rounded-[32px] p-6 sm:p-9 lg:p-10">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 960 320"
-        preserveAspectRatio="xMidYMid slice"
-        class="pointer-events-none absolute inset-0 h-full w-full opacity-80"
-      >
-        <defs>
-          <linearGradient id="profileRibbon" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.2" />
-            <stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.65" />
-            <stop offset="100%" stop-color="#C084FC" stop-opacity="0.2" />
-          </linearGradient>
-        </defs>
-        <path
-          class="violet-stream-path"
-          d="M-20 260 C 210 150, 440 295, 700 135 C 820 60, 895 85, 985 40"
-          fill="none"
-          stroke="url(#profileRibbon)"
-          stroke-width="2.4"
-        />
-      </svg>
-
       <div class="relative z-10 grid items-center gap-8 lg:grid-cols-[320px_1fr]">
-        <!-- 左侧：全身立绘精装框 -->
+        <!-- 左侧：立绘精装框 -->
         <div class="art-frame mx-auto w-full max-w-[320px]">
           <div class="relative h-[420px] overflow-hidden rounded-[22px]">
             <img
-              src="/images/hero-violet-cat.webp"
-              alt={siteConfig.author}
-              data-lightbox-src="/images/hero-violet-cat.webp"
-              data-lightbox-caption="墨言侠尘的紫罗兰小站 · 窗边雪光紫罗兰猫耳立绘"
+              src={profilePortrait.src}
+              alt={profilePortrait.title}
+              data-lightbox-src={profilePortrait.src}
+              data-lightbox-caption={`${profilePortrait.title} · ${profilePortrait.caption}`}
+              data-lightbox-art-id={profilePortrait.id}
+              data-lightbox-art-title={profilePortrait.title}
+              data-lightbox-wp-pos={profilePortrait.wpPosition}
               class="h-full w-full cursor-zoom-in object-cover transition-transform duration-700 hover:scale-105"
-              style="object-position: 52% 20%;"
+              style={`object-position: ${profilePortrait.position};`}
             />
-            <span class="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/30 bg-black/35 px-3 py-1 font-mono text-[10px] tracking-widest text-white backdrop-blur-md">
-              CHARACTER · 01
+            <span class="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/30 bg-black/38 px-3 py-1 font-mono text-[10px] tracking-widest text-white backdrop-blur-md">
+              PROFILE · {profilePortrait.title}
             </span>
           </div>
         </div>
@@ -117,6 +103,8 @@ const artworkWall = [
           <div class="flex flex-wrap items-center gap-4 border-t border-[var(--mint-soft)] pt-4 text-xs text-[var(--text-muted)]">
             <span>已收录 <strong class="font-mono text-[var(--violet-500)]">{posts.length}</strong> 篇手账</span>
             <span>·</span>
+            <span>珍藏 <strong class="font-mono text-[var(--mint-600)] dark:text-[var(--mint-300)]">{artworks.length}</strong> 幅原画</span>
+            <span>·</span>
             <span>建站纪念日 <strong class="font-mono text-[var(--text-main)]">{siteConfig.foundedDate}</strong></span>
             <span>·</span>
             <a
@@ -132,17 +120,25 @@ const artworkWall = [
       </div>
     </section>
 
-    <!-- 专属原画收藏画廊墙 -->
+    <!-- 专属原画收藏画廊墙（精选 8 幅 + 入口直达完整 54 幅星尘插画馆） -->
     <section class="space-y-5">
-      <div class="flex items-end justify-between gap-4">
+      <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div class="mb-1 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--violet-500)] uppercase">
             <span class="inline-block h-[2px] w-7 rounded-full" style="background: var(--flow-gradient);"></span>
             ARTWORK GALLERY
           </div>
-          <h2 class="font-display text-2xl tracking-wide text-[var(--text-main)] sm:text-3xl">小站原画收藏墙</h2>
+          <h2 class="font-display text-2xl tracking-wide text-[var(--text-main)] sm:text-3xl">小站原画精选墙</h2>
         </div>
-        <span class="text-xs text-[var(--text-muted)]">点击任意画作可全屏欣赏原图 ✦</span>
+
+        <a
+          href="/gallery"
+          class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-md transition-transform hover:-translate-y-0.5"
+          style="background: var(--flow-gradient);"
+        >
+          <span>✦ 进入完整星尘插画馆（全部 {artworks.length} 幅）</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
 
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -153,14 +149,18 @@ const artworkWall = [
               data-tilt-card
               data-lightbox-src={art.src}
               data-lightbox-caption={`${art.title} · ${art.caption}`}
+              data-lightbox-art-id={art.id !== 'chibi-avatar' ? art.id : ''}
+              data-lightbox-art-title={art.title}
+              data-lightbox-wp-pos={art.wpPosition}
               class="violet-card reveal-up group flex cursor-zoom-in flex-col rounded-3xl text-left"
-              style={`--reveal-delay: ${idx * 70}ms;`}
+              style={`--reveal-delay: ${Math.min(idx * 55, 280)}ms;`}
             >
-              <div class="relative h-64 w-full overflow-hidden">
+              <div class="relative aspect-[5/7] w-full overflow-hidden">
                 <img
-                  src={art.src}
+                  src={art.thumb}
                   alt={art.title}
                   loading="lazy"
+                  decoding="async"
                   class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-107"
                   style={`object-position: ${art.position};`}
                 />

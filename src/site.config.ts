@@ -62,34 +62,34 @@ export const siteConfig = {
   ],
   /** 兴趣标签 */
   interests: ['清新二次元', '阅读随笔', '学习沉淀', '光影构图', '效率小巧思', '慢节奏观察'],
-  /** 首页画报可切换的 3 张专属原画 */
+  /** 首页画报默认 3 张白昼精选原画（夜间自动切换星夜精选组，完整 54 幅见 /gallery） */
   gallery: [
     {
-      id: 'violet-cat',
-      src: '/images/hero-violet-cat.webp',
-      title: '雪窗紫罗兰',
-      jp: '雪窓のすみれ',
-      caption: '异瞳映着窗外微雪与星芒，紫罗兰光丝在裙摆边轻轻流淌。',
-      position: '52% 20%',
-      moodTag: '星光 · 静谧',
+      id: 'art-40',
+      src: '/images/art/art-40.webp',
+      title: '晴空樱海',
+      jp: '青空と桜海',
+      caption: '湛蓝春空与粉白樱云交织，白裙少女在漫天花瓣间惬意仰望。',
+      position: '42% 46%',
+      moodTag: '白昼 · 晴樱',
     },
     {
-      id: 'summer-bubble',
-      src: '/images/art-summer-bubble.webp',
-      title: '晴空与水泡',
-      jp: '青空とシャボン玉',
-      caption: '在霞光与积雨云之间，吹起一颗折射整个夏天的清透苏打气泡。',
-      position: '50% 24%',
-      moodTag: '晴空 · 轻盈',
+      id: 'art-24',
+      src: '/images/art/art-24.webp',
+      title: '踏浪白裙',
+      jp: '白波と潮風',
+      caption: '站在银光闪烁的浅海潮汐之上，海雾与晴空连成一色。',
+      position: '62% 24%',
+      moodTag: '白昼 · 海雾',
     },
     {
-      id: 'autumn-maple',
-      src: '/images/art-autumn-maple.webp',
-      title: '金秋枫语',
-      jp: '金木犀と紅葉',
-      caption: '抬头迎向漫天金黄落叶与逆光，把此刻的笑意折进手账本。',
-      position: '48% 24%',
-      moodTag: '暖阳 · 雀跃',
+      id: 'art-08',
+      src: '/images/art/art-08.webp',
+      title: '澄澈鲸海',
+      jp: '碧海と白鯨',
+      caption: '晶莹日光落进薄荷色海水，与温柔白鲸共赴一场蓝海梦境。',
+      position: '48% 42%',
+      moodTag: '白昼 · 碧海',
     },
   ] as GallerySlide[],
   /** 首页「每日紫罗兰签运 / 灵感扭蛋」文案 */
@@ -103,11 +103,11 @@ export const siteConfig = {
   /** Q 版紫发猫耳拍一拍趣味台词 */
   chibiLines: [
     '喵呜～ 紫罗兰星轨信号满格 ✦',
-    '今天也来一杯冰镇薄荷苏打吧！',
+    '拉下右上角绳索切日夜，背景壁纸也会跟着变亮变暗哦！',
+    '点顶栏小画框图标可以切换 4 套昼/夜超清壁纸～',
+    '插画馆里藏着整整 54 幅宝藏原画，任意一张都能设为背景 ✦',
     '读累了可以去「游戏」栏目打一局斗地主放松哦 ♠',
-    '悄悄告诉你，按 Ctrl+K 可以秒搜全站或直达游戏厅！',
-    '拉一拉右上角紫罗兰绳索，有水波纹变身魔法 ✦',
-    '窗外起风了，记得照顾好自己呀 ♪',
+    '悄悄告诉你，按 Ctrl+K 可以秒搜全站或直达插画馆！',
   ],
   /** 首页 Bento 此刻频率卡片 */
   nowStatus: {
